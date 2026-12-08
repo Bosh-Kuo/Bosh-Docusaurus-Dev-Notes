@@ -167,7 +167,7 @@ ssh -T git@github.personal
 
 ```
 
-如果是第一次輸入的話可能會出現下列訊息，填寫 yes 就可以了
+第一次連線時可能會看到下列訊息。先將畫面上的指紋和 [GitHub 公布的 SSH 主機金鑰指紋](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) 比對，確認相符後再輸入 `yes`。
 
 ```bash
 The authenticity of host 'github.com (IP ADDRESS)' can't be established.
@@ -216,7 +216,7 @@ git clone github.personal:<Github User name>/private-repo.git
 # git remote add origin ssh://git@<公司主機ip>:<port>/xxx/ooo.git
 
 # 正確指令
-git remote add origin ssh://git@ gitlab.company/xxx/ooo.git
+git remote add origin ssh://git@gitlab.company/xxx/ooo.git
 ```
 
 

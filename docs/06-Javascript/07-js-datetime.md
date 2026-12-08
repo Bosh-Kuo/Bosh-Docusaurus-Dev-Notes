@@ -67,18 +67,18 @@ ddd, DD MMM YYYY HH:mm:ss ±HHmm
 - `MMM`：月份的英文縮寫（例如：Jan、Feb）
 - `YYYY`：四位數的年份
 - `HH:mm:ss`：時間，使用 24 小時制
-- `±HHmm`：時區偏移量，表示相對於 UTC 的時差（例如：`+0800` 表示東八區，`0500` 表示美國東部時間）
+- `±HHmm`：時區偏移量，表示相對於 UTC 的時差（例如：`+0800` 表示東八區，`-0500` 代表 UTC−5，例如美國東部標準時間）
 
-除此之外，RFC 2822 也接受其他變體格式，例如：
+除此之外，也常見一些只有日期的格式，例如：
 
 - `MMM DD, YYYY`
 - `DD MMM, YYYY`
 
-以下是幾個符合 **RFC 2822** 標準的日期和時間格式範例：
+前兩個字串符合 **RFC 2822** 的日期與時間格式，後兩個則是常見的純日期格式：
 
 ```tsx
-Mon, 05 Sep 2024 14:48:00 +0800  // 表示東八區時間
-Tue, 06 Sep 2024 03:00:00 -0500  // 表示美國東部時區
+Thu, 05 Sep 2024 14:48:00 +0800  // 表示東八區時間
+Fri, 06 Sep 2024 03:00:00 -0500  // 表示美國東部時區
 Jan 1, 2024                      // 僅顯示月份和日期
 1 Jan, 2024                      // 日期和月份的另一種變體
 ```
@@ -149,7 +149,7 @@ new Date(year, month[, day[, hour[, minutes[, seconds[, milliseconds]]]]]);
     console.log(date1);  
     // Thu Sep 05 2024 22:48:00 GMT+0800 (台北標準時間)
     
-    let date2 = new Date('Mon, 05 Sep 2024 14:48:00 +0800');  // RFC 2822 格式
+    let date2 = new Date('Thu, 05 Sep 2024 14:48:00 +0800');  // RFC 2822 格式
     console.log(date2);  
     // Thu Sep 05 2024 14:48:00 GMT+0800 (台北標準時間)
     ```
@@ -308,19 +308,19 @@ console.log(date.getTimezoneOffset());
 
 **2. 手動處理不同時區**
 
-當我們需要將時間轉換為其他時區時，可以通過手動計算時差來實現。首先將當前時間轉換為 UTC，然後根據需要加上目標時區的時差。
+如果只是要用固定時差手動換算鐘面時間，可以平移時間戳，讓本地時間欄位顯示目標偏移量下的時間。新的 `Date` 代表不同的時間點，因此這種算法只能拿來示範顯示結果。下一個範例會直接格式化原來的時間點。
 
 範例：將 UTC+8 的時間轉換為 UTC+2
 
 ```tsx
 let date = new Date();
-let utcTime = date.getTime() + (date.getTimezoneOffset() * 60000);  // 轉換為 UTC 時間
+let utcTime = date.getTime() + (date.getTimezoneOffset() * 60000);  // 在這個換算中先平移本地時差
 let newDate = new Date(utcTime + 2 * 60 * 60000);  // 加上 UTC+2 的時差
 
 console.log(date);  // 轉換前的時間
 // Tue Feb 04 2025 10:20:45 GMT+0800 (台北標準時間)
 
-console.log(newDate);  // 轉換後的時間
+console.log(newDate);  // 平移後的本地時間欄位，僅供顯示
 // Tue Feb 04 2025 04:20:45 GMT+0800 (台北標準時間)
 ```
 

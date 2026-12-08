@@ -1,4 +1,12 @@
 <svg width="600" height="300" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 600 300"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- Element box -->
   <rect x="100" y="50" width="400" height="200" fill="none" stroke="#94a3b8" stroke-width="2" />
   
@@ -42,5 +50,7 @@
   <text x="310" y="165" text-anchor="middle" font-size="14" fill="#1e40af" font-weight="bold">Content Area</text>
   
   <!-- Note -->
-  <text x="100" y="25" font-size="11" fill="#64748b" font-style="italic">clientLeft/Top = border 寬度 (+ scrollbar 寬度,如果在左/上側)</text>
+  <text class="notes-label-zh" x="100" y="25" font-size="11" fill="#64748b" font-style="italic">clientLeft/Top = border 寬度 (+ scrollbar 寬度,如果在左/上側)</text>
+<text class="notes-label-en" x="100" y="25" font-size="10" fill="#64748b" font-style="italic">clientLeft/Top = border width (+ scrollbar width, if on the left/top)</text>
+  </g>
 </svg>

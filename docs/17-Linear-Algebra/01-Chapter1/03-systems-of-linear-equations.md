@@ -61,7 +61,7 @@ $$
 
 ### **定義**
 
-一個**線性方程組 (System of Linear Equations)** 是由多個線性方程式組成的集合。一般形式為 $m$ 個方程式、$n$ 個變數：
+一個**線性方程組 (System of Linear Equations)** 是由一個或多個線性方程式組成的集合。一般形式為 $m$ 個方程式、$n$ 個變數：
 
 $$
 \begin{aligned}
@@ -164,7 +164,7 @@ $$
 
 ## **二元一次方程組的幾何意義**
 
-在 $\mathbb{R}^2$ 中，每個線性方程式 $ax + by = c$ 代表一條**直線**。兩個方程式組成的方程組，其解就是兩條直線的**交點**。
+在 $\mathbb{R}^2$ 中，若 $a$、$b$ 不全為零，線性方程式 $ax + by = c$ 代表一條**直線**。當兩個方程式各自代表一條直線時，方程組的解就是兩條直線的**公共點**。
 
 ![二元一次方程組的幾何意義](./assets/systems-of-equations-geometry.svg)
 
@@ -342,7 +342,7 @@ $$
 3. 領導元素所在的 **column** 對應的變數 → **Basic Variable**
 4. 其他 column 對應的變數 → **Free Variable**
 
-簡單來說：**有 pivot 的 column 是 basic，沒有 pivot 的 column 是 free**。
+只看係數矩陣的 columns，不把最右邊的常數欄算進去。**有 pivot 的 column 對應基本變數，沒有 pivot 的 column 對應自由變數**。
 :::
 
 ### **範例**
@@ -379,6 +379,8 @@ $$
 
 ### **Free Variables 與解的數量**
 
+先確認方程組有解，再用自由變數的數量判斷有幾組解：
+
 | Free Variables 數量 | 解的情況                                  |
 | :-----------------: | :---------------------------------------- |
 |       $0$ 個        | **唯一解**（所有變數都由方程式唯一決定）  |
@@ -398,7 +400,7 @@ $$
 \mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \\ x_5 \end{bmatrix} = \begin{bmatrix} 7 + 3s - 2t \\ s \\ 9 - 6t \\ t \\ 2 \end{bmatrix} = \begin{bmatrix} 7 \\ 0 \\ 9 \\ 0 \\ 2 \end{bmatrix} + s \begin{bmatrix} 3 \\ 1 \\ 0 \\ 0 \\ 0 \end{bmatrix} + t \begin{bmatrix} -2 \\ 0 \\ -6 \\ 1 \\ 0 \end{bmatrix}
 $$
 
-這個表示法清楚地展示了解的結構：一個**特解**加上 free variables 的**線性組合**。
+這個表示法清楚地展示了解的結構：一個**特解**加上一組方向向量的**線性組合**，其中自由變數是線性組合的係數。
 
 <br/>
 

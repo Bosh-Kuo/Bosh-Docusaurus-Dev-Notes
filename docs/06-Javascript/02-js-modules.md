@@ -52,15 +52,15 @@ module.exports = { add, subtract };
 :::tip
 `ECMAScript Modules` 相對於 `CommonJS` 有以下幾點不同：
 
-1. `載入方式`：CommonJS 使用`同步`載入，而 ECMAScript Modules 使用`非同步`載入。
-2. `載入時間`：CommonJS 模組是在運行時載入，而 ECMAScript Modules 在分析時就已經載入，這使得程式碼可以進行更好的靜態分析和優化。
-3. `範圍`：在 CommonJS 中，模組是在局部作用域中執行的。而在 ECMAScript Modules 中，模組是在全局作用域中執行的，但是每個模組的變數和函式都是私有的，不會泄漏到全局作用域。
+1. `載入方式`：CommonJS 的 `require()` 會同步載入。ESM 支援靜態 `import`，兩種系統都可以用 `import()` 非同步載入。
+2. `載入時間`：`require()` 是執行到那一行時才呼叫。靜態 `import` 會預先宣告依賴，讓工具能在執行模組前分析與最佳化。
+3. `範圍`：兩種系統的頂層變數與函式都留在各自的模組作用域。
 
 
 <Tabs>
   <TabItem value="ECMAScript Modules" label="ECMAScript Modules" default>
 
-在 Node.js 環境下，`CommonJS` 的同步載入機制比較適合的例子是文件系統操作。在 Node.js 中，你可以使用 fs 模組來進行文件系統的操作，例如讀取文件、寫入文件、刪除文件等等。如果你使用 `ECMAScript Modules` 來載入 fs 模組，你需要使用 `import` 指令進行非同步載入，例如：
+可以用 Node.js 的檔案系統 API 來比較兩種寫法，例如讀取、寫入與刪除檔案。這個 ESM 範例匯入會回傳 Promise 的 `readFile`：
 
 ```jsx
 import { readFile } from 'fs/promises';
@@ -74,7 +74,7 @@ async function readMyFile() {
   </TabItem>
   <TabItem value="CommonJS" label="CommonJS">
 
-但是在 `CommonJS` 中，你可以使用 `require()` 函式進行同步載入，例如：
+這個 CommonJS 範例則用 `require()` 載入模組，再同步讀取檔案：
 
 ```js
 const fs = require('fs');
@@ -84,7 +84,7 @@ function readMyFile() {
   console.log(data);
 } 
 ```
-這樣的寫法可以讓你直接獲取文件的內容，並且不需要使用 `async/await` 或者 `Promise`。由於在 Node.js 中，文件系統操作通常是同步進行的，因此使用 `CommonJS` 的同步載入機制比較適合。但是需要注意的是，如果你在進行大量的文件系統操作，使用同步載入可能會導致程式阻塞，因此需要根據具體情況進行選擇。
+這樣的寫法可以讓你直接獲取文件的內容，並且不需要使用 `async/await` 或者 `Promise`。`readFileSync()` 會在檔案讀取完成前阻塞執行。兩種模組系統都可以使用同步或非同步的檔案 API，可以依照能不能接受阻塞來選擇。
   </TabItem>
 
 </Tabs>
@@ -96,7 +96,7 @@ function readMyFile() {
 
 ## **ECMAScript Modules**
 
-`ECMAScript Modules` 是 `ES6` 引入的一個新特性，它是一個內建的模組系統，可以用來進行模組化開發。`ECMAScript Modules` 使用 import 和 export 關鍵字來載入和導出模組，支援非同步載入和靜態分析。在 `ECMAScript Modules` 中，模組是在編譯時靜態分析的，也就是說，模組載入是在程式碼執行之前完成的。
+`ECMAScript Modules` 是 `ES6` 引入的一個新特性，它是一個內建的模組系統，可以用來進行模組化開發。`ECMAScript Modules` 使用 import 和 export 關鍵字來載入和導出模組，支援非同步載入和靜態分析。靜態 `import` 會在模組本體執行前宣告依賴，因此更容易分析模組之間的關係。
 
 
 ### **在瀏覽器中運行**
@@ -198,8 +198,8 @@ say.sayBye('John');
 ```
 
 :::tip 不需擔心 import 的效能問題
-現代構建工具，如 `webpack`等打包工具，會將模塊捆綁在一起並優化它們以加速加載。他們還會刪除沒有使用的導入。
-因此若我們用 import * 從一個巨大的 library 只取一小部分需要用的功能，未使用的變數並不會包含在 optimized bundle中，也不會影響到效能。
+現代構建工具，如 `webpack`等打包工具，會將模塊捆綁在一起並優化它們以加速加載。在可以確認移除是安全的情況下，也能刪除沒有使用的程式碼。
+如果工具可以靜態分析 `import *` 的用法，仍然有機會排除未使用的匯出，實際結果取決於套件和打包工具。
 :::
 
 

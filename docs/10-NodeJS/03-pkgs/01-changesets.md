@@ -28,7 +28,7 @@ Changesets 可以自動處理版本號的遞增，並且能夠在更新套件版
 - **管理多 package 的版本變更**：
 在 monorepo 中，手動管理每個 package 的版本變更記錄是很繁瑣的工作，Changesets 可以辨識每個套件是否有變更，也可以自動彙整不同套件的變更記錄。
 - **自動發布**：
-整合 CI/CD 流程，自動發布新的版本，減少手動操作和錯誤。(目前僅支援 Github Action)
+整合 CI/CD 流程，自動發布新的版本，減少手動操作和錯誤。Changesets 提供 GitHub Action，其他 CI 平台也可以執行 Changesets CLI。
 
 ### **版本更新類型**
 
@@ -145,14 +145,14 @@ example:
     - **packageA**：版本為 1.1.1
     - **packageB**：版本為 1.1.0，並依賴於 **packageA**，依賴範圍為 `^1.1.0`
     
-    如果我們對 **packageA** 進行重大變更，例如添加了一個新的功能，使其版本提升到 2.0.0，這將超出 **packageB** 的依賴範圍。為了避免 **packageB** 在開發環境中無法正確使用 **packageA**，我們需要更新 **packageB** 的版本。
+    如果我們對 **packageA** 做出不相容的 API 變更，將版本提升到 2.0.0，新版就會超出 **packageB** 的依賴範圍。要讓 **packageB** 使用新版 **packageA**，得更新 **packageB** 的依賴範圍並發佈新版本。
     
     這時，Changesets 會自動檢查並提升 **packageB** 的版本，通常以修補版本(patch)的方式進行。結果如下：
     
     - **packageA** 的版本從 1.1.1 提升到 2.0.0
     - **packageB** 的版本從 1.1.0 提升到 1.1.1，同時更新其依賴範圍到 `^2.0.0`
     
-    這樣可以確保 **packageB** 在開發和生產環境中都能正確使用 **packageA** 的新版本。
+    這樣 **packageB** 在開發和生產環境中都會使用新的依賴範圍。程式碼本身還是要調整到能使用 **packageA** 的新版 API。
     
     例如，CHANGELOG.md 可能如下所示：
     
@@ -160,7 +160,7 @@ example:
     # packageA
     
     ## 2.0.0
-    - Major: 添加了一個新的功能
+    - Major: 做出不相容的 API 變更
     
     # packageB
     
@@ -241,7 +241,7 @@ example:
     yarn changeset status
     ```
     
-    這個指令會顯示當前變更的狀態，包括哪些 package 有變更、版本號的變動以及生成的變更日誌。這有助於在發布前檢查是否所有的變更都已正確記錄。
+    這個指令會顯示目前的 changesets、預計發布的套件以及版本變動，方便在發布前確認變更是否都已記錄。變更日誌會在執行 `changeset version` 時產生。
     
 6. **啟用預發佈模式**：
     
@@ -275,7 +275,7 @@ example:
     ```json
     {
       "$schema": "https://unpkg.com/@changesets/config@2.0.0/schema.json",
-      "changelog": ["@changesets/changelog-github"],
+      "changelog": "@changesets/cli/changelog",
       "commit": false,
       "fixed": [],
       "linked": [],
@@ -288,19 +288,19 @@ example:
     
 3. **主要配置選項**：
     - **changelog**：
-    這個選項配置變更日誌的生成方式。默認使用 @changesets/changelog-github
+    設定變更日誌的產生方式。預設是 `@changesets/cli/changelog`。
     - **commit**：
     設置為 true 時，Changesets 會在 `changeset add` 和 `changeset version` 命令下自動提交 commit。默認為 false。
     - **fixed**：
     配置一組固定版本的 package，這些 package 會共享相同的版本號。
     - **linked**：
-    配置一組鏈接的 package，這些 package 會在版本更新時自動同步版本號。
+    指定套件群組。群組中要發布的套件會以群組目前最高的版本作為提升版本的基準，其他套件不會只因為同組就一起發布。
     - **access**：
     設置 npm package 的發佈權限。可以是 `public` 或 `restricted`。默認情況下，npm 會將 scoped npm 包發佈為 restricted，changesets 默認亦為 restricted。
     - **baseBranch**：
-    baseBranch 是 changesets 合併和發布時用於比較變更的分支，通常為主要分支，如 main、master 等(默認為 main)。
+    偵測變更時用來比較的基準分支，通常設為主要分支，例如 `main` 或 `master`。預設為 `main`。
     - **updateInternalDependencies**：
-    指定內部依賴更新的策略。可以是 `patch`, `minor` 或 `major`。當某個 package 發生變更時，該 package 所有的內部依賴會根據此配置進行版本更新。
+    指定套件發布時，何種版本提升會讓 Changesets 更新仍相容的內部依賴範圍。可設為 `patch` 或 `minor`，預設為 `patch`。若新版超出原本的依賴範圍，就會更新該範圍。
     - **ignore**：
     指定不需要變更記錄的 package 列表。這些 package 的變更不會觸發版本更新。
 

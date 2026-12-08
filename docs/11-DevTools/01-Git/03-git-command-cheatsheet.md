@@ -171,7 +171,7 @@ tags:
 | `git checkout <branch name>`           | 切換到指定的分支。例如：git checkout feature-branch。                                                                 |
 | `git checkout -b <new branch name>`    | 創建一個新的分支並切換到新分支。例如：git checkout -b feature-branch。                                                |
 | `git checkout <commit>`                | 切換到指定的提交。例如：git checkout 1234567。                                                                        |
-| `git checkout -- <file>`               | 取消對指定檔案的更改，還原到最近一次提交的狀態。例如：git checkout -- index.html。                                    |
+| `git checkout -- <file>` | 用暫存區的版本還原工作目錄中的指定檔案，捨棄尚未暫存的修改。例如 `git checkout -- index.html`。 |
 | `git checkout <branch name> -- <file>` | 將指定分支中的檔案覆蓋當前分支中的檔案，還原檔案到指定分支中的狀態。例如：git checkout feature-branch -- index.html。 |
 </details>
 
@@ -184,7 +184,7 @@ tags:
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `git merge <branch name>`          | 將指定分支合併到當前分支中。例如：git merge feature-branch。                                                          |
 | `git merge --no-ff <branch name>`  | 禁用快進合併，使用普通的合併方式。例如：git merge --no-ff feature-branch。                                            |
-| `git merge --abort`                | 取消當前的合併操作，恢復到合併前的狀態。例如：git merge --abort。                                                     |
+| `git merge --abort` | 取消目前的合併，並嘗試還原合併前的狀態。如果合併開始前已有未提交的修改，Git 有時無法完整還原。 |
 | `git merge --continue`             | 當合併遇到衝突時，手動解決衝突後，使用該指令繼續合併操作。例如：git merge --continue。                                |
 | `git merge --squash <branch name>` | 合併指定分支的提交，但不產生一個新的合併提交，而是將所有提交壓縮成一個提交。例如：git merge --squash feature-branch。 |
 </details>
@@ -212,7 +212,7 @@ tags:
 | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `git reset <commit>`        | 將當前分支的 HEAD 移到指定的 commit 上，並且這些更改會出現在工作目錄中，但不會自動被加到暫存區             |
 | `git reset --hard <commit>` | 將當前分支的 HEAD 移到指定的 commit 上，並刪除工作目錄和暫存區中的更改                                     |
-| `git reset --soft <commit>` | 將當前分支的 HEAD 移到指定的 commit 上，但不會修改工作目錄或暫存區，這些更改會出現在未提交的更改暫存區中。 |
+| `git reset --soft <commit>` | 將目前分支移到指定的 commit，並保留工作目錄和暫存區的內容。暫存區與新 HEAD 之間的差異會顯示為已暫存的修改。 |
 </details>
 
 
@@ -236,7 +236,7 @@ tags:
 
 | 指令                       | 解釋                                                                       |
 | -------------------------- | -------------------------------------------------------------------------- |
-| `git stash`                | 儲存當前工作目錄的變更，並清空當前工作目錄，使其回到最近一次 commit 的狀態 |
+| `git stash` | 儲存已追蹤檔案的修改，並還原工作目錄和暫存區。預設不會收進未追蹤檔案。 |
 | `git stash save <message>` | 儲存當前工作目錄的變更，同時可在 commit message 中加入描述訊息 `<message>` |
 | `git stash list`           | 列出所有已儲存的 stash                                                     |
 | `git stash show <stash>`   | 顯示指定 stash 的詳細內容                                                  |

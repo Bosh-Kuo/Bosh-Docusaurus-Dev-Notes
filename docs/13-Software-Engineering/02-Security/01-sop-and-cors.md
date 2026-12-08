@@ -1,7 +1,7 @@
 ---
 title: 不可不知的網路基石： 同源政策（SOP）與跨來源資源共享（CORS）
 sidebar_label: "SOP & CORS"
-description: 瀏覽器的同源政策(Same-Origin Policy,SOP)是確保網路安全的基礎設防,它限制了不同源之間的資源訪問,防止敏感數據被竊取、跨站腳本攻擊等安全威脅。本文深入解析同源策略運作原理,剖析其如何遏制 CSRF、XSS等攻擊手段,並介紹 CORS(Cross-Origin Resource Sharing)機制,教你如何繞過同源限制實現安全可控的跨域資源訪問。掌握好這一網路基石知識,是構建安全可靠的現代Web應用的前提。
+description: 介紹瀏覽器的同源政策如何限制跨來源讀取與 DOM 存取、CORS 如何開放跨來源共享，以及為什麼伺服器仍需要獨立的 CSRF 防護。
 last_update:
   date: 2024-03-10
 keywords:
@@ -18,23 +18,24 @@ tags: [Web]
 
 ## **同源政策（Same-Origin Policy，SOP）**
 
-**同源政策（Same-Origin Policy，SOP）** 是一種由**瀏覽器**實施的安全措施，在網頁瀏覽器中,同源政策會限制不同源網站之間的資源訪問。所謂`"同源"`是指網址的 **通訊協定（http 或 https）**、**網域（domain）** 和**通訊埠（port）** 必須完全相同。只有同源的網頁才能互相訪問彼此的資源，如讀取JavaScript物件、操作DOM元素等。
+**同源政策（Same-Origin Policy，SOP）** 是一種由**瀏覽器**實施的安全措施，在網頁瀏覽器中,同源政策會限制不同源網站之間的資源訪問。所謂`"同源"`是指網址的 **通訊協定（http 或 https）**、**主機名稱（host）** 和**通訊埠（port）** 必須相同。省略通訊埠時，使用該協定的預設值，例如 HTTPS 的 `443`。瀏覽器會限制網頁直接讀取其他來源的資料或操作其 DOM。
 
 以 `https://www.example.com` 這個網址為例，以下幾個例子說明哪些屬於同源或非同源：
 
-```json
+```text
 // 同源
 1. https://www.example.com/index
 2. https://www.example.com/about
+3. https://www.example.com:443 // 443 是 HTTPS 的預設通訊埠
 // 非同源
 1. http://www.example.com   // 協議不同（一個是https，另一個是http)
 2. https://sub.example.com  // 的域名不同（一個是www.example.com，另一個是sub.example.com）
-3. https://www.example.com:443 // 的端口號不同
+3. https://www.example.com:8443 // 通訊埠不同
 ```
 
 ### **為什麼要有同源政策？它保護了什麼？**
 
-同源政策的核心目的是限制一個網站只能訪問和操作與該網站來源相同的資源，這項政策對於網路用戶的安全至關重要，主要保護範圍包括用戶隱私、敏感資訊、以及網絡應用的整體安全性。接下來讓我們來討論幾個一般用戶可能會遇到的攻擊情境，以及在這些攻擊情境下，同源政策是如何保護用戶的隱私與資訊的。
+同源政策的核心目的是限制網站讀取其他來源的資料或操作其 DOM，這項政策對於網路用戶的安全至關重要，主要保護範圍包括用戶隱私、敏感資訊、以及網絡應用的整體安全性。接下來讓我們來討論幾個一般用戶可能會遇到的攻擊情境，以及在這些攻擊情境下，同源政策是如何保護用戶的隱私與資訊的。
 
 **範例1: 禁止跨域讀取 Cookies 中的敏感訊息**
 
@@ -42,9 +43,9 @@ tags: [Web]
 
 假設一個用戶登入了銀行網站 `MyBank (https://mybank.com)`，這個網站為用戶設置了一個含有認證信息的 Cookie。如果用戶同時瀏覽另一個惡意網站 `EvilSite (https://evil-site.com)`，這個惡意網站可能會試圖透過用戶的瀏覽器讀取 `MyBank` 設置的 Cookie 來獲取用戶的敏感信息。
 
-- **同源政策的保護：**
+- **Cookie 的存取範圍：**
 
-由於同源政策的限制，`EvilSite` 無法讀取 `MyBank` 設置的 Cookie，因此用戶的登入憑證和其他敏感資訊得到了保護。
+瀏覽器會按 Cookie 的網域與路徑限制存取，`EvilSite` 的程式碼讀不到 `MyBank` 的 Cookie。如果 Cookie 設為 `HttpOnly`，連銀行頁面自己的 JavaScript 也不能直接讀取。
 
 ```mermaid
 sequenceDiagram
@@ -54,51 +55,35 @@ sequenceDiagram
 
     User->>MyBank: 登入
     MyBank-->>User: 設置Cookie(含認證資訊)
-    Note over User,MyBank: Cookie只能被MyBank讀取
+    Note over User,MyBank: Cookie 的網域屬於 MyBank
 
     User->>EvilSite: 瀏覽惡意網站
     EvilSite->>User: 嘗試讀取MyBank的Cookie
-    Note over EvilSite,User: 同源政策阻止讀取
+    Note over EvilSite,User: Cookie 的網域範圍限制了讀取
 
     User-->>EvilSite: 不允許讀取MyBank的Cookie
     Note over User,EvilSite: 惡意網站無法獲取Cookie中的敏感資訊
 
 ```
 
-**範例2: 阻止CSRF攻擊**
+**範例 2：跨站請求偽造（CSRF）**
 
-> `CSRF` 是一種劫持受信任用戶的攻擊方式。攻擊者在受害者當前已登陸的網站上傳送伪造的惡意請求,例如更改用戶的個人信息或密碼、轉帳等高權限操作。
-> 
-> 
-> `CSRF` 之所以能夠成功,是因為伺服器無法區分出惡意請求和合法請求,僅憑瀏覽器自動附加的Cookie 等認證就會被服務器認為是可信請求。
-> 
-- **攻擊情境：**
+假設惡意網站 `EvilSite (https://evil-site.com)` 有一個自動提交的表單，目標是 `https://mybank.com/transfer`。如果訪客還登入著銀行網站，且 Cookie 的 `SameSite` 等條件允許這次跨站請求攜帶 Cookie，銀行可能會收到一個帶有有效登入憑證的轉帳請求。
 
-舉例來說，攻擊者創建了一個惡意網站 `EvilSite (https://evil-site.com)`，這個網站包含一個自動提交到 `Transfer API (https://mybank.com/transfer)` 的表單。這個表單會在訪問者不知情的情況下，嘗試從其銀行帳戶中轉賬到攻擊者指定的帳戶。用戶訪問 `EvilSite` 時，如果用戶之前沒有從銀行網站登出，表單就會嘗試使用用戶的登入狀態進行轉賬。
-
-- **同源政策的保護：**
-
-但因為銀行網站和惡意網站不是同源，瀏覽器將不會自動發送 `MyBank (https://mybank.com)` 的認證信息（如 **Cookies**）到 `EvilSite`。即使 `EvilSite` 的請求能夠帶上用戶在 `MyBank` 上的 **Cookies**，但銀行網站可以透過檢查請求的 **Referer Header**，來檢驗請求是否來自同源。如果 **Referer** 顯示請求不是來自 `MyBank`（即本案例中為 `EvilSite (https://evil-site.com)`），銀行的伺服器會識別出這是一個跨站請求，並阻止這筆交易。
+同源政策通常允許跨來源表單提交。即使攻擊者讀不到回應，伺服器也可能已經處理轉帳。銀行可驗證 CSRF token，並檢查 `Origin`，必要時以 `Referer` 作為備援。適當的 `SameSite` 設定可提供額外防護。
 
 ```mermaid
 sequenceDiagram
     participant User as 使用者
-    participant MyBank as Transfer API (https://mybank.com/transfer)
-    participant EvilSite as EvilSite (https://evil-site.com)
+    participant MyBank as 轉帳 API
+    participant EvilSite as 惡意網站
 
-    User->>EvilSite: 訪問惡意網站
-    EvilSite->>User: 顯示自動提交表單
-    Note over EvilSite,User: 表單嘗試轉賬到攻擊者帳戶
-
-    User->>MyBank: 自動提交表單至轉賬API
-    Note over User,MyBank: 嘗試使用用戶登入狀態進行轉賬
-
-    MyBank-->>User: 檢查請求來源
-    Note over MyBank,User: 檢查Referer Header識別跨站請求
-
-    MyBank-->>User: 阻止轉賬
-    Note over MyBank,User: 識別為非同源請求，阻止交易
-
+    User->>EvilSite: 瀏覽惡意網站
+    EvilSite-->>User: 回傳會自動提交的表單
+    User->>MyBank: 跨站提交表單
+    Note over User,MyBank: 若 Cookie 設定允許，瀏覽器會附帶銀行的 Cookie
+    Note over MyBank: 驗證 CSRF token，拒絕缺少有效 token 的請求
+    MyBank-->>User: 拒絕轉帳
 ```
 
 **範例3: DOM無權訪問限制**
@@ -133,7 +118,7 @@ sequenceDiagram
 
 - **攻擊情境：**
 
-假設一個用戶已登錄 `MyBank (https://mybank.com)` 的情況下，若該用戶同時訪問了惡意網站`EvilSite (https://evil-site.com)`，後者企圖對`https://mybank.com/api/userinfo` 發起一個 GET 請求，意圖竊取用戶的個人資訊。由於 GET 請求通常被視為 **"簡單請求"** (不會改變伺服器上的資源)，伺服器端不會檢查該請求。
+假設一個用戶已登錄 `MyBank (https://mybank.com)` 的情況下，若該用戶同時訪問了惡意網站`EvilSite (https://evil-site.com)`，後者用 `fetch()` 對 `https://mybank.com/api/userinfo` 發出 GET，嘗試竊取個人資訊。假設它使用 `credentials: "include"`，且銀行的 Cookie 設定和瀏覽器政策允許攜帶憑證。這個 GET 沒有加入會觸發預檢的標頭，因此瀏覽器可以直接送出請求。伺服器仍應照常驗證登入狀態與存取權限。
 
 - **同源政策的保護：**
 
@@ -163,37 +148,23 @@ sequenceDiagram
 
 ```
 
-**範例5: 阻止惡意站點發起高風險請求**
+**範例 5：需要預檢的跨來源請求**
 
-- **攻擊情境：**
-
-假設 `MyBank (https://mybank.com)` 允許用戶透過表單提交資料進行資金轉賬。當用戶登錄後，他們可以執行轉賬操作。與此同時，如果用戶不小心訪問了一個惡意網站 `EvilSite (https://evil-site.com)`，這個網站嘗試透過用戶的瀏覽器發起 POST 請求到 `Transfer API (https://mybank.com/transfer)` 來進行未授權的資金轉賬。
-
-- **同源政策的保護：**
-
-瀏覽器會首先發送預檢請求到 `MyBank` 的伺服器端，詢問是否允許來自 `EvilSite` 的跨域請求。如果 `MyBank` 的伺服器端沒有明確返回允許的回應（例如設置了正確的 CORS Header: `Access-Control-Allow-Origin`），則該請求不會執行。這種機制有效防止了惡意站點能夠發起高風險操作，如資金轉移。
+這次假設 `EvilSite` 使用 `fetch()` 對銀行的轉帳 API 發出 POST，並設定 `Content-Type: application/json`。這個媒體類型不在 CORS 安全清單內，因此瀏覽器會先送出 `OPTIONS` 預檢。若銀行不允許該來源，瀏覽器就不會送出這個 POST。一般的跨站表單仍可能不經預檢就送出，所以銀行還是需要伺服器端的 CSRF 防護。
 
 ```mermaid
 sequenceDiagram
-    participant User as 使用者
-    participant MyBank as Transfer API (https://mybank.com/transfer)
-    participant EvilSite as EvilSite (https://evil-site.com)
+    participant User as 瀏覽器
+    participant MyBank as 轉帳 API
+    participant EvilSite as 惡意網站
 
-    User->>MyBank: 登入並獲得授權
-    User->>EvilSite: 訪問惡意網站
-    EvilSite->>User: 引誘發起POST請求
-    Note over EvilSite,User: 試圖透過用戶發起未授權轉賬
-
-    User->>MyBank: 發起POST請求到轉賬API
-    Note over User,MyBank: 瀏覽器自動發送預檢請求
-
-    MyBank-->>User: 檢查請求來源
-    Note over MyBank,User: 需要符合CORS政策
-
-    MyBank-->>User: 若非法源，阻止實際請求
-    Note over MyBank,User: 確保不執行非法請求
-
+    EvilSite->>User: 嘗試發出跨來源 JSON POST
+    User->>MyBank: 先送出 OPTIONS 預檢
+    MyBank-->>User: 未回傳允許 EvilSite 的 CORS 標頭
+    Note over User,MyBank: 預檢未通過，不會送出 POST
 ```
+
+<br/>
 
 ### **同源政策下允許的跨域存取行為**
 
@@ -225,9 +196,9 @@ sequenceDiagram
 
 ## **跨來源資源共享（Cross-Origin Resource Sharing，CORS）**
 
-從上述的說明我們知道，同源政策只允許來自相同來源的資源交互，這保證了網絡的安全性，但也限制了資源共享的靈活性，畢竟總不會每一個跨網域都是惡意的，一個網站也不太可能擁有所有需要的需要的資源，有時還是必須串接第三方資源。為了解決這一矛盾，**`CORS`** 應運而生。
+同源政策限制了程式碼讀取其他來源的回應，但串接第三方 API 時，我們往往需要這個能力。**CORS** 讓伺服器透過 HTTP 標頭告訴瀏覽器，哪些來源可以讀取它的回應。
 
-**`CORS`** 是一種允許伺服器顯式地指示哪些來源有權訪問伺服器上的資源的運作機制。它通過在HTTP 請求和回應中增加特殊的 HTTP Header 來實現控制，當一個網頁嘗試進行跨域 HTTP 請求時，瀏覽器會根據這些 HTTP Header 來決定是否允許該請求成功。通過 CORS 機制，我們就可以安全地進行跨源數據傳輸，克服同源策略的限制。
+瀏覽器會根據 CORS 標頭決定是否將回應交給頁面的 JavaScript。若請求需要預檢，瀏覽器也會先確認是否能送出實際請求。伺服器仍須自行驗證身分與權限。
 
 ### **CORS 的運作機制**
 
@@ -235,7 +206,7 @@ sequenceDiagram
 
 1. **預檢請求**
 
-當你的網站想要進行一些特殊的跨域請求（比如用 POST 方法發送數據，或者請求包含自定義 Header 這類型的非簡單請求`簡單請求（simple request`）時，瀏覽器會先發送一個`“探路”`的請求，稱為`預檢請求(Preflight Request)`。這個請求用來詢問對方的伺服器是否接受你的實際請求。
+如果跨來源請求使用不在安全清單內的方法或標頭，例如 JSON POST 或帶有自訂標頭的請求，瀏覽器會先送出一個 `OPTIONS` 預檢請求，詢問伺服器是否接受該來源、方法與標頭。
 
 1. **服務器評估與回應**
 
@@ -269,18 +240,7 @@ sequenceDiagram
 > 雖然對於**簡單請求**，瀏覽器會直接發出跨源請求，但是同源政策的限制依然存在，瀏覽器會攔截跨源的請求回應，除非 Header 中正確設定了 CORS 相關的 **Access-Control-Allow-Origin** 等欄位。
 > 
 
-根據 @[MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#simple_requests) 的說明，一個請求需要滿足以下條件才能被視為簡單請求:
-
-1. **HTTP方法**：請求使用的方法必須是以下三種之一：
-    - **GET**
-    - **HEAD**
-    - **POST**
-2. **HTTP Header**：請求中只能使用 CORS 安全列出的 Header（Fetch規範中定義），這些頭部包括：
-    - **Accept**
-    - **Accept-Language**
-    - **Content-Language**
-    - **Content-Type（只限於三個值：text/plain、multipart/form-data、application/x-www-form-urlencoded）**
-3. **Content-Type**：如果請求使用 **`POST`** 方法，則其 **`Content-Type`** 頭部的值僅能是上述三種之一。
+一般的 `fetch()` 請求若要符合簡單請求的條件，方法必須是 `GET`、`HEAD` 或 `POST`，程式碼設定的標頭也必須符合 CORS 安全清單。常見標頭包括 `Accept`、`Accept-Language`、`Content-Language` 和符合條件的 `Range`（單一位元組範圍）。若有設定 `Content-Type`，其媒體類型須為 `text/plain`、`multipart/form-data` 或 `application/x-www-form-urlencoded`。標頭的值及部分 API 用法另有限制，詳見 [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#simple_requests)。
 
 ### **伺服器設置 HTTP Header**
 
@@ -293,10 +253,10 @@ Access-Control-Allow-Headers: X-Custom-Header
 Access-Control-Allow-Credentials: true
 ```
 
-- `Access-Control-Allow-Origin`: 指示允許哪些域名進行跨域請求。在這個例子中，只有來自`https://example.com`的請求被允許。
-- `Access-Control-Allow-Methods`: 指示允許的 HTTP 請求方法。在這個例子中，允許`GET`、`POST`和`HEAD`方法的請求。
-- `Access-Control-Allow-Headers`: 指示允許的 HTTP 請求 Header。在這個例子中，只有`X-Custom-Header`被允許。
-- `Access-Control-Allow-Credentials`: 指示是否允許前端 JavaScript 代碼訪問回應的資源。設置為`true`表示允許。
+- `Access-Control-Allow-Origin`: 指定哪個來源可以讀取跨來源回應。這裡只允許 `https://example.com`。
+- `Access-Control-Allow-Methods`: 在預檢回應中列出允許的方法。此例列出 `GET`、`POST` 和 `HEAD`。
+- `Access-Control-Allow-Headers`: 在預檢回應中列出允許的請求標頭。此例明確允許 `X-Custom-Header`。
+- `Access-Control-Allow-Credentials`: 當請求使用憑證模式 `include` 時，設為 `true` 才能讓 JavaScript 在通過其他 CORS 檢查後讀取回應。此時 `Access-Control-Allow-Origin` 必須是明確來源，不能使用 `*`。
 
 透過這些 HTTP Header 的設置，伺服器可以精確地控制哪些跨域請求是被允許的，從而在開放必要的資源共享的同時，保護網站的安全。所以當前端開發串接API 時遇到遇到 CORS 問題時，最直接的解方就是後端工程師在伺服器端做 CORS 標頭的設定。
 
@@ -306,6 +266,7 @@ Access-Control-Allow-Credentials: true
 
 ## **Reference**
 
+- [**OWASP：CSRF 防護**](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 - [**Cross-Origin Resource Sharing (CORS)**](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
 - [**CORS 是什麼? 為什麼要有 CORS?**](https://www.explainthis.io/zh-hant/swe/what-is-cors)
 - **[【Web】徹底理解同源政策（Same Origin Policy）](https://medium.someone.tw/web-%E5%BE%B9%E5%BA%95%E7%90%86%E8%A7%A3%E5%90%8C%E6%BA%90%E6%94%BF%E7%AD%96-same-origin-policy-3e884e4e8919)**

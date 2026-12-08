@@ -51,7 +51,7 @@
     <rect width="200" height="140" rx="12" fill="#2d2d44" stroke="url(#configGrad)" stroke-width="2"/>
     <text x="100" y="30" text-anchor="middle" fill="url(#configGrad)" font-family="system-ui, sans-serif" font-size="15" font-weight="bold">ConfigModule</text>
     <line x1="20" y1="45" x2="180" y2="45" stroke="#444" stroke-width="1"/>
-    <text x="100" y="68" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• forRoot() / forRootAsync()</text>
+    <text x="100" y="68" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• forRoot() / forFeature()</text>
     <text x="100" y="88" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• parse .env to process.env</text>
     <text x="100" y="108" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• validate &amp; transform</text>
     <text x="100" y="128" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• registerAs namespaces</text>
@@ -70,7 +70,7 @@
     <text x="90" y="30" text-anchor="middle" fill="url(#serviceGrad)" font-family="system-ui, sans-serif" font-size="15" font-weight="bold">ConfigService</text>
     <line x1="20" y1="45" x2="160" y2="45" stroke="#444" stroke-width="1"/>
     <text x="90" y="68" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• get&lt;T&gt;(key)</text>
-    <text x="90" y="88" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• type-safe access</text>
+    <text x="90" y="88" text-anchor="middle" fill="#aaa" font-family="system-ui, sans-serif" font-size="11">• typed access</text>
   </g>
 
   <!-- Application Layer -->

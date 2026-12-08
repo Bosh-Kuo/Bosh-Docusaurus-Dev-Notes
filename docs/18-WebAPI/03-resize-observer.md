@@ -1,7 +1,7 @@
 ---
 title: ResizeObserver API
 sidebar_label: "ResizeObserver"
-description: 完整理解 ResizeObserver API：監聯元素尺寸變化的最佳解決方案
+description: 完整理解 ResizeObserver API：監聽元素尺寸變化的實用指南
 last_update:
   date: 2025-12-17
 keywords: [Web API, JavaScript, ResizeObserver, DOM, 響應式設計, 尺寸監聽]
@@ -36,14 +36,14 @@ setInterval(() => {
 
 | 方法            | 問題                                                                                     |
 | --------------- | ---------------------------------------------------------------------------------------- |
-| `window.resize` | 只能監聽視窗大小變化，無法偵測元素本身的尺寸改變（如內容變化、CSS 動畫、Flex/Grid 重排） |
+| `window` 的 `resize` 事件 | 只能監聽視窗大小變化，無法偵測元素本身的尺寸改變（如內容變化、CSS 動畫、Flex/Grid 重排） |
 | 定時器輪詢      | 效能差、耗電、無法及時反應變化                                                           |
 
-**ResizeObserver** 是瀏覽器原生提供的 API，專門用來監聽**元素尺寸的變化**，不管是因為視窗縮放、CSS 變更、內容改變還是其他任何原因導致的尺寸變化，都能精準捕捉。
+**ResizeObserver** 是瀏覽器原生提供的 API，專門監聽**元素在版面配置中的尺寸變化**。視窗縮放、CSS 變更、內容改變都可能影響尺寸，但只套用 CSS transform 不會改變版面配置的尺寸。
 
 :::tip[ResizeObserver 的優勢]
 
-- **元素級監聽**：直接監聽特定元素，不需要透過 `window.resize` 再去推算
+- **元素級監聽**：直接監聽特定元素，不需要透過 `window` 的 `resize` 事件再去推算
 - **自動效能優化**：瀏覽器會在適當時機批次處理多個尺寸變化，避免頻繁觸發
 - **全方位捕捉**：不論是 CSS 動畫改變尺寸、Flexbox/Grid 重新排版、或是內容增減，都能偵測到
 
@@ -60,14 +60,14 @@ ResizeObserver 的運作流程非常直觀：
 1. **建立觀察者**：使用 `new ResizeObserver(callback)` 建立一個觀察者實例
 2. **開始觀察**：呼叫 `observer.observe(element)` 開始監聽特定元素
 3. **尺寸變化**：當元素尺寸發生任何變化時
-4. **觸發回調**：瀏覽器會呼叫回調函數，並帶入一個包含所有被觀察元素變化資訊的陣列（每個元素的資訊稱為 `ResizeObserverEntry`，稍後會詳細說明）
+4. **觸發回調**：瀏覽器會呼叫回調函數，並帶入一個包含這批通知所回報的元素資訊的陣列（每個元素的資訊稱為 `ResizeObserverEntry`，稍後會詳細說明）
 
 ### **基本語法**
 
 ```javascript
 // 1. 建立 ResizeObserver 實例，傳入一個 callback 函數
 const observer = new ResizeObserver((entries) => {
-  // entries 是一個陣列，包含所有發生尺寸變化的元素資訊
+  // entries 是一個陣列，包含這批通知所回報的元素資訊
   // 每個 entry 都是一個 ResizeObserverEntry 物件
   for (const entry of entries) {
     console.log("哪個元素變化了:", entry.target);
@@ -76,10 +76,11 @@ const observer = new ResizeObserver((entries) => {
 });
 
 // 2. 開始觀察目標元素
-observer.observe(document.querySelector(".my-element"));
+const target = document.querySelector(".my-element");
+if (target) observer.observe(target);
 
 // 3. 不再需要時，停止觀察
-observer.disconnect();
+// observer.disconnect();
 ```
 
 <br/>
@@ -124,11 +125,11 @@ observer.observe(element1);
 // 開始觀察，並指定 box 選項
 observer.observe(element2, { box: "border-box" });
 
-// 停止觀察單一元素
-observer.unobserve(element1);
+// 不再需要時，停止觀察單一元素
+// observer.unobserve(element1);
 
-// 停止觀察所有元素
-observer.disconnect();
+// 不再需要時，停止觀察所有元素
+// observer.disconnect();
 ```
 
 <br/>
@@ -147,16 +148,16 @@ observer.disconnect();
 | `contentBoxSize`            | ResizeObserverSize[] | 內容區域的尺寸（不含 padding/border）        |
 | `borderBoxSize`             | ResizeObserverSize[] | 邊框區域的尺寸（含 padding/border）          |
 | `devicePixelContentBoxSize` | ResizeObserverSize[] | 以裝置像素為單位的內容區域尺寸               |
-| `contentRect`               | DOMRectReadOnly      | 內容區域的矩形資訊（舊版 API，已不建議使用） |
+| `contentRect`               | DOMRectReadOnly      | 內容區域的矩形資訊（為了相容舊版實作而保留） |
 
 ### **ResizeObserverSize 物件**
 
-`contentBoxSize` 和 `borderBoxSize` 回傳的是 `ResizeObserverSize` 物件陣列，每個物件包含：
+`contentBoxSize`、`borderBoxSize` 和 `devicePixelContentBoxSize` 都回傳的是 `ResizeObserverSize` 物件陣列，每個物件包含：
 
 ```javascript
 {
-  inlineSize: 300,  // 水平方向尺寸（通常是 width）
-  blockSize: 200    // 垂直方向尺寸（通常是 height）
+  inlineSize: 300,  // 行內方向的尺寸（水平書寫時是寬度）
+  blockSize: 200    // 區塊方向的尺寸（水平書寫時是高度）
 }
 ```
 
@@ -174,12 +175,12 @@ const observer = new ResizeObserver((entries) => {
     // 取得 contentBoxSize（建議使用）
     const { inlineSize, blockSize } = entry.contentBoxSize[0];
 
-    console.log(`寬度: ${inlineSize}px`);
-    console.log(`高度: ${blockSize}px`);
+    console.log(`行內尺寸: ${inlineSize}px`);
+    console.log(`區塊尺寸: ${blockSize}px`);
 
     // 也可以存取 borderBoxSize
     const borderSize = entry.borderBoxSize[0];
-    console.log(`含邊框寬度: ${borderSize.inlineSize}px`);
+    console.log(`含邊框的行內尺寸: ${borderSize.inlineSize}px`);
   }
 });
 ```
@@ -196,7 +197,7 @@ const observer = new ResizeObserver((entries) => {
 
 ## **Box 選項**
 
-在呼叫 `observe()` 時，可以透過 `options.box` 參數指定要觀察哪種 box 的尺寸：
+在呼叫 `observe()` 時，可以透過 `options.box` 參數指定要觀察哪種 box 的尺寸。請根據需求，為同一個元素選用其中一種呼叫方式：
 
 ```javascript
 observer.observe(element, { box: "content-box" }); // 預設值
@@ -231,6 +232,8 @@ observer.observe(element, { box: "device-pixel-content-box" });
 ### **核心程式碼**
 
 ```tsx
+import { useEffect, useRef, useState } from "react";
+
 const ResponsiveText = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [fontSize, setFontSize] = useState(16);
@@ -242,8 +245,8 @@ const ResponsiveText = () => {
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const width = entry.contentBoxSize[0].inlineSize;
-        // 根據容器寬度計算字體大小
-        const newSize = Math.min(32, Math.max(12, width / 15));
+        // 容器寬度從 200px 增至 600px 時，將字級從 12px 調整到 32px
+        const newSize = Math.round(Math.min(32, Math.max(12, 12 + (width - 200) / 20)));
         setFontSize(newSize);
       }
     });
@@ -285,16 +288,18 @@ const observer = new ResizeObserver((entries) => {
 });
 ```
 
-瀏覽器會偵測這類迴圈並自動中斷，但會在 console 顯示錯誤訊息：`ResizeObserver loop completed with undelivered notifications`。
+為避免迴圈卡住畫面更新，瀏覽器會延後尚未送出的通知，並回報 `ResizeObserver loop completed with undelivered notifications` 錯誤。下一個畫面更新週期仍可能再次觸發相同的變更。
 
-**建議解決方式：**
+**如何避免迴圈**
+
+可以觀察尺寸不受這次更新影響的容器，或在寫入前先確認元素是否已達到目標尺寸。若要把處理延到下一個畫面更新週期，可以使用 `requestAnimationFrame`。但如果每次更新都讓元素繼續變大，即使延後執行仍會形成迴圈。
 
 ```javascript
-// ✅ 使用 requestAnimationFrame 延遲處理
+// 將處理排到下一個畫面更新週期
 const observer = new ResizeObserver((entries) => {
   requestAnimationFrame(() => {
     for (const entry of entries) {
-      // 處理尺寸變化...
+      // 根據新尺寸更新，但避免改變被觀察的 box 尺寸
     }
   });
 });
@@ -314,24 +319,24 @@ useEffect(() => {
 }, []);
 ```
 
-### **3. 回調會在初始觀察時立即觸發**
+### **3. 觀察者也會回報初始尺寸** {#3-回調會在初始觀察時立即觸發}
 
-當呼叫 `observe()` 開始觀察一個元素時，回調函數會**立即被觸發一次**，回報該元素目前的尺寸。也就是說我們不需要額外的初始化邏輯來讀取初始尺寸：
+如果元素有參與版面配置，且尺寸不為零，瀏覽器通常會在渲染過程中送出初始通知。可以用同一個回調取得初始尺寸，但呼叫 `observe()` 當下無法同步取得：
 
 ```javascript
 const observer = new ResizeObserver((entries) => {
-  console.log("尺寸:", entries[0].contentBoxSize[0].inlineSize);
+  console.log("行內尺寸:", entries[0].contentBoxSize[0].inlineSize);
 });
 
-// 呼叫 observe 後，上面的 console.log 會立即執行一次
+// 瀏覽器送出初始通知時，才會執行上面的回調
 observer.observe(element);
 
-// 輸出：尺寸: 300（假設元素目前寬度是 300px）
+// 範例輸出：行內尺寸: 300（水平書寫且寬度為 300px）
 ```
 
 ### **4. 多個元素變化會批次處理**
 
-如果你同時觀察多個元素，當它們同時發生尺寸變化（例如視窗縮放時），瀏覽器不會為每個元素分別呼叫回調，而是會將所有變化**收集起來**，在同一次回調中一起回報：
+如果你同時觀察多個元素，當它們同時發生尺寸變化（例如視窗縮放時），瀏覽器可以將這些通知**收集起來**，在同一次回調中一起回報：
 
 ```javascript
 const observer = new ResizeObserver((entries) => {
@@ -347,19 +352,20 @@ observer.observe(box1); // id="box1"
 observer.observe(box2); // id="box2"
 observer.observe(box3); // id="box3"
 
-// 當視窗縮放導致三個盒子同時變化時：
+// 若視窗縮放讓三個盒子一起變化，其中一批通知可能輸出：
 // 輸出：這次有 3 個元素發生變化
 // 輸出：box1 250
 // 輸出：box2 180
 // 輸出：box3 320
 ```
 
-這種批次處理機制有助於提升效能，避免回調被過於頻繁地呼叫。
+這種批次處理可減少呼叫回調的成本。不過，回調中的程式仍可能觸發下一次版面配置和尺寸通知。
 
 <br/>
 
 ## **Reference**
 
+- **[Resize Observer 規格](https://drafts.csswg.org/resize-observer/)**
 - **[MDN - ResizeObserver](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver)**
 - **[MDN - ResizeObserverEntry](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverEntry)**
 - **[Web.dev - ResizeObserver](https://web.dev/resize-observer/)**

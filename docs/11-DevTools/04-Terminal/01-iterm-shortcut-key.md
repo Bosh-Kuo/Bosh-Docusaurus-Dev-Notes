@@ -56,8 +56,8 @@ tags:
 | 歷史命令回放                   | ⌘ + Option + B                   |
 | 打開偏好設定                   | ⌘ + ,                            |
 | 開啟文件/資料夾/url連結        | ⌘ + 點擊                         |
-| 光標移動到下一個單詞字首       | ESC + F (建議改為 Option + 右鍵) |
-| 光標移動到上一個單詞字首       | ESC + B (建議改為 Option + 左鍵) |
+| 光標移動到下一個單詞字首       | ESC + F (建議改為 Option + 右方向鍵) |
+| 光標移動到上一個單詞字首       | ESC + B (建議改為 Option + 左方向鍵) |
 | 刪除光標前一個單詞             | Ctrl + W                         |
 | 刪除光標後的所有文本，直到行尾 | Ctrl + K                         |
 | 刪除當前行文本，無論光標位置   | Ctrl + U                         |
@@ -77,8 +77,8 @@ tags:
 ![](https://res.cloudinary.com/djtoo8orh/image/upload/v1682155913/Docusaurus%20Blog/%E9%96%8B%E7%99%BC%E5%B7%A5%E5%85%B7/iTerm2%20%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%8D%B5%E5%A4%A7%E5%85%A8/preferences_kbczv0.png)
 
 3. 找到 `option + ←` 和 `option + →` 兩組快捷鍵，雙擊設定新的 Key mapping: 
-    - `option + ←` : Action: Send Escape Sequence,  Esc+: **f**
-    - `option + →` : Action: Send Escape Sequence,  Esc+: **b**
+    - `Option + ←`：選擇 **Send Escape Sequence**，在 **Esc+** 輸入 **b**。
+    - `Option + →`：選擇 **Send Escape Sequence**，在 **Esc+** 輸入 **f**。
   
 ![](https://res.cloudinary.com/djtoo8orh/image/upload/v1682155913/Docusaurus%20Blog/%E9%96%8B%E7%99%BC%E5%B7%A5%E5%85%B7/iTerm2%20%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%8D%B5%E5%A4%A7%E5%85%A8/option_right_o85ux2.png)
 

@@ -32,7 +32,7 @@ nvm run <version> app.js
 nvm exec <version> node app.js
 ```
 :::warning
-這個指令 **不會** 自動幫你下載該版本的 Node.js。你必須先使用 `nvm install <version>` 下載安裝過該版本，指令才能順利執行。
+這兩個指令都需要先安裝該版本的 Node.js。如果還沒安裝，請先執行 `nvm install <version>`。
 :::
 
 ---
@@ -41,7 +41,7 @@ nvm exec <version> node app.js
 當有新的 Node.js 版本釋出時，我們通常會想要將舊版本的全域套件 (Global packages) 一併轉移到新版本，並把新版本設為預設。以下是完整的轉移流程：
 
 1. **安裝新版本並從舊版本轉移套件**
-   使用 `--reinstall-packages-from` 參數，NVM 會在安裝新版本後，將指定的舊版本內「所有全域套件」重新安裝至新版本內：
+   使用 `--reinstall-packages-from`，NVM 會先安裝新版本，再將指定的舊版本內的全域套件重新安裝到新版本。這個參數不會變更新版本的 npm。
    ```bash
    nvm install <new_version> --reinstall-packages-from=<old_version>
    ```

@@ -8,7 +8,7 @@ keywords: [Docker, docker volume, Docker 常用指令, Docker Volume 管理, Doc
 tags: [Docker]
 ---
 
-`docker volume` 指令是 Docker 中專門用於管理資料卷（Volume）的指令集合。Volume 是 Docker 實現資料持久化的核心機制，讓容器中的資料在容器停止或刪除後仍能被保留，並可在多個容器之間共享。透過這組子命令，使用者可以建立具名 Volume、查看 Volume 的詳細配置、列出所有 Volume，以及清理不再使用的 Volume 來釋放磁碟空間。
+`docker volume` 指令是 Docker 中專門用於管理資料卷（Volume）的指令集合。Volume 是 Docker 實現資料持久化的核心機制，讓容器中的資料在容器停止或刪除後仍能被保留，並可在多個容器之間共享。刪除容器時，具名 Volume 通常會保留；使用 `docker run --rm` 時，Docker 會隨容器清除它建立的匿名 Volume。透過這組子命令，使用者可以建立具名 Volume、查看 Volume 的詳細配置、列出所有 Volume，以及清理不再使用的 Volume 來釋放磁碟空間。
 
 ### **`create`: 建立 Volume**
 
@@ -45,7 +45,7 @@ docker volume create \
   my-tmpfs-volume
 ```
 
-也可以使用 NFS 掛載遠端目錄：
+`tmpfs` 裡的資料是暫存的，卸載後便會消失。也可以使用 NFS 掛載遠端目錄：
 
 ```bash
 docker volume create \
@@ -57,7 +57,7 @@ docker volume create \
 ```
 
 :::tip
-Volume 名稱在同一個驅動程式下必須唯一。若指定的 Volume 名稱已存在且使用相同驅動程式，Docker 會直接重用現有 Volume 而不報錯；若名稱相同但驅動程式不同，則會回傳錯誤。
+不同驅動程式不能使用相同的 Volume 名稱。若指定的 Volume 名稱已存在且使用相同驅動程式，Docker 會直接重用現有 Volume 而不報錯；若名稱相同但驅動程式不同，則會回傳錯誤。
 :::
 
 > 詳細 Options 說明可參閱 [**@docker volume create**](https://docs.docker.com/reference/cli/docker/volume/create/)
@@ -135,7 +135,7 @@ docker volume ls -f dangling=true
 docker volume prune
 ```
 
-- `-a, --all`：同時刪除具名 Volume（named volumes），而不只限於匿名 Volume。
+- `-a, --all`：一併清除未被容器參照的具名本地 Volume。
 - `-f, --force`：不詢問確認直接執行刪除。
 - `--filter`：根據標籤條件過濾要刪除的 Volume：
 
@@ -144,7 +144,7 @@ docker volume prune --filter "label=env=dev"
 ```
 
 :::caution
-`docker volume prune` 預設只會刪除**匿名 Volume**（沒有明確命名的 Volume）。若要連同**具名 Volume** 一起清除，必須加上 `-a` 旗標。Volume 中的資料一旦刪除便無法復原，請謹慎操作。
+`docker volume prune` 預設只會刪除未被容器參照的**匿名 Volume**（沒有明確命名的 Volume）。若要連同未被參照的**具名 Volume** 一起清除，必須加上 `-a` 旗標。刪除後，Docker 不會保留可復原的副本。只要還有容器參照該 Volume，即使容器已停止，該 Volume 也不會被清除。
 :::
 
 > 詳細 Options 說明可參閱 [**@docker volume prune**](https://docs.docker.com/reference/cli/docker/volume/prune/)
@@ -166,10 +166,10 @@ docker volume rm my-volume
 docker volume rm volume1 volume2 volume3
 ```
 
-- `-f, --force`：強制刪除，即使 Volume 仍被容器使用也會嘗試刪除。
+- `-f, --force`：強制執行刪除，例如指定的 Volume 已不存在時可略過該錯誤。容器仍參照的 Volume 無法刪除。
 
 :::caution
-無法刪除正在被容器使用中的 Volume，需先停止並移除相關容器後才能刪除。
+已停止的容器也可能參照 Volume。請先移除所有參照該 Volume 的容器，再刪除 Volume。
 :::
 
 > 詳細 Options 說明可參閱 [**@docker volume rm**](https://docs.docker.com/reference/cli/docker/volume/rm/)

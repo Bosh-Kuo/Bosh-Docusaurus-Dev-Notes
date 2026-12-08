@@ -58,21 +58,23 @@ docker run -dp 8080:5173 react-flow
 
 ## **解決方法**
 
-更改 `vite.config.js` 的設定，加入 `server` 選項的設定如下：
+在 `vite.config.js` 加上以下 `server` 設定，保留容器內的通訊埠 `5173`：
 
-```json
+```js
 // vite.config.js
 export default defineConfig({
 	...
   server: {
     host: true, // needed for the Docker Container port mapping to work
     strictPort: true,
-    port: 8080, // 順便把 port 改成 8080
+    port: 5173, // 必須與 Docker 對應的容器通訊埠一致
   },
 });
 ```
 
-在`vite.config.js`中設定了`server: { host: true }` 可以確保 Vite 伺服器在啟動時能夠監聽所有位址，從而允許來自網路中其他裝置的連接，這樣我們就可以在瀏覽器中通過主機的 IP 位址訪問 Docker 容器中運行的 Vite 服務。
+`host: true` 讓 Vite 監聽容器內的所有網路介面。`strictPort: true` 則讓 Vite 在 `5173` 被占用時直接報錯，避免它換到 Docker 沒有對應的通訊埠。重新建置映像檔、移除舊容器，再用上面的指令啟動新容器。
+
+在 `-p 8080:5173` 裡，`8080` 是主機通訊埠，`5173` 是容器內 Vite 監聽的通訊埠。從主機開啟 `http://localhost:8080`，從同一網路上的其他裝置則使用主機的 IP 加上 `:8080`。
 
 ## **Reference**
 

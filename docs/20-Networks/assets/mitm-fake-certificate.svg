@@ -1,4 +1,12 @@
 <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+    <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+    <view id="en" viewBox="0 0 800 400"/>
+    <style>
+        .notes-label-en { display: none; }
+        #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+        #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+    </style>
+    <g class="notes-diagram">
     <defs>
         <style>
             .bg { fill: #ffffff; rx: 12; }
@@ -14,45 +22,58 @@
 
     <rect width="800" height="400" class="bg" />
 
-    <text x="400" y="40" class="text-center" font-size="20">當駭客試圖篡改憑證時會發生什麼？</text>
+    <text x="400" y="40" class="notes-label-zh text-center" font-size="20">當駭客試圖篡改憑證時會發生什麼？</text>
+    <text x="400" y="40" class="notes-label-en text-center" font-size="20">What happens if someone tampers with a certificate?</text>
 
     <!-- Tampered Certificate -->
     <rect x="50" y="80" width="300" height="240" class="box-hacker" />
-    <text x="200" y="110" class="text-red">被竄改的憑證 (信封)</text>
-    
+    <text x="200" y="110" class="notes-label-zh text-red">被竄改的憑證 (信封)</text>
+    <text x="200" y="110" class="notes-label-en text-red">Tampered certificate (envelope)</text>
+
     <rect x="70" y="130" width="260" height="40" class="box-hacker" fill="#fef2f2" />
-    <text x="200" y="155" class="text-red">⚠️ 假伺服器公鑰 (被偷換)</text>
-    
+    <text x="200" y="155" class="notes-label-zh text-red">⚠️ 假伺服器公鑰 (被偷換)</text>
+    <text x="200" y="155" class="notes-label-en text-red">⚠️ Replaced server public key</text>
+
     <rect x="70" y="180" width="260" height="40" class="box-normal" fill="#ffffff" />
-    <text x="200" y="205" class="text-center">網域：google.com (未改)</text>
+    <text x="200" y="205" class="notes-label-zh text-center">網域：google.com (未改)</text>
+    <text x="200" y="205" class="notes-label-en text-center">Unchanged: google.com</text>
 
     <!-- Digital Signature at bottom -->
     <rect x="50" y="320" width="300" height="50" class="box-normal" fill="#e2e8f0" stroke-dasharray="4" />
-    <text x="200" y="350" class="text-center">CA 原本的數位簽章 (沒變)</text>
+    <text x="200" y="350" class="notes-label-zh text-center">CA 原本的數位簽章 (沒變)</text>
+    <text x="200" y="350" class="notes-label-en text-center">Original CA signature (unchanged)</text>
 
     <!-- Arrows for Verification -->
     <path d="M 360 170 L 450 170" stroke="#0369a1" stroke-width="3" fill="none" />
-    <text x="355" y="160" class="text-desc" fill="#0369a1">A.自己算指紋</text>
+    <text x="355" y="160" class="notes-label-zh text-desc" fill="#0369a1">A. 計算資料雜湊</text>
+    <text x="355" y="160" class="notes-label-en text-desc" fill="#0369a1" style="font-size:12px">A. Hash the data</text>
 
     <path d="M 360 345 L 450 345" stroke="#0ea5e9" stroke-width="3" fill="none" />
-    <text x="355" y="335" class="text-desc" fill="#0ea5e9">B. CA公鑰解簽章</text>
+    <text x="355" y="335" class="notes-label-zh text-desc" fill="#0ea5e9">B. 使用簽發者公鑰</text>
+    <text x="355" y="335" class="notes-label-en text-desc" fill="#0ea5e9" style="font-size:12px">B. Use issuer key</text>
 
     <!-- Results Box -->
     <rect x="460" y="140" width="120" height="60" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" rx="4" />
-    <text x="520" y="175" class="text-center">指紋 1 (新)</text>
+    <text x="520" y="175" class="notes-label-zh text-center">新的雜湊值</text>
+    <text x="520" y="175" class="notes-label-en text-center">New digest</text>
 
     <rect x="460" y="315" width="120" height="60" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" rx="4" />
-    <text x="520" y="350" class="text-center">指紋 2 (舊)</text>
+    <text x="520" y="350" class="notes-label-zh text-center">原始簽章</text>
+    <text x="520" y="350" class="notes-label-en text-center">Signature</text>
 
     <!-- Comparison -->
     <path d="M 590 170 L 630 250" stroke="#94a3b8" stroke-width="2" fill="none" />
     <path d="M 590 345 L 630 250" stroke="#94a3b8" stroke-width="2" fill="none" />
 
-    <text x="680" y="255" class="text-red" font-size="28">≠</text>
+    <text x="680" y="255" class="notes-label-zh text-red" font-size="28">×</text>
+    <text x="680" y="255" class="notes-label-en text-red" font-size="28">×</text>
 
     <rect x="620" y="270" width="140" height="40" fill="#fee2e2" stroke="#ef4444" stroke-width="2" rx="20" />
-    <text x="690" y="295" class="text-red" font-size="14">警告：簽章不符！</text>
-    
-    <text x="690" y="330" class="text-desc" text-anchor="middle" font-size="12">瀏覽器中斷連線</text>
+    <text x="690" y="295" class="notes-label-zh text-red" font-size="14">簽章無效</text>
+    <text x="690" y="295" class="notes-label-en text-red" font-size="14" style="font-size:14px">Invalid signature</text>
 
+    <text x="690" y="330" class="notes-label-zh text-desc" text-anchor="middle" font-size="12">瀏覽器中斷連線</text>
+    <text x="690" y="330" class="notes-label-en text-desc" text-anchor="middle" font-size="12">Browser aborts</text>
+
+    </g>
 </svg>

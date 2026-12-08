@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img" aria-labelledby="title desc">
-  <title id="title">Nginx 設定檔 Context 層級</title>
-  <desc id="desc">展示 nginx.conf 中 main、events、http、server、location 的巢狀關係。</desc>
+  <title id="title">Nginx 設定檔 Context 層級 / Nginx Configuration Contexts</title>
+  <desc id="desc">展示 nginx.conf 中 main、events、http、server、location 的巢狀關係。 / Shows how the main, events, http, server, and location contexts are nested in nginx.conf.</desc>
   <defs>
     <style>
       text {
@@ -31,9 +31,17 @@
       }
     </style>
   </defs>
-
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 430"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect x="1" y="1" width="918" height="428" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="460" y="36" text-anchor="middle" class="title">nginx.conf 的 Context 層級</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-zh">nginx.conf 的 Context 層級</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-en">How Contexts Nest in nginx.conf</text>
 
   <rect x="60" y="66" width="800" height="322" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
   <rect x="84" y="88" width="124" height="30" rx="8" fill="#64748b"/>
@@ -63,4 +71,5 @@
   <text x="235" y="373" text-anchor="middle" class="small">connection</text>
   <text x="462" y="373" text-anchor="middle" class="small">HTTP scope</text>
   <text x="680" y="373" text-anchor="middle" class="small">request path</text>
+  </g>
 </svg>

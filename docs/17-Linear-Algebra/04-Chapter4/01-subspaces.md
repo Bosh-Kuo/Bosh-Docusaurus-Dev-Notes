@@ -45,7 +45,7 @@ tags: [Linear Algebra]
 
 ### **嚴格定義**
 
-設 $V$ 是一個向量空間，$W$ 是 $V$ 的非空子集合。若 $W$ 滿足以下三個條件，則稱 $W$ 是 $V$ 的**子空間 (Subspace)**：
+設 $V$ 是一個實向量空間，$W$ 是 $V$ 的子集合。若 $W$ 滿足以下三個條件，則稱 $W$ 是 $V$ 的**子空間 (Subspace)**：
 
 $$
 \boxed{
@@ -86,7 +86,7 @@ $$
 
 ### **Span 的定義回顧**
 
-關於 Span 的完整定義與幾何意義，可參考 [Ch1-5 向量的張成](../01-Chapter1/05-span-of-vectors.md)。這裡簡要回顧：
+關於 Span 的完整定義與幾何意義，可參考 [Ch1-6 向量的張成](../01-Chapter1/05-span-of-vectors.md)。這裡簡要回顧：
 
 給定一組向量 $\{\mathbf{v}_1, \mathbf{v}_2, \ldots, \mathbf{v}_k\}$，它們的**張成空間 (Span)** 定義為所有線性組合的集合：
 
@@ -118,7 +118,7 @@ $$
 \colorbox{yellow}{$\text{每個 Subspace 都可以寫成某個向量集合的 Span}$}
 $$
 
-這個向量集合就是該子空間的**基底 (Basis)**。我們將在後續章節深入探討基底的概念。
+例如，可以選擇該子空間的一組**基底 (Basis)** 作為生成集。我們將在後續章節深入探討基底的概念。
 :::
 
 ### **幾何圖解：Span 生成 Subspace**
@@ -170,7 +170,7 @@ $$
 - $A\mathbf{x} = \mathbf{0}$ 是一個關於 $\mathbf{x} \in \mathbb{R}^n$ 的方程
 - 解集合 $\text{Null}(A)$ 自然是 $\mathbb{R}^n$ 的子集
 
-因此，$\text{Null}(A)$ 是 $\mathbb{R}^n$（輸入空間）的子空間，而非 $\mathbb{R}^m$（輸出空間）的子空間。
+因此，$\text{Null}(A)$ 的母空間是輸入空間 $\mathbb{R}^n$。輸出空間則是 $\mathbb{R}^m$。
 
 這與 Theorem 4.2 的內容一致：Null Space 的維度 (Nullity) 與矩陣的 **column 數量 $n$** 相關，透過 Rank-Nullity 定理：
 
@@ -186,7 +186,7 @@ $$
 
 **範例**：設 $A = \begin{bmatrix} 1 & 3 & 5 & 7 \\ 2 & 4 & 6 & 8 \end{bmatrix}$
 
-**Step 1**：將 $[A \mid \mathbf{0}]$ 化為 RREF
+**Step 1**：將 $A$ 化為 RREF（右側的零向量在列運算中保持不變）
 
 $$
 \begin{bmatrix} 1 & 3 & 5 & 7 \\ 2 & 4 & 6 & 8 \end{bmatrix} \xrightarrow{\text{RREF}} \begin{bmatrix} 1 & 0 & -1 & -2 \\ 0 & 1 & 2 & 3 \end{bmatrix}

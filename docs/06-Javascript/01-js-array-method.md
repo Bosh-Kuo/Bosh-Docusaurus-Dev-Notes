@@ -726,7 +726,7 @@ console.log(sum);
 array.reduce(callback, initialValue)
 ```
 
-- 回傳值：回傳最後一次回呼函式的結果，或是初始值（如果有提供初始值）。
+- 回傳值：回傳最後的累計結果。如果陣列為空且有提供初始值，就回傳該初始值。
 
 ### **`reduceRight()` - 從右至左對陣列元素進行累加計算**
 
@@ -745,7 +745,7 @@ console.log(concatenatedString);
 array.reduceRight(callback, initialValue)
 ```
 
-- 回傳值：回傳最後一次回呼函式的結果，或是初始值（如果有提供初始值）。
+- 回傳值：回傳最後的累計結果。如果陣列為空且有提供初始值，就回傳該初始值。
 
 
 <br/>

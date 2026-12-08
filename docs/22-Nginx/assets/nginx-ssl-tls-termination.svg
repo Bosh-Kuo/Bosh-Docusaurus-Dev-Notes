@@ -10,8 +10,17 @@
       <path d="M0,0 L0,6 L8,3 z" fill="#64748b"/>
     </marker>
   </defs>
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 430"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect width="920" height="430" fill="#ffffff"/>
-  <text x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">SSL/TLS 終結：HTTPS 集中在 Nginx 處理</text>
+  <text class="notes-label-zh" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">SSL/TLS 終結：HTTPS 集中在 Nginx 處理</text>
+  <text class="notes-label-en" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">TLS Termination: Handle HTTPS at Nginx</text>
 
   <rect x="54" y="164" width="150" height="90" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
   <text x="129" y="199" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Browser</text>
@@ -34,5 +43,7 @@
   <text x="637" y="190" font-size="11" fill="#64748b" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">internal traffic</text>
 
   <rect x="86" y="346" width="748" height="42" rx="8" fill="#f1f5f9" stroke="#e2e8f0"/>
-  <text x="460" y="372" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">憑證與 HTTPS 規則集中在入口層，後端服務可以少處理一層部署複雜度</text>
+  <text class="notes-label-zh" x="460" y="372" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">在入口統一管理憑證與對外 HTTPS 設定；視需求以 HTTP 或 HTTPS 連線至後端</text>
+  <text class="notes-label-en" x="460" y="372" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Manage public HTTPS and certificates at the edge. Connect to the upstream over HTTP or HTTPS.</text>
+  </g>
 </svg>

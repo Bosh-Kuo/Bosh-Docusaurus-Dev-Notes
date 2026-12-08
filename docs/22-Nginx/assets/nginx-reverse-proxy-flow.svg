@@ -10,8 +10,17 @@
       <path d="M0,0 L0,6 L8,3 z" fill="#16a34a"/>
     </marker>
   </defs>
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 460"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect width="920" height="460" fill="#ffffff"/>
-  <text x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">反向代理：外部只看見 Nginx，內部服務被保護起來</text>
+  <text class="notes-label-zh" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">反向代理：Nginx 作為公開入口，後端留在內部</text>
+  <text class="notes-label-en" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Reverse Proxy: Give Clients One Public Entry Point</text>
 
   <rect x="50" y="162" width="150" height="94" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
   <text x="125" y="200" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Client</text>
@@ -40,5 +49,7 @@
   <line x1="574" y1="250" x2="694" y2="310" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
 
   <rect x="80" y="374" width="760" height="46" rx="8" fill="#f1f5f9" stroke="#e2e8f0"/>
-  <text x="460" y="403" font-size="12" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Client 不需要知道內部 IP、port 與服務拓樸，只需要連到 Nginx 這個公開入口</text>
+  <text class="notes-label-zh" x="460" y="403" font-size="12" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Client 不需要知道內部 IP、port 與服務拓樸，只需要連到 Nginx 這個公開入口</text>
+  <text class="notes-label-en" x="460" y="403" font-size="12" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Clients only need to reach Nginx. The internal addresses, ports, and service layout can stay private.</text>
+  </g>
 </svg>

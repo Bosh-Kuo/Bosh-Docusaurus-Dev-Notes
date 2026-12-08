@@ -388,7 +388,7 @@ const oi: RecordType = knownAttributes;
 interface KnownAttributes {
   x: number;
   y: number;
-  [index: string]: unknown; // 額外新增的索引簽名
+  [index: string]: number; // 索引值必須符合 Record<string, number>
 }
 ```
 

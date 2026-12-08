@@ -45,7 +45,7 @@ Yarn Workspaces 允許在一個 monorepo 中同時管理多個子專案，它帶
 
 首先，在 monorepo 的根目錄下，我們需要定義 Workspaces 的範圍和設定。根目錄的 package.json 應包含以下兩個重要屬性：
 
-1. **private**：在根目錄的 package.json 中，必須將 private 設為 true，這是因為 monorepo 的根目錄通常不會作為一個單獨的 npm 套件發佈，而只是用來管理 Workspaces 和共享依賴。如果未將 private 設為 true，Yarn 會警告你這個專案是可發佈的。
+1. **private**：在根目錄的 package.json 中，必須將 private 設為 true，這是因為 monorepo 的根目錄通常不會作為一個單獨的 npm 套件發佈，而只是用來管理 Workspaces 和共享依賴。如果未將 `private` 設為 `true`，Yarn Classic 會拒絕這個 Workspaces 設定。
 2. **workspaces**：這是一個字串數組，用來定義哪些目錄是 Workspaces。Yarn 支持使用 glob patterns 來匹配特定路徑。例如，`"packages/*"` 會告訴 Yarn Workspaces 所有位於 packages/ 資料夾下的子目錄都是 Workspaces。
 
    ```json title='package.json'
@@ -70,7 +70,7 @@ Yarn Workspaces 允許在一個 monorepo 中同時管理多個子專案，它帶
 
 **例子 1：有內部依賴時的解析錯誤**
 
-如果某個 workspace（如 web）依賴於另一個內部 package，當使用 `yarn workspace install web` 時，可能會發生依賴解析錯誤，導致安裝失敗。這是因為 Yarn 無法正確處理這樣的相對路徑。
+如果某個 workspace（如 web）依賴於另一個內部 package，當使用 `yarn workspace web install` 時，可能會發生依賴解析錯誤，導致安裝失敗。這是因為 Yarn 無法正確處理這樣的相對路徑。
 
 **例子 2：無內部依賴時的單一安裝**
 
@@ -253,18 +253,18 @@ Yarn Workspaces 的 **hoisting** 機制會自動將子專案（Workspaces）中�
           "workspaces": {
             "packages": ["packages/*"],
             "nohoist": [
-              "packages/**/example-package",
-              "packages/**/example-package/**"
+              "**/example-package",
+              "**/example-package/**"
             ]
           }
         }
         ```
 
-        在這種情況下，所有位於 packages/ 資料夾中的 workspace 都會根據設定，避免 hoist 指定的依賴。
+        這組規則會套用到 `packages/` 底下的所有 workspace。`nohoist` 比對的是依賴樹中的虛擬路徑，因此規則不加上實際的 `packages/` 目錄名稱。
 
 ### **注意事項**
 
-- **nohoist 僅適用於 private 的 package**：不僅 monorepo 根目錄的 private 必須設為 true，個別的 workspace 也需要將 private 設為 true，否則 `nohoist` 設定將無法生效。如果 workspace 沒有設置為 private，Yarn 將認為它可能會被發佈，因此禁止一些特殊配置。
+- **nohoist 僅適用於 private 的 package**：根目錄的 `private` 必須設為 `true` 才能使用 Workspaces。若在個別 workspace 的 `package.json` 中定義自己的 `nohoist`，該 workspace 也必須設為 `private: true`。根目錄定義的規則仍可套用到未設為 private 的 workspace。
 - **性能考量**：使用 `nohoist` 可能會增加安裝時間，並佔用更多的磁碟空間，因為依賴將不會被共享，而是每個 workspace 各自持有一份。
 
 ## **Reference**

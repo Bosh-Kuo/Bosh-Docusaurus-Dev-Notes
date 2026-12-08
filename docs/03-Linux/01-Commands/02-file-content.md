@@ -532,7 +532,7 @@ awk '{ print $1, $3 }' filename\
 <br/>
 
 
-## **Reference**[](https://notes.boshkuo.com/docs/Linux/Commands/Introduction#reference)
+## **Reference**
 
 - [**鸟哥Linux命令大全**](https://man.niaoge.com/)
 - [**Linux命令大全(手册)**](https://www.linuxcool.com/)

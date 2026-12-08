@@ -1,13 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480">
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 800 480"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- Background -->
   <rect width="800" height="480" fill="#f9fafb"/>
   
   <!-- Title -->
-  <text x="400" y="30" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#1f2937" text-anchor="middle">box-sizing 屬性比較</text>
+  <text class="notes-label-zh" x="400" y="30" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#1f2937" text-anchor="middle">box-sizing 屬性比較</text>
+<text class="notes-label-en" x="400" y="30" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#1f2937" text-anchor="middle">Comparing box-sizing modes</text>
   
   <!-- Left side: content-box -->
   <g>
-    <text x="200" y="70" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1f2937" text-anchor="middle">content-box (預設)</text>
+    <text class="notes-label-zh" x="200" y="70" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1f2937" text-anchor="middle">content-box (預設)</text>
+<text class="notes-label-en" x="200" y="70" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1f2937" text-anchor="middle">content-box (default)</text>
     
     <!-- Box representation -->
     <rect x="50" y="90" width="300" height="250" fill="none" stroke="#d1d5db" stroke-width="2" stroke-dasharray="4,2"/>
@@ -23,8 +33,12 @@
     <text x="200" y="220" font-family="Arial, sans-serif" font-size="14" fill="#1e40af" text-anchor="middle">width: 200px</text>
     
     <!-- Labels -->
-    <text x="200" y="375" font-family="Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">
+    <text class="notes-label-zh" x="200" y="375" font-family="Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">
       <tspan x="200" dy="0">實際總寬度 = 200 + 40 + 20</tspan>
+      <tspan x="200" dy="16">= 260px</tspan>
+    </text>
+<text class="notes-label-en" x="200" y="375" font-family="Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">
+      <tspan x="200" dy="0">Actual width = 200 + 40 + 20</tspan>
       <tspan x="200" dy="16">= 260px</tspan>
     </text>
     
@@ -56,9 +70,13 @@
     <text x="600" y="85" font-family="Arial, sans-serif" font-size="12" fill="#10b981" text-anchor="middle">260px</text>
     
     <!-- Labels -->
-    <text x="600" y="375" font-family="Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">
+    <text class="notes-label-zh" x="600" y="375" font-family="Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">
       <tspan x="600" dy="0">實際總寬度 = 260px</tspan>
       <tspan x="600" dy="16">(固定不變)</tspan>
+    </text>
+<text class="notes-label-en" x="600" y="375" font-family="Arial, sans-serif" font-size="12" fill="#374151" text-anchor="middle">
+      <tspan x="600" dy="0">Actual width = 260px</tspan>
+      <tspan x="600" dy="16">(fixed)</tspan>
     </text>
     
     <!-- Code -->
@@ -72,4 +90,5 @@
   
   <!-- Separator -->
   <line x1="400" y1="60" x2="400" y2="360" stroke="#d1d5db" stroke-width="2"/>
+  </g>
 </svg>

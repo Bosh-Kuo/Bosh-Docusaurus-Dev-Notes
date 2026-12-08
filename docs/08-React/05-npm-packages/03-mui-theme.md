@@ -10,7 +10,7 @@ tags: [UI Library, React]
 ---
 
 :::note[版本資訊]
-本文內容基於 **MUI v5.x** 撰寫，同時也適用於 **MUI v6.x**。MUI v6 在主題系統上與 v5 保持高度相容，主要差異在於 v6 將 `variants` 從 `components` 移至 `styleOverrides` 內。如果你使用的是 v4 或更早版本，部分 API 可能有所不同，建議參考對應版本的官方文件。
+本文的基本 API 適用於 **MUI v5.x** 和 **v6.x**。CSS 變數章節使用 **v6** 的 `createTheme` 與 `ThemeProvider` API。v6 建議把依 props 套用的 `variants` 放在對應的 `styleOverrides` slot 下。使用其他版本時，可以查閱對應的官方文件。
 :::
 
 ## **前言**
@@ -262,7 +262,7 @@ interface PaletteColor {
 
 **方式一：使用 MUI 內建顏色**
 
-最簡單的方式是直接引入 MUI 提供的 [color 物件](https://mui.com/material-ui/customization/color/)，它會自動包含 `light`、`main`、`dark` 等變體：
+最簡單的方式是直接引入 MUI 提供的 [color 物件](https://mui.com/material-ui/customization/color/)，色票物件提供數字色階，MUI 會用它們產生 `light`、`main` 和 `dark` 等色彩 token：
 
 ```jsx
 import { createTheme } from '@mui/material/styles';
@@ -322,6 +322,7 @@ const theme = createTheme({
       main: '#FF6B35',
       light: '#FF8F66',
       dark: '#CC5529',
+      contrastText: '#000',
     },
   },
 });
@@ -452,13 +453,13 @@ function ThemeToggleButton() {
 
 ### **跟隨系統設定**
 
-如果希望預設跟隨使用者的系統設定，可以使用 `window.matchMedia`：
+在純前端渲染的應用中，可以用 `window.matchMedia` 讀取系統設定，決定初始模式。這段程式只在初始化時讀取一次。
 
 ```tsx
 const getInitialMode = (): PaletteMode => {
   // 檢查是否有儲存的偏好
-  const savedMode = localStorage.getItem('themeMode') as PaletteMode;
-  if (savedMode) return savedMode;
+  const savedMode = localStorage.getItem('themeMode');
+  if (savedMode === 'light' || savedMode === 'dark') return savedMode;
   
   // 否則跟隨系統設定
   return window.matchMedia('(prefers-color-scheme: dark)').matches 
@@ -571,10 +572,10 @@ const theme = createTheme({
 theme.spacing(2); // '8px' (4 * 2)
 
 // 使用函數自訂（Bootstrap 風格）
-const theme = createTheme({
+const remTheme = createTheme({
   spacing: (factor) => `${0.25 * factor}rem`,
 });
-theme.spacing(4); // '1rem'
+remTheme.spacing(4); // '1rem'
 ```
 
 
@@ -769,7 +770,7 @@ const theme = createTheme({
 ```
 
 :::tip[動態樣式]
-`styleOverrides` 可以接受一個函數，讓你存取 `theme` 和元件的 `ownerState`（包含所有 props）：
+`styleOverrides` 的 slot 可以接受函式來讀取 `theme` 和 `ownerState`（包含 props 和內部狀態）。以下是較早的寫法。v6 已將依 `ownerState` 套用樣式的方式標為 deprecated，建議改用 slot 內的 `variants`。
 
 ```jsx
 styleOverrides: {
@@ -788,9 +789,9 @@ styleOverrides: {
 
 ## **CSS Theme Variables（進階）**
 
-從 MUI v5.6 開始，你可以將主題變數輸出為 CSS 變數。這帶來幾個重要優勢：
+MUI v5 開始實驗把主題值輸出成 CSS 變數。下面使用 MUI v6 的 `createTheme({ cssVariables: true })`。這帶來幾個重要優勢：
 
-- **避免 Dark Mode 閃爍**：使用 CSS 變數可以在 SSR 時避免主題切換時的閃爍問題
+- **避免 Dark Mode 閃爍**：SSR 時可配合 `InitColorSchemeScript` 在首次繪製前套用色彩模式，避免初始閃爍
 - **跨框架使用**：CSS 變數可以在非 React 環境中使用（如純 CSS、Web Components）
 - **更好的開發體驗**：可以在瀏覽器 DevTools 中直接查看和修改主題值
 
@@ -881,12 +882,17 @@ const theme = createTheme({
 });
 ```
 
-然後可以透過在 `<html>` 或容器元素上切換 class 來改變主題：
+在 provider 下方的元件中呼叫 `useColorScheme` 切換模式，讓 MUI 同步管理 class 和模式狀態：
 
 ```jsx
-// 切換到 Dark Mode
-document.documentElement.classList.add('dark');
-document.documentElement.classList.remove('light');
+import { useColorScheme } from '@mui/material/styles';
+
+function DarkModeButton() {
+  const { mode, setMode } = useColorScheme();
+  if (!mode) return null;
+
+  return <button onClick={() => setMode('dark')}>切換為深色模式</button>;
+}
 ```
 
 

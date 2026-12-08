@@ -33,7 +33,7 @@ tags: [Linear Algebra]
 | :--: | :----------------------- | :-----------------------: | :-------------------------------- |
 |  I   | 列交換 (Row Interchange) | $R_i \leftrightarrow R_j$ | 交換第 $i$ 列與第 $j$ 列          |
 |  II  | 列倍乘 (Row Scaling)     |      $kR_i \to R_i$       | 將第 $i$ 列乘以非零常數 $k$       |
-| III  | 列取代 (Row Replacement) |   $R_i + kR_j \to R_i$    | 將第 $j$ 列的 $k$ 倍加到第 $i$ 列 |
+| III  | 列取代 (Row Replacement) |   $R_i + kR_j \to R_i$    | 將第 $j$ 列的 $k$ 倍加到第 $i$ 列，其中 $i \neq j$ |
 
 這三種運算的共同特性是**可逆性**：每一種運算都可以透過另一次相同類型的運算「撤銷」回去。
 

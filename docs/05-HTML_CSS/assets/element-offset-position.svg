@@ -1,4 +1,12 @@
 <svg width="600" height="350" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg">
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 600 350"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- offsetParent (positioned ancestor) -->
   <rect x="50" y="30" width="500" height="280" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="5,5" />
   <text x="60" y="50" font-size="13" fill="#64748b" font-weight="bold">offsetParent (position: relative)</text>
@@ -33,8 +41,11 @@
   
   <!-- Reference point -->
   <circle cx="50" cy="30" r="4" fill="#ef4444" />
-  <text x="60" y="25" font-size="11" fill="#ef4444" font-weight="bold">參考點 (0, 0)</text>
+  <text class="notes-label-zh" x="60" y="25" font-size="11" fill="#ef4444" font-weight="bold">參考點 (0, 0)</text>
+<text class="notes-label-en" x="60" y="25" font-size="11" fill="#ef4444" font-weight="bold">Origin (0, 0)</text>
   
   <!-- Note -->
-  <text x="50" y="335" font-size="11" fill="#64748b" font-style="italic">offsetLeft/Top 相對於最近的定位父元素 (offsetParent)</text>
+  <text class="notes-label-zh" x="50" y="335" font-size="11" fill="#64748b" font-style="italic">offsetLeft/Top 相對於最近的定位父元素 (offsetParent)</text>
+<text class="notes-label-en" x="50" y="335" font-size="10" fill="#64748b" font-style="italic">offsetLeft/Top: relative to the nearest positioned ancestor (offsetParent)</text>
+  </g>
 </svg>

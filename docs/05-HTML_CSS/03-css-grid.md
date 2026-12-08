@@ -327,11 +327,11 @@ grid-template-areas:
   "footer footer footer";
 ```
 
-**多個連續的 `.` 可以合併**：
+**連在一起的多個點也只代表一個空白單元格**。要表示多個空白單元格，點之間要加空白：
 ```css
 grid-template-areas:
   "header header header"
-  "sidebar main ..."      /* 等同於 ". . ." */
+  "sidebar main ..."      /* 同 "."，代表一個空白單元格 */
   "footer footer footer";
 ```
 :::

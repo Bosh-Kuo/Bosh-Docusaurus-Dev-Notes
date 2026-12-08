@@ -1,14 +1,24 @@
 <svg width="600" height="350" viewBox="0 0 600 350" xmlns="http://www.w3.org/2000/svg">
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 600 350"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- Scrollable container -->
   <rect x="50" y="50" width="400" height="200" fill="#f1f5f9" stroke="#64748b" stroke-width="2" />
   
   <!-- Visible viewport -->
   <rect x="50" y="130" width="400" height="120" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
-  <text x="250" y="195" text-anchor="middle" font-size="14" fill="#1e40af" font-weight="bold">可視區域</text>
+  <text class="notes-label-zh" x="250" y="195" text-anchor="middle" font-size="14" fill="#1e40af" font-weight="bold">可視區域</text>
+<text class="notes-label-en" x="250" y="195" text-anchor="middle" font-size="14" fill="#1e40af" font-weight="bold">Visible area</text>
   
   <!-- Hidden top content -->
   <rect x="50" y="50" width="400" height="80" fill="#fecaca" stroke="none" opacity="0.5" />
-  <text x="250" y="95" text-anchor="middle" font-size="12" fill="#dc2626">已滾動到上方的內容</text>
+  <text class="notes-label-zh" x="250" y="95" text-anchor="middle" font-size="12" fill="#dc2626">已滾動到上方的內容</text>
+<text class="notes-label-en" x="250" y="95" text-anchor="middle" font-size="12" fill="#dc2626">Content scrolled above the viewport</text>
   
   <!-- Arrow markers -->
   <defs>
@@ -30,13 +40,18 @@
   
   <!-- Zero point indicator -->
   <circle cx="50" cy="50" r="4" fill="#ef4444" />
-  <text x="60" y="45" font-size="11" fill="#ef4444" font-weight="bold">scrollTop = 0 (起點)</text>
+  <text class="notes-label-zh" x="60" y="45" font-size="11" fill="#ef4444" font-weight="bold">scrollTop = 0 (起點)</text>
+<text class="notes-label-en" x="60" y="45" font-size="11" fill="#ef4444" font-weight="bold">scrollTop = 0 (start)</text>
   
   <!-- Current scroll position -->
   <line x1="40" y1="130" x2="50" y2="130" stroke="#3b82f6" stroke-width="2" />
-  <text x="25" y="135" font-size="11" fill="#3b82f6" font-weight="bold">當前位置</text>
+  <text class="notes-label-zh" x="25" y="135" font-size="11" fill="#3b82f6" font-weight="bold">當前位置</text>
+<text class="notes-label-en" x="25" y="135" font-size="11" fill="#3b82f6" font-weight="bold">Current position</text>
   
   <!-- Notes -->
-  <text x="50" y="280" font-size="11" fill="#64748b" font-style="italic">scrollTop = 已滾動的距離 (0 ~ scrollHeight - clientHeight)</text>
-  <text x="50" y="300" font-size="11" fill="#64748b" font-style="italic">可透過 element.scrollTop = value 來控制滾動位置</text>
+  <text class="notes-label-zh" x="50" y="280" font-size="11" fill="#64748b" font-style="italic">scrollTop = 已滾動的距離 (0 ~ scrollHeight - clientHeight)</text>
+<text class="notes-label-en" x="50" y="280" font-size="11" fill="#64748b" font-style="italic">scrollTop = distance scrolled (0 ~ scrollHeight - clientHeight)</text>
+  <text class="notes-label-zh" x="50" y="300" font-size="11" fill="#64748b" font-style="italic">可透過 element.scrollTop = value 來控制滾動位置</text>
+<text class="notes-label-en" x="50" y="300" font-size="11" fill="#64748b" font-style="italic">Set element.scrollTop = value to control the scroll position</text>
+  </g>
 </svg>

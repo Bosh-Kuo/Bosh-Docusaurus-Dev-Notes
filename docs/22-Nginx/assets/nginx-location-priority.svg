@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" role="img" aria-labelledby="title desc">
-  <title id="title">Nginx Location 優先順序</title>
-  <desc id="desc">展示 Nginx 選擇 location 的順序：exact、最長 prefix、^~、regex、fallback prefix。</desc>
+  <title id="title">Nginx 同層 Location 優先順序 / Nginx Location Priority at the Same Level</title>
+  <desc id="desc">同層 location 的比對：先找 exact，否則記下最長 prefix。最長 prefix 標有 ^~ 時直接採用，否則依順序找 regex；都不符合時使用先前記下的 prefix。 / Among locations at the same level, try an exact match first. Otherwise remember the longest prefix and use it if marked ^~. Check regex locations in order if needed, then fall back to the stored prefix if none match.</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L0,7 L10,3.5 z" fill="#3b82f6"/>
@@ -47,9 +47,17 @@
       }
     </style>
   </defs>
-
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 560"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect x="1" y="1" width="918" height="558" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="460" y="36" text-anchor="middle" class="title">Location 優先順序</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-zh">同層 Location 優先順序</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-en">Location Priority at the Same Level</text>
 
   <rect x="70" y="82" width="180" height="76" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
   <text x="160" y="112" text-anchor="middle" class="label">URI</text>
@@ -60,14 +68,16 @@
   <rect x="340" y="82" width="220" height="76" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
   <circle cx="368" cy="120" r="14" fill="#ef4444"/>
   <text x="368" y="125" text-anchor="middle" class="num">1</text>
-  <text x="450" y="112" text-anchor="middle" class="label">Exact</text>
+  <text x="450" y="112" text-anchor="middle" class="label">Exact Match?</text>
   <text x="450" y="136" text-anchor="middle" class="code">location = /</text>
 
   <path class="flow-arrow" d="M560 120 C592 120 610 120 642 120" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
 
   <rect x="650" y="82" width="190" height="76" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text x="745" y="112" text-anchor="middle" class="label">命中結束</text>
-  <text x="745" y="136" text-anchor="middle" class="small">直接使用</text>
+  <text x="745" y="112" text-anchor="middle" class="label notes-label-zh">命中結束</text>
+  <text x="745" y="112" text-anchor="middle" class="label notes-label-en">If Matched</text>
+  <text x="745" y="136" text-anchor="middle" class="small notes-label-zh">直接使用</text>
+  <text x="745" y="136" text-anchor="middle" class="small notes-label-en">Use it and stop</text>
 
   <rect x="150" y="230" width="250" height="84" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
   <circle cx="178" cy="262" r="14" fill="#d97706"/>
@@ -81,7 +91,8 @@
   <circle cx="526" cy="262" r="14" fill="#7c3aed"/>
   <text x="526" y="267" text-anchor="middle" class="num">3</text>
   <text x="623" y="256" text-anchor="middle" class="label">^~ Prefix</text>
-  <text x="623" y="282" text-anchor="middle" class="code">skip regex?</text>
+  <text x="623" y="282" text-anchor="middle" class="code notes-label-zh">最長前綴有 ^~ 就採用</text>
+  <text x="623" y="282" text-anchor="middle" class="code notes-label-en">If on longest prefix, stop</text>
 
   <rect x="150" y="395" width="250" height="84" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
   <circle cx="178" cy="427" r="14" fill="#3b82f6"/>
@@ -95,7 +106,9 @@
   <circle cx="526" cy="427" r="14" fill="#64748b"/>
   <text x="526" y="432" text-anchor="middle" class="num">5</text>
   <text x="623" y="421" text-anchor="middle" class="label">Stored Prefix</text>
-  <text x="623" y="447" text-anchor="middle" class="small">fallback</text>
+  <text x="623" y="447" text-anchor="middle" class="small notes-label-zh">無 regex 命中時使用</text>
+  <text x="623" y="447" text-anchor="middle" class="small notes-label-en">Use if no regex matches</text>
 
   <path class="flow-arrow" d="M623 314 C623 358 318 358 275 395" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+  </g>
 </svg>

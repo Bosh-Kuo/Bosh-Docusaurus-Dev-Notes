@@ -36,7 +36,7 @@ console.log("end");
 // middle
 ```
 
-以上程式碼會先輸出 **start、end**，然後一秒後再輸出 **middle**。這是因為 setTimeout 方法是一個**非同步操作**，當 JavaScript 遇到 setTimeout 時，會將其加入**事件循環（Event Loop）**中，並繼續執行後續程式碼，等到指定的時間過後，setTimeout 才會被加入到待處理的事件佇列中，等到 JavaScript 處理完當前的程式碼後，才會從**事件佇列(callback queue)**中取出 setTimeout 並執行其中的函式。
+這段程式碼會先印出 **start、end**，大約一秒後才印出 **middle**。呼叫 `setTimeout` 會先註冊計時器，JavaScript 則繼續執行後續程式碼。延遲過後，執行環境會把回呼排入工作佇列，等目前的程式碼執行完，事件循環才有機會執行該回呼。
 
 
 <br/>
@@ -44,7 +44,7 @@ console.log("end");
 
 ## **淺談 Promise**
 ### **什麼是 Promise?**
-`Promise` 是一個封裝非同步操作的物件，它代表了一個還未完成但承諾將來完成的操作。Promise 有三種狀態，分別為 `Pending（進行中）、Fulfilled（已完成）和 Rejected（已拒絕）`。當一個 Promise 被創建時，它的初始狀態是 Pending。當操作完成時，Promise 會從 **Pending** 狀態轉換為 **Fulfilled** 狀態，並且會傳遞一個結果給後續處理程序。如果操作失敗，Promise 會從 **Pending** 狀態轉換為 **Rejected** 狀態，並且會傳遞一個錯誤給後續處理程序。
+`Promise` 是代表非同步操作結果的物件，有三種狀態：**pending（等待中）**、**fulfilled（已履行）** 和 **rejected（已拒絕）**。Promise 最初是 pending，成功時以一個值進入 fulfilled，失敗時則帶著拒絕原因進入 rejected。後續的處理函式可以取得這些值。若操作始終沒有結果，Promise 也可能一直維持 pending。
 
 以下是一個簡單的**模擬前端向後端伺服器發送 request 的非同步事件操作範例**：
 
@@ -56,11 +56,11 @@ import TabItem from '@theme/TabItem';
 
 ```js
 function fetchUser(userId) {
-// 模擬發送請求獲取用戶訂單信息
-setTimeout(() => {
-  const user = { id: userId, name: "John" };
-  return user;
-}, 2000);
+  // 模擬請求使用者資料
+  setTimeout(() => {
+    const user = { id: userId, name: "John" };
+    return user;
+  }, 2000);
 }
 
 function fetchUserOrders() {
@@ -89,23 +89,23 @@ console.log(fetchUserData());
 // { user: undefined, orders: undefined }
 ```
 
-  我們本來預期應該要在 4 秒之後輸出 ：
-```json
+  如果兩個請求依序完成，我們本來預期大約 4 秒後會看到以下輸出：
+```text
 {
   user: { id: 1, name: 'John' },
   orders: [ { id: 1, product: 'Book' }, { id: 2, product: 'Pen' } ]
 }
 ```
-  但以上程式碼卻在執行當下就輸出 **\{ user: undefined, orders: undefined \}**，並在 4 秒後才結束。這是因為 **fetchUser** 與 **fetchUserOrders** 這兩個函式為非同步事件，簡單來說 JS 會優先處理完所有同步事件後才處理非同步事件。
+  實際上，程式一執行就印出 **\{ user: undefined, orders: undefined \}**。兩個計時器幾乎同時啟動，大約兩秒後才執行回呼。`return user` 和 `return orders` 都是從計時器回呼回傳，外層的 `fetchUser` 和 `fetchUserOrders` 早就回傳了 `undefined`。
 
   </TabItem>
   
-  <TabItem value="w/promise" label="以 Promise 處理同步事件">
+  <TabItem value="w/promise" label="以 Promise 處理非同步事件">
 
 ```js
 function fetchUser(userId) {
   return new Promise((resolve, reject) => {
-    // 模擬發送請求獲取用戶訂單信息
+    // 模擬請求使用者資料
     setTimeout(() => {
       const user = { id: userId, name: "John" };
       resolve(user);
@@ -163,29 +163,28 @@ fetchUserData().then((data) => {
 ## **Promise 的基本用法**
 ### **創建 Promise 物件**
 
-`Promise` 本身是一個**建構函式**，因此會需要使用到 `new` 語法來實例化它。 `Promise` 接受一個 **callback function** 做為參數，該 **callback function** 又接受兩個參數 `resolve` 和 `reject`（他們都是 JS 提供的內建函式），分別在異步操作成功和失敗時用來回傳結果。
+建立 Promise 時，將一個稱為 *executor* 的回呼函式傳給 `new Promise()`。JavaScript 會把 `resolve` 和 `reject` 傳給它，分別用來提供成功結果或拒絕原因。
 
 
 ### **resolve, reject 與 then, catch 關鍵字**
-`resolve` 和 `reject` 都是函式，他們的作用是用來改變 Promise 的狀態（從 **pending 變成 fulfilled 或 rejected**），當 Promise 內的異步操作成功時用 `resolve` 傳遞成功結果；異步操作失敗時用 `reject` 傳遞失敗結果。
+`resolve(value)` 用來傳遞成功結果。`value` 若是另一個 Promise，原本的 Promise 會跟著它的結果，可能先維持 pending，也可能在之後被拒絕。`reject(reason)` 則把 Promise 設為 rejected，並提供拒絕原因。
 
 在 Promise 物件建立後，我們可以使用 `then` 和 `catch` 方法來處理 Promise 狀態改變後進入 **Fulfilled** 狀態與 **Rejected** 狀態的結果，通常就是用來**處理異步函式結束才能夠接續的動作**。
-- `then` 方法會接受一個 callback function 作為參數，當 Promise 執行成功(Fulfilled)時，會呼叫這個 callback function，並**以 resolve 函式所傳遞的值做為 callback function 的參數**；
-- `catch` 方法會接受一個 callback function 作為參數，當 Promise 執行失敗(Rejected)時，會呼叫這個 callback function，並**以 reject 函式所傳遞的錯誤物件作為 callback function 的參數**。
+- 傳給 `then` 的回呼函式會收到 Promise 的履行值。
+- 傳給 `catch` 的回呼函式會收到 Promise 的拒絕原因。
 
 
 ### **Promise 實例**
 ```js
+const operationSucceeded = true; // 改為 false 可以測試拒絕的情況
 const myPromise = new Promise((resolve, reject) => {
-  // 做一些非同步操作
-  if (/*如果操作成功*/){
-    // 傳遞 'success' 字串
-    resolve('success');
-  } else {
-    reject(new Error('操作失敗'))
-    // 傳遞錯誤物件
-  }
-  
+  setTimeout(() => {
+    if (operationSucceeded) {
+      resolve('success');
+    } else {
+      reject(new Error('操作失敗'));
+    }
+  }, 100);
 });
 
 myPromise
@@ -197,7 +196,7 @@ myPromise
   });
 ```
 
-在處理非同步操作時，Promise 可以讓程式碼更易讀且更易維護。但要注意的是，Promise 是一個**一次性的物件**，當它的狀態改變後，就不能再次使用。如果需要多次使用 Promise，可以使用 `async/await` 或其他類似的方式來處理。
+Promise 可以讓非同步程式碼更易讀。Promise 只會確定一次結果，但可以在同一個 Promise 上註冊多個處理函式，也可以多次 `await` 它。如果想重新執行非同步操作，就再呼叫一次啟動該操作的函式。
 
 
 
@@ -232,9 +231,9 @@ fetchData((data) => {
 
 :::tip async/await 與 Promise 的類比: async
 **1. async function 相當於 Promise.resolve() / Promise.reject():**  
-當我們在 `async` 函式中使用 **return** 關鍵字返回一個值時，`async` 函式會自動把這個值包裝在一個完成 (fulfilled) 的 Promise 物件中並且使用 **Promise.resolve()** 解析 return 的值。因此，如果使用 `async` 函式返回一個值，我們可以在 async 函式外面使用 **.then()** 方法獲取這個值。
+在 `async` 函式裡回傳一般值時，函式呼叫所回傳的 Promise 會以這個值履行。若回傳的是另一個 Promise，外層 Promise 會跟著它的結果。呼叫端可以透過 `.then()` 取得履行值。
 
-如果在 `async` 函式中發生了錯誤，這個錯誤會被自動包裝在一個被拒絕（rejected）的 Promise 物件中，這個 Promise 物件是使用 **Promise.reject()** 方法創建的，而不是使用 Promise.resolve() 方法。這就意味著使用 `async` 函式返回的 Promise 物件可以捕獲到函式中的錯誤。
+若函式拋出錯誤，回傳的 Promise 就會以該錯誤作為拒絕原因，呼叫端可以用 `.catch()` 處理。這可以用 `Promise.resolve()` 和 `Promise.reject()` 的行為來類比。
 ```js
 async function asyncFunc() {
   return 'Hello World';
@@ -281,7 +280,7 @@ fetchData().then((data) => {
 
 ```
 
-但由於 `await` 只能等待 Promise 中 **resolve** 函式的回傳值，而不是 **reject** 函式回傳的錯誤訊息，因此必須要用 try/catch 語法來捕捉異步操作中的錯誤訊息。
+如果等待的 Promise 被拒絕，`await` 會拋出拒絕原因。可以像上面一樣用 `try/catch` 處理，也可以讓錯誤傳給呼叫端。
 :::
 
 
@@ -293,7 +292,7 @@ fetchData().then((data) => {
 在使用 Promise 時，有些情況下我們需要同時處理多個 Promise 物件的執行結果，或者只關注其中最快或最先完成的 Promise 物件。為了解決這些問題，JavaScript 提供了三個靜態方法：`Promise.all`、`Promise.race`、`Promise.any`。
 
 ### **Promise.all**
-`Promise.all` 方法接受一個 Promise 物件的陣列作為參數，**並在所有 Promise 物件都執行成功後，回傳一個陣列**，陣列中的元素依照傳入 Promise 物件陣列的順序排列，每個元素對應一個 Promise 物件的 resolve 函式所傳遞的值。**如果任何一個 Promise 物件執行失敗，則 Promise.all 會立即中斷執行**，並回傳該 Promise 物件的 reject 函式所傳遞的錯誤物件。
+`Promise.all` 接受可迭代的輸入（例如陣列），並回傳一個 Promise。所有輸入都履行時，它會以一個陣列履行，按輸入順序排列各個結果。只要有一個輸入被拒絕，回傳的 Promise 就會以該原因被拒絕。其他操作若已經開始，仍會繼續執行。
 ```js
 const promise1 = Promise.resolve(1);
 const promise2 = Promise.resolve(2);
@@ -311,7 +310,7 @@ Promise.all([promise1, promise2, promise3])
 
 
 ### **Promise.race**
-`Promise.race` 方法與 `Promise.all` 方法非常相似，也接受一個 Promise 物件的陣列作為參數。但不同的是，**Promise.race 只回傳最先解決的 Promise 物件的 resolve 函式所傳遞的值，並立即中斷執行**。如果最先解決的 Promise 物件執行失敗，`Promise.race` 會回傳該 Promise 物件的 reject 函式所傳遞的錯誤物件。
+`Promise.race` 也回傳一個 Promise，結果取決於第一個確定狀態的輸入。第一個輸入如果履行，就得到它的值。如果先被拒絕，就得到它的拒絕原因。其他已開始的操作仍會繼續執行。
 
 ```js
 const promise1 = new Promise(resolve => setTimeout(resolve, 1000, 'foo'));
@@ -329,7 +328,7 @@ Promise.race([promise1, promise2])
 
 
 ### **Promise.any**
-`Promise.any` 方法是在 ES2021 中新增的方法，與 `Promise.all` 和 `Promise.race` 不同的是，`Promise.any` 回傳的是傳入 Promise 物件陣列中第一個執行成功（resolve）的 Promise 物件的 resolve 函式所傳遞的值。如果所有的 Promise 物件都執行失敗（reject），Promise.any 會回傳一個 **AggregateError** 物件，其中包含所有 Promise 物件 reject 函式所傳遞的錯誤物件。
+ES2021 新增的 `Promise.any` 會回傳一個 Promise，它以第一個履行的輸入值履行。如果所有輸入都被拒絕，回傳的 Promise 會以 **AggregateError** 拒絕，裡面包含各個輸入的拒絕原因。
 
 ```js
 const promise1 = new Promise((resolve, reject) => setTimeout(reject, 1000, 'error1'));
@@ -343,7 +342,6 @@ Promise.any([promise1, promise2, promise3])
   .catch(error => {
     console.error(error); // AggregateError: All promises were rejected
   });
-s
 ```
 
 
@@ -372,7 +370,7 @@ function getData() {
 }
 
 // 使用 async/await 改寫
-async function getData() {
+async function getDataWithAwait() {
   const response = await fetch('/data');
   const data = await response.json();
   
@@ -435,21 +433,22 @@ Promise 可能會發生競態條件(`Race condition`)問題，當多個 Promise 
 let count = 0;
 
 function increment() {
+  const current = count;
   return new Promise(resolve => {
     setTimeout(() => {
-      count++;
+      count = current + 1;
       resolve(count);
     }, Math.random() * 1000);
   });
 }
 
 Promise.all([increment(), increment(), increment()])
-  .then(results => console.log(results))
+  .then(results => console.log(results, count)) // [1, 1, 1] 1
   .catch(error => console.error(error));
 
 ```
 
-在這個範例中，我們創建了三個 Promise，它們都會對一個全域變數 count 進行加一操作。**由於這三個 Promise 是同時執行的，可能會導致競態條件問題**，例如兩個 Promise 同時讀取 count，然後將它加一，這樣 count 就只會增加一次，而不是兩次。
+三次呼叫都在執行計時器回呼前讀取同一個 `count`，所以都讀到 `0`。等各自的回呼執行時，每個都把 `1` 寫回去，最後只加了一次。競態發生在**讀取和寫入之間有非同步的間隔**。
 
 以下提供兩種解決方法：
 1. 第一種方法是**避免共享狀態**，也就是不要在 Promise 中使用共享的變數或資源。相反，可以將資源傳遞給 Promise，讓每個 Promise 都有自己的資源，這樣可以避免競態條件問題。在這個範例中，我們將初始的 count 值傳遞給第一個 Promise，然後每個 Promise 都會返回一個新的 count 值，傳遞給下一個 Promise。這樣每個 Promise 都有自己的 count 值，不會有共享狀態，也就不會發生競態條件問題。
@@ -498,6 +497,7 @@ run().catch(error => console.error(error));
 
 ## **Reference**
 
+- [ECMAScript：Promise 物件](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-promise-objects)
 - **[JavaScript Promise 全介紹](https://www.casper.tw/development/2020/02/16/all-new-promise/) (@卡斯伯的 Blog)**
 - **[JavaScript 中的 Promise 是什麼？以及為什麼你要懂 Promise](https://israynotarray.com/javascript/20211128/2950137358/#ES7-Async-x2F-Await) (@是 Ray 不是 Array)**
 - **[用淺顯方式說明 Javascript 的 Promise](https://ithelp.ithome.com.tw/articles/10230214)**

@@ -222,7 +222,7 @@ https://example.com/submit?text=%E4%BD%A0%E5%A5%BD%E4%B8%96%E7%95%8C
 
 ### **編碼: btoa**
 
-`btoa` 是 "**Binary to ASCII**" 的縮寫，作用是將二進制資料編碼為 Base64 的 ASCII 字串表示。除了二進制數據，也可以處理字串、Uint8Array 或 Blob 類型。
+`btoa` 是 "**Binary to ASCII**" 的縮寫，作用是將二進制資料編碼為 Base64 的 ASCII 字串表示。`btoa()` 接收二進位字串，每個字元代表一個位元組。`Uint8Array` 或 `Blob` 不能直接作為這種二進位字串傳入。
 
 ```jsx
 // 示例：將普通文本字串轉換為 Base64 編碼
@@ -233,12 +233,12 @@ console.log("Base64 編碼後的字串:", encodedText);
 ```
 
 :::tip
-`btoa()` 函數只能處理 **ASCII** 字串。如果試圖編碼包含非 **ASCII** 字符（例如中文）的字串，將導致錯誤。
+`btoa()` 可以處理碼位介於 0 到 255 的字元。直接傳入超出這個範圍的文字（例如中文）會出現錯誤。
 :::
 
 ### **解碼: atob**
 
-`atob` 和 `btoa` 作用相反，用於將 **Base64 編碼的字串解碼回原始字串**。這個過程是 **`btoa()`** 的逆過程，將 **Base64** 字串轉換為 **ASCII** 文本。
+`atob` 和 `btoa` 作用相反，用於將 **Base64 編碼的字串解碼回原始字串**。這是 **`btoa()`** 的逆過程，會將 **Base64** 字串轉回二進位字串。
 
 ```jsx
 // 示例：將 Base64 編碼的字串解碼
@@ -249,7 +249,7 @@ console.log("Base64 解碼後的字串:", decodedText);
 
 ### **注意事項**
 
-當處理非 ASCII 字串時，應先將字串轉換為 UTF-8 編碼，然後再進行 **Base64** 編碼，從而避免 `btoa()` 和 `atob()` 函數的限制。可以通過組合 `encodeURIComponent`、`decodeURIComponent` 以及 **Base64** 編解碼函數來實現對任意字符的編解碼：
+如果想用 `btoa()` 處理包含中文的字串，一種做法是先用 `encodeURIComponent()` 把 UTF-8 位元組表示成只含 ASCII 的百分比編碼，再對這個中間字串做 **Base64** 編碼。解碼時順序反過來：
 
 ```jsx
 // 將包含非 ASCII 字符的字串轉換為 Base64 編碼
@@ -270,36 +270,28 @@ console.log("Base64 解碼後的字串:", decodedText);
 
 在 JavaScript 開發中，編碼和解碼操作對於處理各種數據類型非常重要，尤其是當涉及到網絡傳輸和資料儲存時。下面是一些實際的應用場景。
 
-### **加密 URL 中的 api payload 資訊**
+### **在 URL 中傳遞編碼後的資料** {#加密-url-中的-api-payload-資訊}
 
-當通過 URL 傳遞敏感資料時，如 API 的 payload，通常需要加密這些資料來保障資訊的安全。加密不僅是為了保護資料免受未授權訪問，也為了防止在傳輸過程中資料被篡改。一種常見的做法是將資料轉換成 JSON 格式，然後使用 **Base64** 編碼進行加密，最後通過 URL 傳輸。
+假設我們開啟新視窗時，需要一起傳遞少量非敏感資料，例如顯示模式。可以先序列化成 JSON，再用前面的方法把它編成 Base64，最後透過查詢參數傳遞。URL 可能留在瀏覽紀錄與伺服器日誌裡，所以密碼或權杖不應放在這裡。**Base64 只改變資料的表示方式，任何人都可以解碼。**
 
 ```jsx
 function openNewWindow() {
-  const payload = { username: 'user1', password: 'passwd' };
+  const payload = { view: 'summary', page: 1 };
   const encodedPayload = btoa(encodeURIComponent(JSON.stringify(payload)));
-  const url = `http://example.com/${encodedPayload}`;
-  window.open(url, '_blank');  // 打開新視窗
+  const url = new URL('https://example.com/');
+  url.searchParams.set('payload', encodedPayload);
+  window.open(url.href, '_blank');
 }
 
-// 在新視窗中取得 encodedPayload 
+// 在新視窗中讀取並解碼查詢參數
 function parseUrl() {
-	const { params } = useParams();  // params 即 encodedPayload
-	const payload = JSON.parse(decodeURIComponent(atob(params)));
-	
-	const apiUrl = 'http://example.com/api';
+  const encodedPayload = new URL(window.location.href).searchParams.get('payload');
+  if (encodedPayload === null) return;
 
-  axios.post(apiUrl, { data: encodedPayload })
-    .then(response => {
-      console.log('Server response:', response.data);
-      // 處理服務器回應
-    })
-    .catch(error => {
-      console.error('Error in sending payload:', error);
-      // 處理錯誤情況
-    });
+  const payload = JSON.parse(decodeURIComponent(atob(encodedPayload)));
+  // 把解碼後的資料送給 API
+  return axios.post('https://example.com/api', { data: payload });
 }
-
 ```
 
 ### **安全地傳輸或儲存二進制資料**
@@ -354,3 +346,5 @@ export default ImageUploader;
 - **[JavaScript atob 轉 base64時候處理中文方法](https://malagege.github.io/blog/posts/JavaScript-atob-%E8%BD%89-base64%E6%99%82%E5%80%99%E8%99%95%E7%90%86%E4%B8%AD%E6%96%87%E6%96%B9%E6%B3%95/)**
 - [**encodeURI、encodeURIComponent、btoa及其应用场景**](https://www.cnblogs.com/shytong/p/5102256.html)
 - **[掌握 Web API 中常用的编码和解码技术：encodeURI、encodeURIComponent、new URL、btoa() 和 atob()](https://juejin.cn/post/7228967511407673404)**
+- [**HTML Standard: Base64 utility methods**](https://html.spec.whatwg.org/multipage/webappapis.html#base64-utility-methods)
+- [**RFC 9110, Section 17.9: Disclosure of Sensitive Information in URIs**](https://www.rfc-editor.org/rfc/rfc9110.html#section-17.9)

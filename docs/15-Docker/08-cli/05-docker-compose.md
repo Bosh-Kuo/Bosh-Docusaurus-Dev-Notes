@@ -12,7 +12,7 @@ tags: [Docker]
 
 ### **常用全域 Options**
 
-以下 Options 可接在 `docker compose` 後、子命令之前，對所有子命令生效：
+以下 Options 放在 `docker compose` 後、子命令之前：
 
 - `-f, --file`：指定使用的 Compose 設定檔路徑，預設為 `compose.yaml` 或 `docker-compose.yml`。可指定多個以合併設定：
   
@@ -20,15 +20,15 @@ tags: [Docker]
   docker compose -f docker-compose.yml -f docker-compose.override.yml up
   ```
 
-- `-p, --project-name`：指定專案名稱，預設為目前目錄名稱。用於區分多個使用相同設定檔的專案：
+- `-p, --project-name`：指定專案名稱，用於區分多個使用相同設定檔的專案。若未透過 CLI、環境變數或設定檔指定，Compose 通常使用專案目錄的名稱，預設為 Compose 檔案所在的目錄：
   
   ```bash
   docker compose -p my-project up -d
   ```
 
-- `--env-file`：指定要載入的環境變數檔案，預設為 `.env`。
+- `--env-file`：指定 Compose 用來展開變數的環境變數檔案。省略時，Compose 會尋找 `.env`。
 - `--profile`：啟用特定的 Profile（選擇性服務），可一次啟用多個。
-- `--dry-run`：模擬執行模式，不實際執行任何操作，用於驗證指令效果。
+- `--dry-run`：預覽指令將執行的操作，不改變 Compose 專案的狀態。適用於會改變狀態的指令，例如 `up`，不適用於 `ps`、`ls` 或 `logs` 等唯讀指令。
 
 ---
 
@@ -49,7 +49,7 @@ docker compose build web
 ```
 
 - `--no-cache`：建構時不使用快取，強制重新執行所有步驟。
-- `--pull`：強制拉取最新的基礎映像。
+- `--pull`：建構時嘗試拉取較新的基礎映像。
 - `--build-arg`：傳遞建構參數，例如 `--build-arg NODE_ENV=production`。
 - `-q, --quiet`：不顯示建構輸出。
 
@@ -76,11 +76,11 @@ docker compose config
 > 詳細 Options 說明可參閱 [**@docker compose config**](https://docs.docker.com/reference/cli/docker/compose/config/)
 >
 
-### **`down`: 停止並移除所有資源**
+### **`down`: 停止容器並移除服務資源** {#down-停止並移除所有資源}
 
 | 說明     | 停止容器，並移除容器、網路等由 `up` 建立的資源  |
 | -------- | ----------------------------------------------- |
-| 使用方式 | `docker compose down [OPTIONS] [SERVICE...]`     |
+| 使用方式 | `docker compose down [OPTIONS] [SERVICES]`     |
 
 ```bash
 docker compose down
@@ -90,16 +90,14 @@ docker compose down
 - Compose 檔案中定義的服務容器
 - Compose 檔案中定義的網路（以及預設網路）
 
-下列資源**不會**被預設刪除：
-- 外部（external）定義的網路與 Volume
-- 映像
+預設會保留映像和 Volume。匿名 Volume 也會保留，但下次 `up` 不會自動掛載同一個匿名 Volume。標為 `external` 的網路和 Volume 則不會被 Compose 移除。
 
 常用 Options：
 
-- `-v, --volumes`：同時刪除 Compose 檔案中定義的具名 Volume（**資料會遺失，請謹慎使用**）。
+- `-v, --volumes`：同時刪除 Compose 檔案中宣告的具名 Volume 與容器掛載的匿名 Volume（**資料會遺失，請謹慎使用**）。
 - `--rmi all`：同時刪除服務使用的所有映像；`--rmi local` 只刪除沒有自訂標籤的映像。
 - `--remove-orphans`：移除不在目前 Compose 設定檔中的容器（孤立容器）。
-- `-t, --timeout`：指定停止容器前的等待時間（秒）。
+- `-t, --timeout`：指定容器關閉的逾時時間（秒）。
 
 > 詳細 Options 說明可參閱 [**@docker compose down**](https://docs.docker.com/reference/cli/docker/compose/down/)
 >
@@ -148,7 +146,7 @@ docker compose logs web
 ```
 
 - `-f, --follow`：即時追蹤新產生的日誌輸出。
-- `-n, --tail`：只顯示最後 N 行日誌，例如 `--tail 100`。
+- `-n, --tail`：顯示每個容器最後 N 行日誌，例如 `--tail 100`。
 - `-t, --timestamps`：在每行日誌前顯示時間戳。
 - `--since`：只顯示指定時間之後的日誌，例如 `--since "2024-01-01T00:00:00"`。
 - `--until`：只顯示指定時間之前的日誌。
@@ -191,7 +189,7 @@ docker compose pull db
 
 - `-q, --quiet`：抑制拉取過程的詳細輸出。
 - `--ignore-pull-failures`：忽略拉取失敗的錯誤，繼續處理其他服務。
-- `--ignore-buildable`：略過有 `build` 設定的服務（只拉取有 `image` 設定的服務）。
+- `--ignore-buildable`：略過有 `build` 設定的服務，即使該服務也指定了 `image`。
 - `--include-deps`：同時拉取相依服務的映像。
 
 > 詳細 Options 說明可參閱 [**@docker compose pull**](https://docs.docker.com/reference/cli/docker/compose/pull/)
@@ -211,7 +209,7 @@ docker compose restart
 docker compose restart web
 ```
 
-- `-t, --timeout`：指定停止容器前的等待時間（秒）。
+- `-t, --timeout`：指定容器關閉的逾時時間（秒）。
 
 :::caution
 `docker compose restart` **不會**套用 `compose.yaml` 中的設定變更（例如環境變數更新）。若要讓設定變化生效，應使用 `docker compose up` 重新建立容器，而非僅重啟。
@@ -241,7 +239,7 @@ docker compose run --rm web python manage.py migrate
 # 開啟 Rails console
 docker compose run --rm web rails console
 
-# 對 db 服務執行 psql
+# 從一次性容器連到執行中的 db 服務
 docker compose run --rm db psql -h db -U postgres
 ```
 
@@ -257,7 +255,7 @@ docker compose run --rm db psql -h db -U postgres
 
 ### **`up`: 建立並啟動服務**
 
-| 說明     | 建構映像、建立並啟動 Compose 檔案中定義的所有服務容器 |
+| 說明     | 視需要建構或拉取映像，再建立並啟動服務容器 |
 | -------- | ----------------------------------------------------- |
 | 使用方式 | `docker compose up [OPTIONS] [SERVICE...]`             |
 
@@ -269,22 +267,19 @@ docker compose up
 docker compose up -d
 ```
 
-`up` 是最核心的指令，它會自動完成以下步驟：
-1. 建構有 `build` 設定的服務映像（若尚未建構）
-2. 建立並啟動所有服務容器
-3. 自動啟動相依的服務
+`up` 是最常用的指令。它會根據建構與拉取設定取得映像，視需要建立或重新建立容器，並啟動服務及其相依服務。
 
 常用 Options：
 
 - `-d, --detach`：在背景執行容器，不附加到終端。
-- `--build`：啟動前強制重新建構映像。
-- `--no-build`：不建構映像，直接使用現有映像。
+- `--build`：啟動前先建構映像，仍可使用建構快取。
+- `--no-build`：略過映像建構，映像的拉取策略仍然適用。
 - `--force-recreate`：強制重新建立容器（即使設定未變更）。
-- `--no-recreate`：若容器已存在且設定未變更，不重新建立。
+- `--no-recreate`：若容器已存在，即使設定或映像變更也不重新建立。
 - `--remove-orphans`：移除不在目前 Compose 設定檔中定義的容器。
 - `--scale`：指定服務的執行實例數量，例如 `--scale web=3`。
 - `-V, --renew-anon-volumes`：重新建立匿名 Volume，而不是重用舊資料。
-- `--wait`：等待服務健康狀態就緒後才返回（需設定 `healthcheck`）。
+- `--wait`：以背景模式啟動，並等待服務進入執行狀態；若有設定 `healthcheck`，則等待健康檢查通過。
 - `--pull`：控制是否拉取映像的策略（`always`、`missing`、`never`）。
 
 > 詳細 Options 說明可參閱 [**@docker compose up**](https://docs.docker.com/reference/cli/docker/compose/up/)
@@ -303,9 +298,9 @@ docker compose create
 `create` 與 `up` 的差異在於：`create` 只建立容器但不啟動，可之後再用 `docker compose start` 啟動；`up` 則是一次建立並啟動。
 
 - `--build`：建立容器前先建構映像。
-- `--no-build`：不建構映像，直接使用現有映像。
+- `--no-build`：略過映像建構，映像的拉取策略仍然適用。
 - `--force-recreate`：強制重新建立容器。
-- `--no-recreate`：若容器已存在，不重新建立。
+- `--no-recreate`：若容器已存在，即使設定或映像變更也不重新建立。
 
 > 詳細 Options 說明可參閱 [**@docker compose create**](https://docs.docker.com/reference/cli/docker/compose/create/)
 >
@@ -364,7 +359,7 @@ docker compose images
 docker compose kill
 ```
 
-與 `stop` 的差異：`stop` 發送 `SIGTERM` 讓容器優雅地關閉，`kill` 則發送 `SIGKILL` 強制終止，不等待容器自行清理。
+與 `stop` 的差異：`stop` 會先發送停止訊號，並等待容器自行關閉。`kill` 預設立即發送 `SIGKILL`，不等待容器清理。
 
 - `-s, --signal`：指定發送的信號，預設為 `SIGKILL`，可改為 `SIGINT` 等：
 
@@ -389,7 +384,7 @@ docker compose ls
 
 - `-a, --all`：列出所有專案，包含已停止的專案。
 - `-q, --quiet`：只顯示專案名稱。
-- `--filter`：依條件過濾，例如 `--filter status=running`。
+- `--filter`：依專案名稱過濾，例如 `--filter name=my-project`。
 
 > 詳細 Options 說明可參閱 [**@docker compose ls**](https://docs.docker.com/reference/cli/docker/compose/ls/)
 >
@@ -463,7 +458,7 @@ docker compose start web
 
 `start` 與 `up` 的差異：`start` 只啟動**已存在**的容器，不會建立新容器；`up` 則會在容器不存在時自動建立並啟動。常與 `stop` 搭配使用，實現暫停/恢復應用而不刪除容器。
 
-- `--wait`：等待服務健康狀態就緒後才返回。
+- `--wait`：等待服務進入執行狀態；若有設定 `healthcheck`，則等待健康檢查通過。
 - `--wait-timeout`：設定等待超時時間（秒）。
 
 > 詳細 Options 說明可參閱 [**@docker compose start**](https://docs.docker.com/reference/cli/docker/compose/start/)
@@ -473,13 +468,13 @@ docker compose start web
 
 | 說明     | 即時顯示所有服務容器的 CPU、記憶體、網路等資源使用統計 |
 | -------- | ------------------------------------------------------- |
-| 使用方式 | `docker compose stats [OPTIONS] [SERVICE...]`           |
+| 使用方式 | `docker compose stats [OPTIONS] [SERVICE]`           |
 
 ```bash
 docker compose stats
 ```
 
-- `-a, --all`：也顯示已停止容器的資源占用（通常為 0）。
+- `-a, --all`：輸出也包含已停止的容器。
 - `--no-stream`：只輸出一次當前數據，不持續更新。
 - `--format`：使用 Go 模板自訂輸出格式。
 
@@ -488,7 +483,7 @@ docker compose stats
 
 ### **`stop`: 停止服務容器**
 
-| 說明     | 停止執行中的服務容器（發送 SIGTERM），但不刪除容器 |
+| 說明     | 停止執行中的服務容器，保留容器以供重新啟動 |
 | -------- | --------------------------------------------------- |
 | 使用方式 | `docker compose stop [OPTIONS] [SERVICE...]`         |
 
@@ -499,7 +494,7 @@ docker compose stop web
 
 `stop` 只停止容器，不刪除容器與網路。停止後可用 `docker compose start` 重新啟動。若需要同時刪除容器與網路，請使用 `docker compose down`。
 
-- `-t, --timeout`：指定等待容器優雅停止的時間（秒），超時後強制終止。
+- `-t, --timeout`：指定等待容器自行停止的時間（秒），逾時後強制終止。停止訊號通常是 `SIGTERM`，也可以另外設定。
 
 > 詳細 Options 說明可參閱 [**@docker compose stop**](https://docs.docker.com/reference/cli/docker/compose/stop/)
 >

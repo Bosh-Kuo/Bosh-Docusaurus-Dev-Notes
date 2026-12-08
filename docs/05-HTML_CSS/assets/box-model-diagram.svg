@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 800 500"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- Background -->
   <rect width="800" height="500" fill="#f9fafb"/>
   
@@ -34,14 +42,23 @@
   
   <!-- Total width -->
   <line x1="50" y1="470" x2="550" y2="470" stroke="#374151" stroke-width="2" marker-end="url(#arrowheadRight)" marker-start="url(#arrowheadLeft)"/>
-  <text x="300" y="490" font-family="Arial, sans-serif" font-size="14" fill="#374151" text-anchor="middle">Total Width (包含 margin)</text>
+  <text class="notes-label-zh" x="300" y="490" font-family="Arial, sans-serif" font-size="14" fill="#374151" text-anchor="middle">Total Width (包含 margin)</text>
+<text class="notes-label-en" x="300" y="490" font-family="Arial, sans-serif" font-size="14" fill="#374151" text-anchor="middle">Total width (including margin)</text>
   
   <!-- Side labels -->
-  <text x="600" y="200" font-family="Arial, sans-serif" font-size="14" fill="#6b7280">
+  <text class="notes-label-zh" x="600" y="200" font-family="Arial, sans-serif" font-size="14" fill="#6b7280">
     <tspan x="600" dy="0" font-weight="bold">從內到外:</tspan>
     <tspan x="600" dy="25">1. Content (內容)</tspan>
     <tspan x="600" dy="25">2. Padding (內距)</tspan>
     <tspan x="600" dy="25">3. Border (邊框)</tspan>
     <tspan x="600" dy="25">4. Margin (外距)</tspan>
   </text>
+<text class="notes-label-en" x="600" y="200" font-family="Arial, sans-serif" font-size="14" fill="#6b7280">
+    <tspan x="600" dy="0" font-weight="bold">From inside to outside:</tspan>
+    <tspan x="600" dy="25">1. Content</tspan>
+    <tspan x="600" dy="25">2. Padding</tspan>
+    <tspan x="600" dy="25">3. Border</tspan>
+    <tspan x="600" dy="25">4. Margin</tspan>
+  </text>
+  </g>
 </svg>

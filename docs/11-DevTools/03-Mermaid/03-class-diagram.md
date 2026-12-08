@@ -283,13 +283,13 @@ UML 定義了八種目前支援的類別關係類型：
 
 | 箭頭種類                          | 關係類型         | 圖示             |
 | --------------------------------- | ---------------- | ---------------- |
-| `父類別 <\|— 子類別`              | 繼承 Inheritance | 空心箭頭實線     |
-| `組成者 *— 部分`                  | 組合 Composition | 實心菱形箭頭實線 |
+| `父類別 <\|-- 子類別`              | 繼承 Inheritance | 空心箭頭實線     |
+| `整體 *-- 部分`                  | 組合 Composition | 實心菱形箭頭實線 |
 | `整體 o-- 部分`                   | 聚合 Aggregation | 空心菱形箭頭實線 |
 | `發起關聯的一方 --> 被關聯的一方` | 關聯 Association | 實心箭頭實線     |
 | `起點角色 -- 終點角色`            | Link (Solid)     | 實線連接         |
 | `依賴者 ..> 被依賴者`             | 依賴 Dependency  | 實心箭頭虛線     |
-| `實現類別 ..\|> 介面`             | 實作 Realization | 實心箭頭虛線     |
+| `實現類別 ..\|> 介面`             | 實作 Realization | 空心箭頭虛線     |
 | `起點角色 .. 終點角色`            | Link (Dashed)    | 虛線連接         |
 
 ### **繼承 Inheritance**
@@ -298,8 +298,8 @@ UML 定義了八種目前支援的類別關係類型：
 - **箭頭方向**：箭頭指向 **父類別（Superclass）**，開口在 **子類別（Subclass）** 這一側。
 - **說明**：B **繼承** A，表示 B 是 A 的一種（B is-a A）。
 - **例子**：
-  - `Dog <|-- Animal`（狗是動物）
-  - `Car <|-- Vehicle`（車是交通工具）
+  - `Animal <|-- Dog`（狗是動物）
+  - `Vehicle <|-- Car`（車是交通工具）
   
     ```mermaid
     classDiagram
@@ -320,7 +320,7 @@ UML 定義了八種目前支援的類別關係類型：
 - **說明**：A **擁有** B，並且 B **無法獨立存在**，如果 A 消失，B 也會消失（強關聯）。
 - **例子**：
   - `House *-- Room`（房子有房間，房子沒了房間也會消失）
-  - `Car *-- Engine`（車有引擎，車子沒了引擎就不能運作）
+  - `Car *-- Engine`（車有引擎，這個模型把引擎當作車的一部分，其生命週期由車管理）
 
     ```mermaid
     classDiagram
@@ -697,8 +697,8 @@ Shape : draw()
       -id : int
       -name : string
     }
-    Student "1" --o "1" IdCard : carries
-    Student "1" --o "1" Bike : rides
+    Student "1" o-- "1" IdCard : carries
+    Student "1" -- "1" Bike : rides
     
     ```
 
@@ -716,8 +716,8 @@ Shape : draw()
       -id : int
       -name : string
     }
-    Student "1" --o "1" IdCard : carries
-    Student "1" --o "1" Bike : rides
+    Student "1" o-- "1" IdCard : carries
+    Student "1" -- "1" Bike : rides
     ```
 
 

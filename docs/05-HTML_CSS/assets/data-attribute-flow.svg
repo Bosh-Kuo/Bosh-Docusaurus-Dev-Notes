@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img" aria-labelledby="title desc">
-  <title id="title">data-* 從 HTML 到 JS、CSS 與 Tailwind 的連動</title>
-  <desc id="desc">同一個 data-state 屬性可以被 JavaScript dataset 讀取，也可以被 CSS attribute selector 與 Tailwind data variant 使用。</desc>
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 430"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
+  <title id="title">data-* 從 HTML 到 JS、CSS 與 Tailwind 的連動 / How data-* connects HTML, JS, CSS, and Tailwind</title>
+  <desc id="desc">同一個 data-state 屬性可以被 JavaScript dataset 讀取，也可以被 CSS attribute selector 與 Tailwind data variant 使用。 / The same data-state attribute is readable through JavaScript dataset, CSS attribute selectors, and Tailwind data variants.</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L0,7 L10,3.5 z" fill="#3b82f6"/>
@@ -25,12 +33,14 @@
   </defs>
 
   <rect x="1" y="1" width="918" height="428" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="460" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1e293b">data-state="open" 可以同時成為資料、選擇器與樣式條件</text>
+  <text class="notes-label-zh" x="460" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1e293b">data-state="open" 可以同時成為資料、選擇器與樣式條件</text>
+<text class="notes-label-en" x="460" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1e293b">data-state="open": data, selector, and styling condition</text>
 
   <rect x="90" y="150" width="250" height="112" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
   <text x="215" y="184" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="bold" fill="#1e293b">HTML Attribute</text>
   <text x="215" y="214" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#475569">&lt;div data-state="open"&gt;</text>
-  <text x="215" y="238" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748b">狀態被寫在 DOM 節點上</text>
+  <text class="notes-label-zh" x="215" y="238" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748b">狀態被寫在 DOM 節點上</text>
+<text class="notes-label-en" x="215" y="238" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748b">State is written to the DOM node</text>
 
   <rect x="570" y="80" width="250" height="82" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
   <text x="695" y="112" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="bold" fill="#1e293b">JavaScript dataset</text>
@@ -49,5 +59,7 @@
   <path class="flow-arrow" d="M340 238 C430 304 470 329 570 329" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
 
   <rect x="185" y="314" width="250" height="46" rx="6" fill="#f1f5f9" stroke="#e2e8f0"/>
-  <text x="310" y="343" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#475569">React 只宣告狀態，樣式規則交給 CSS / Tailwind</text>
+  <text class="notes-label-zh" x="310" y="343" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#475569">React 只宣告狀態，樣式規則交給 CSS / Tailwind</text>
+<text class="notes-label-en" x="310" y="343" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#475569">React declares state; CSS / Tailwind defines styles</text>
+  </g>
 </svg>

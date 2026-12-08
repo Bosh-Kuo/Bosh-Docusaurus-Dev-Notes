@@ -19,8 +19,8 @@ tags: [MongoDB]
 | 資料列 (row)                          | 文件 (document) 或 BSON 文件                                                                                                                          |
 | 欄位 (column)                         | 欄位 (field)                                                                                                                                          |
 | 索引 (index)                          | 索引 ([index](http://docs.mongodb.org/manual/reference/glossary/#term-index))                                                                         |
-| 資料表聯結 (table joins)              | [`$lookup`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/lookup/#mongodb-pipeline-pipe.-lookup) 嵌入式文件 (embedded documents) |
-| 主鍵 (primary key)                    | [`_id`](https://www.mongodb.com/docs/manual/reference/glossary/#std-term-_id)（自動設為主鍵）                                                         |
+| 資料表聯結 (table joins)              | [`$lookup`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/lookup/#mongodb-pipeline-pipe.-lookup) 執行左外部聯結；也可內嵌相關資料來避免聯結。 |
+| 主鍵 (primary key)                    | [`_id`](https://www.mongodb.com/docs/manual/reference/glossary/#std-term-_id)（一般集合的文件識別欄位；新增時若省略，會產生 ObjectId）                                                         |
 | 聚合 (aggregation)（例如 `GROUP BY`） | [`aggregation pipeline`](https://www.mongodb.com/docs/manual/reference/sql-aggregation-comparison/)                                                   |
 | `SELECT INTO NEW_TABLE`               | [`$out`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/out/#mongodb-pipeline-pipe.-out)                                          |
 | `MERGE INTO TABLE`                    | [`$merge`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/merge/#mongodb-pipeline-pipe.-merge)                                    |
@@ -70,10 +70,10 @@ SELECT user_id, status FROM people;
 
 ```jsx
 // MongoDB
-db.people.find({}, { user_id: 1, status: 1 });
+db.people.find({}, { user_id: 1, status: 1, _id: 0 });
 ```
 
-說明：只查詢 `user_id` 和 `status` 欄位。
+說明：只回傳 `user_id` 和 `status`。MongoDB 預設會回傳 `_id`，因此需用 `_id: 0` 排除。
 
 ### **使用條件查詢**
 
@@ -112,14 +112,14 @@ SELECT COUNT(*) FROM people;
 
 ```jsx
 // MongoDB
-db.people.countDocuments();
+db.people.countDocuments({});
 ```
 
 說明：計算 `people` collection 中的 document 數量。
 
 ## **插入資料 (INSERT 與 `insertOne`) 指令對照**
 
-MongoDB 使用 [`insertOne`](https://www.mongodb.com/docs/manual/reference/method/db.collection.insertOne/#mongodb-method-db.collection.insertOne) 和 [`insertMany`](https://www.mongodb.com/docs/manual/reference/method/db.collection.insertMany/#mongodb-method-db.collection.insertMany)  來插入文件到集合中，與 SQL 不同的是，MongoDB 不需要事先定義資料結構，`_id` 自動作為主鍵生成。。
+MongoDB 使用 [`insertOne`](https://www.mongodb.com/docs/manual/reference/method/db.collection.insertOne/#mongodb-method-db.collection.insertOne) 和 [`insertMany`](https://www.mongodb.com/docs/manual/reference/method/db.collection.insertMany/#mongodb-method-db.collection.insertMany)  來插入文件到集合中，MongoDB 不必先定義固定的資料結構，但可以設定結構驗證。向一般集合新增文件時，若省略 `_id`，便會產生 ObjectId。
 
 **相關連結：**
 
@@ -138,7 +138,7 @@ INSERT INTO people (user_id, age) VALUES ('abc123', 55);
 db.people.insertOne({ user_id: 'abc123', age: 55 });
 ```
 
-說明：在 MongoDB 中，插入文件時會自動生成 `_id` 作為主鍵。
+說明：這個 MongoDB 範例省略了 `_id`，所以新文件會取得自動產生的識別值。
 
 ## **更新資料 (UPDATE 與 `updateMany`) 指令對照**
 
@@ -197,7 +197,7 @@ db.people.deleteMany({});
 
 ## **聚合查詢與資料轉換指令對照**
 
-在 SQL 中，`GROUP BY`、`UNION ALL` 等聚合查詢是常見的操作。MongoDB 則使用 [**Aggregation Pipeline**](https://www.mongodb.com/docs/manual/aggregation/) 來實現複雜的資料處理，透過管道方式逐步處理文件，最終輸出結果。
+在 SQL 中，`GROUP BY`、`UNION ALL` 等查詢操作很常見。MongoDB 則使用 [**Aggregation Pipeline**](https://www.mongodb.com/docs/manual/aggregation/) 來實現複雜的資料處理，透過管道方式逐步處理文件，最終輸出結果。
 
 | **SQL 操作**                        | **MongoDB 聚合操作**                                                                                                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -211,12 +211,12 @@ db.people.deleteMany({});
 | 合併至表格(MERGE INTO TABLE)        | [`$merge`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/merge/)                                                                                                |
 | 計算總和(SUM)                       | [`$sum`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/sum/)                                                                                                    |
 | 計算平均值(AVG)                     | [`$avg`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/avg/)                                                                                                    |
-| 計算筆數(COUNT)                     | [`$count`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/count/)                                                                                                |
+| 計算筆數 (`COUNT(*)`)                     | [`$count`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/count/) 階段可計算管道輸入筆數；逐組計數可用 `$sum: 1`。 |
 | 取得最小值(MIN)                     | [`$min`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/min/)                                                                                                    |
 | 取得最大值(MAX)                     | [`$max`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/max/)                                                                                                    |
 | 唯一值(DISTINCT)                    | [`$group`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/group/) 或 [`$addToSet`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/addToSet/) |
 
-以下是一些常見 SQL 與 MongoDB 聚合查詢的範例
+以下比較 SQL 與 MongoDB 的聚合操作。MongoDB 把分組鍵放在 `_id`，因此結果文件的結構和 SQL 結果列不同。
 
 ### **計算總數**
 
@@ -237,7 +237,7 @@ db.orders.aggregate([
 ]);
 ```
 
-**說明**：計算 `orders` 集合中的文件總數。
+**說明**：計算訂單總數。若沒有資料，SQL 的 `COUNT(*)` 回傳 0，這個 MongoDB 管道則不會產生結果文件。
 
 ### **計算欄位總和**
 
@@ -309,7 +309,9 @@ db.orders.aggregate([
 
 ```sql
 -- SQL
-SELECT cust_id, ord_date, SUM(price) AS total FROM orders GROUP BY cust_id, ord_date;
+SELECT cust_id, DATE(ord_date) AS order_day, SUM(price) AS total
+FROM orders
+GROUP BY cust_id, DATE(ord_date);
 ```
 
 ```jsx
@@ -327,7 +329,7 @@ db.orders.aggregate([
 ]);
 ```
 
-**說明**：根據 `cust_id` 和 `ord_date` 分組，計算 `price` 總和，並忽略時間部分。
+**說明**：按 `cust_id` 和日曆日期分組，加總 `price`，忽略時間部分。MongoDB 的 `$dateToString` 預設採用 UTC，SQL 端也應採用 UTC，才能用相同的日期分組。
 
 ### **分組後過濾筆數**
 
@@ -357,7 +359,10 @@ db.orders.aggregate([
 
 ```sql
 -- SQL
-SELECT cust_id, ord_date, SUM(price) AS total FROM orders GROUP BY cust_id, ord_date HAVING total > 250;
+SELECT cust_id, DATE(ord_date) AS order_day, SUM(price) AS total
+FROM orders
+GROUP BY cust_id, DATE(ord_date)
+HAVING SUM(price) > 250;
 ```
 
 ```jsx
@@ -378,7 +383,7 @@ db.orders.aggregate([
 ]);
 ```
 
-**說明**：根據 `cust_id` 和 `ord_date` 分組計算 `price` 總和，只返回總和大於 250 的結果。
+**說明**：和上例一樣，依客戶和日曆日期分組，加總 `price`，只保留總和大於 250 的結果。
 
 ## **Reference**
 

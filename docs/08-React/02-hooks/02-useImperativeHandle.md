@@ -85,7 +85,7 @@ function Modal({ isOpen }) {
 - `video.currentTime = 30` - 跳轉到影片的第 30 秒
 - `element.scrollIntoView()` - 滾動到特定元素
 
-這些操作沒辦法用「狀態」來描述，你必須直接「命令」DOM 做某件事。例如，「跳轉」不是一個可以用 boolean 描述的狀態，而是一個需要主動觸發的動作。
+瀏覽器提供的是命令式 DOM API，所以底層仍需呼叫這些方法或設定對應屬性。元件可以再用 props 或 state 包裝這些操作。例如，「跳轉」不是一個可以用 boolean 描述的狀態，而是一個需要主動觸發的動作。
 
 ### **useImperativeHandle 的定位**
 
@@ -145,7 +145,7 @@ useImperativeHandle(ref, () => ({
 :::warning[注意事項]
 - `createHandle` 回傳的物件會成為父元件 `ref.current` 的值
 - 這個物件會**取代**原本 ref 指向的 DOM 節點，所以父元件將無法直接存取 DOM
-- 如果 `dependencies` 改變，`createHandle` 會重新執行，產生新的物件
+- 如果任一依賴值改變，或沒有提供依賴陣列，React 會重新執行 `createHandle` 以建立新的 handle。
 :::
 
 <br/>
@@ -203,7 +203,7 @@ function Parent() {
   
   const handleClick = () => {
     inputRef.current.focus();  // ✅ 可以
-    inputRef.current.value = 'hacked';  // ❌ undefined，無法存取
+    // inputRef.current.value 不在 handle 上，無法透過它存取 DOM 的 value
   };
   
   return <CustomInput ref={inputRef} />;
@@ -242,7 +242,7 @@ const CustomInput = forwardRef((props, ref) => {
     focus: () => inputRef.current.focus(),
   }), []);
   
-  return <input ref={inputRef} {...props} />;
+  return <input {...props} ref={inputRef} />;
 });
 ```
 
@@ -259,7 +259,7 @@ function CustomInput({ ref, ...props }) {
     focus: () => inputRef.current.focus(),
   }), []);
   
-  return <input ref={inputRef} {...props} />;
+  return <input {...props} ref={inputRef} />;
 }
 ```
 
@@ -307,7 +307,11 @@ interface CustomInputHandle {
 }
 
 // 子元件
-function CustomInput({ ref, ...props }: { ref: React.Ref<CustomInputHandle> }) {
+type CustomInputProps = Omit<React.ComponentProps<'input'>, 'ref'> & {
+  ref: React.Ref<CustomInputHandle>;
+};
+
+function CustomInput({ ref, ...props }: CustomInputProps) {
   // ② 子元件內部的 ref，指向實際的 <input> DOM 節點
   const localRef = useRef<HTMLInputElement>(null);
   
@@ -332,10 +336,11 @@ function LoginForm() {
   const emailRef = useRef<CustomInputHandle>(null);
   const passwordRef = useRef<CustomInputHandle>(null);
   
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // 驗證失敗時聚焦到對應欄位
-    const isValidEmail = true; // 實際驗證邏輯
+    const emailInput = e.currentTarget.elements.namedItem('email');
+    const isValidEmail = emailInput instanceof HTMLInputElement && emailInput.checkValidity();
     if (!isValidEmail) {
       // 父元件透過 ref 呼叫子元件暴露的 focus 方法
       emailRef.current?.focus();
@@ -344,9 +349,9 @@ function LoginForm() {
   };
   
   return (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       {/* 將 emailRef 傳給子元件 */}
-      <CustomInput ref={emailRef} type="email" placeholder="Email" />
+      <CustomInput ref={emailRef} name="email" type="email" required placeholder="Email" />
       <CustomInput ref={passwordRef} type="password" placeholder="密碼" />
       <button type="submit">登入</button>
     </form>
@@ -369,7 +374,7 @@ import { useRef, useImperativeHandle, useState } from 'react';
 
 // 定義暴露給父元件的方法型別
 interface VideoPlayerHandle {
-  play: () => void;
+  play: () => Promise<void>;
   pause: () => void;
   seek: (time: number) => void;
   getCurrentTime: () => number;
@@ -385,7 +390,7 @@ function VideoPlayer({ ref, src }: { ref: React.Ref<VideoPlayerHandle>; src: str
   
   // 3. 使用 useImperativeHandle 將影片操作暴露給父元件
   useImperativeHandle(ref, () => ({
-    play: () => videoElementRef.current?.play(),
+    play: async () => { await videoElementRef.current?.play(); },
     pause: () => videoElementRef.current?.pause(),
     seek: (time: number) => {
       if (videoElementRef.current) {
@@ -393,7 +398,10 @@ function VideoPlayer({ ref, src }: { ref: React.Ref<VideoPlayerHandle>; src: str
       }
     },
     getCurrentTime: () => videoElementRef.current?.currentTime ?? 0,
-    getDuration: () => videoElementRef.current?.duration ?? 0,
+    getDuration: () => {
+      const duration = videoElementRef.current?.duration ?? 0;
+      return Number.isNaN(duration) ? 0 : duration;
+    },
   }), []);
   
   return (
@@ -416,10 +424,14 @@ function SubtitlePlayer() {
   ]);
   
   // 點擊字幕時，跳轉到對應的影片時間
-  const handleSubtitleClick = (time: number) => {
+  const handleSubtitleClick = async (time: number) => {
     // 父元件透過 ref 呼叫子元件暴露的 seek 方法
     videoRef.current?.seek(time);
-    videoRef.current?.play();
+    try {
+      await videoRef.current?.play();
+    } catch (error) {
+      console.error(error);
+    }
   };
   
   return (
@@ -511,7 +523,7 @@ useImperativeHandle(ref, () => ({
 ### **適合使用的情況**
 
 - **操作本質上是命令式的**：`focus()`、`scroll()`、`play()`、`pause()`、`seek()` 這些都是「動作」，不是「狀態」
-- **無法用狀態來描述**：例如「聚焦」不是一個可以用 `isFocused={true}` 描述的狀態，而是一個需要主動觸發的動作
+- **無法用狀態來描述**：例如，需要在特定時機呼叫 `focus()` 來移動焦點
 - **需要暴露多個 DOM 節點的操作**：子元件內部有多個需要被操作的元素
 - **想要封裝 DOM 節點**：只暴露特定方法，不讓父元件直接存取 DOM
 - **建立可重用的元件庫**：需要提供清晰、穩定的 API

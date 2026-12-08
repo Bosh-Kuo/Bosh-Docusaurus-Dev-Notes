@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" role="img" aria-labelledby="title desc">
-  <title id="title">Nginx 設定檔載入關係</title>
-  <desc id="desc">展示 Nginx 從 nginx.conf 開始載入設定，並透過 include 將 conf.d 或 sites-enabled 內的 server blocks 插入 http context。</desc>
+  <title id="title">Nginx 設定檔載入關係 / How Nginx Loads Its Configuration</title>
+  <desc id="desc">展示 Nginx 從 nginx.conf 開始載入設定，並透過 include 將 conf.d 或 sites-enabled 內的 server blocks 插入 http context。 / Nginx starts with nginx.conf and inserts server blocks from conf.d or sites-enabled into the http context at the include directives.</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L0,7 L10,3.5 z" fill="#3b82f6"/>
@@ -42,9 +42,17 @@
       }
     </style>
   </defs>
-
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 480"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect x="1" y="1" width="918" height="478" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="460" y="36" text-anchor="middle" class="title">Nginx 設定檔載入關係</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-zh">Nginx 設定檔載入關係</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-en">How Nginx Loads Its Configuration</text>
 
   <rect x="60" y="72" width="250" height="320" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
   <rect x="82" y="94" width="140" height="30" rx="8" fill="#64748b"/>
@@ -78,4 +86,5 @@
   <text x="807" y="214" text-anchor="middle" class="label">Final Config</text>
   <text x="807" y="244" text-anchor="middle" class="small">expanded</text>
   <text x="807" y="266" text-anchor="middle" class="small">and parsed</text>
+  </g>
 </svg>

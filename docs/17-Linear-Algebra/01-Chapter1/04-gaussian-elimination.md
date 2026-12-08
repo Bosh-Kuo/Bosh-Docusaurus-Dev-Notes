@@ -28,7 +28,7 @@ tags: [Linear Algebra]
 
 ### **什麼是高斯消去法？**
 
-**高斯消去法 (Gaussian Elimination)** 是一種系統性的演算法，用於將任意矩陣轉換成**簡化列梯形式 (Reduced Row Echelon Form, RREF)**。
+**高斯消去法 (Gaussian Elimination)** 用基本列運算將矩陣化為列梯形式（REF）。再做後向消去，便可得到**簡化列梯形式 (Reduced Row Echelon Form, RREF)**。包含後向消去的完整流程也稱為高斯–喬登消去法。
 
 在上一篇中，我們學到了 REF 和 RREF 的定義，但沒有詳細說明「如何」將矩陣轉換成這些形式。高斯消去法就是這個「如何」的答案——它提供了一套明確的步驟，讓我們可以機械化地完成這個轉換。
 
@@ -77,7 +77,7 @@ $$
 
 ### **Step 4：遞迴處理子矩陣**
 
-**忽略**包含 pivot position 的那一列，對剩餘的**子矩陣**重複 Step 1-4。
+移到目前 pivot 的右下方，對其下方的列和右側的 columns 所構成的**子矩陣**重複 Step 1-4。若剩餘子矩陣全為零或沒有剩餘列、欄，前向消去即告完成。
 
 $$
 \left[\begin{array}{cccccc|c} 0 & \boxed{1} & -1 & 1 & 3 & 1 & -1 \\ \hline 0 & 0 & \fcolorbox{orange}{lightyellow}{2} & -4 & -5 & 2 & 5 \\ 0 & 0 & 6 & -12 & -13 & 10 & 13 \end{array}\right]
@@ -145,7 +145,7 @@ $$
 
 我的理解：這個 column 對應的變數是 **free variable**。因為這個 column 沒有 pivot，所以對應的變數不受任何方程式「直接約束」，可以取任意值。
 
-但要注意：全零 column 和「沒有 pivot 的 column」是同一件事。只要一個 column 沒有 pivot，它對應的變數就是 free variable，不管這個 column 是否全為零。
+但要注意：全零 column 一定沒有 pivot，沒有 pivot 的 column 卻不一定全為零。只要一個 column 沒有 pivot，它對應的變數就是 free variable，不管這個 column 是否全為零。
 :::
 
 <br/>
@@ -228,7 +228,7 @@ $$
 :::info Rank 的幾何意義
 Rank 代表矩陣 column vectors 所**張成空間的維度**。
 
-直觀來說：
+以 columns 都在 $\mathbb{R}^3$ 的情況為例：
 
 - $\text{rank}(A) = 1$：所有 column vectors 都在同一條**直線**上
 - $\text{rank}(A) = 2$：所有 column vectors 都在同一個**平面**上
@@ -239,7 +239,7 @@ Rank 告訴我們「這些向量實際上佔據了多少維度」。
 
 ![Rank 的幾何意義](./assets/rank-geometry.svg)
 
-上圖展示了不同 rank 對應的幾何意義：rank = 1 代表向量張成一條直線，rank = 2 代表張成一個平面，rank = 3 代表張成整個三維空間。
+上圖展示了 $\mathbb{R}^3$ 中不同 rank 對應的幾何意義：rank = 1 代表向量張成一條直線，rank = 2 代表張成一個平面，rank = 3 代表張成整個三維空間。
 
 ### **Nullity 的意義**
 
@@ -339,7 +339,7 @@ $$
 1. **有沒有解？** → 看 $\text{rank}(A)$ 是否等於 $\text{rank}([A \mid \mathbf{b}])$
 2. **解是否唯一？** → 看 $\text{nullity}(A)$ 是否為 $0$
 
-如果 nullity = 0，代表沒有 free variables，所有變數都被唯一決定，所以是唯一解。
+確定有解後，如果 nullity = 0，代表沒有 free variables，所有變數都被唯一決定，所以是唯一解。
 如果 nullity > 0，代表有 free variables 可以任意取值，所以是無限多解。
 :::
 

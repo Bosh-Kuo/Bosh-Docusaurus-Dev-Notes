@@ -36,7 +36,7 @@ tags: [Linear Algebra]
 
 - 經緯度：(25.0330, 121.5654)
 - 街道地址：台北市信義區信義路五段 7 號
-- 相對位置：距離台北 101 北方 500 公尺
+- 相對位置：以台北 101 為原點時的 $(0, 0)$
 
 同樣地，在向量空間中，一個向量 $\mathbf{v}$ 的幾何位置是固定的，但它的**座標表示**會隨著我們選擇的基底而改變。
 
@@ -64,7 +64,7 @@ $$
 \frac{(x')^2}{a^2} + \frac{(y')^2}{b^2} = 1
 $$
 
-沒有交叉項！這是橢圓的標準形式，簡潔且易於理解。
+沒有交叉項！這是橢圓的標準形式。這裡的 $a$ 和 $b$ 是橢圓的半軸長，與前一個方程式中的係數不同。
 
 下圖展示了同一個橢圓在兩種座標系統下的方程式對比：
 
@@ -82,7 +82,7 @@ $$
 
 ### **定義**
 
-設 $\mathcal{B} = \{\mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n\}$ 是向量空間 $V$ 的一組基底 (basis)，則 $V$ 中任意向量 $\mathbf{v}$ 可以**唯一地**表示為：
+設 $\mathcal{B} = \{\mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n\}$ 是實向量空間 $V$ 的一組有序基底 (ordered basis)，則 $V$ 中任意向量 $\mathbf{v}$ 可以**唯一地**表示為：
 
 $$
 \mathbf{v} = c_1\mathbf{b}_1 + c_2\mathbf{b}_2 + \cdots + c_n\mathbf{b}_n
@@ -101,7 +101,7 @@ $$
 :::info 直觀理解
 把基底 $\mathcal{B} = \{\mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n\}$ 想像成一組新的「座標軸」：
 
-- $\mathbf{v}$ 是用**原始座標系**（標準基底）表示的向量
+- $\mathbf{v}$ 是向量本身，在圖中以 $\mathbb{R}^n$ 的標準座標系表示
 - $[\mathbf{v}]_\mathcal{B}$ 是用**新座標系** $\mathcal{B}$ 表示的向量
 
 座標向量 $[\mathbf{v}]_\mathcal{B}$ 告訴我們：要沿著 $\mathbf{b}_1$ 方向走多少（$c_1$）、沿著 $\mathbf{b}_2$ 方向走多少（$c_2$），以此類推，才能到達 $\mathbf{v}$ 這個點。
@@ -111,7 +111,7 @@ $$
 
 ## **計算座標向量**
 
-給定向量 $\mathbf{v}$ 和基底 $\mathcal{B} = \{\mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n\}$，要找 $[\mathbf{v}]_\mathcal{B}$，我們需要解方程：
+在 $V = \mathbb{R}^n$ 中，給定向量 $\mathbf{v}$ 和基底 $\mathcal{B} = \{\mathbf{b}_1, \mathbf{b}_2, \ldots, \mathbf{b}_n\}$，要找 $[\mathbf{v}]_\mathcal{B}$，我們需要解方程：
 
 $$
 c_1\mathbf{b}_1 + c_2\mathbf{b}_2 + \cdots + c_n\mathbf{b}_n = \mathbf{v}
@@ -141,10 +141,10 @@ $$
 
 在實務上，通常透過以下兩種方式計算：
 
-1. **使用數值計算工具**：直接計算 $P_\mathcal{B}^{-1}\mathbf{v}$（例如使用 MATLAB、Python NumPy）
+1. **使用數值計算工具**：用 MATLAB 或 Python NumPy 直接解線性方程組，無需先計算 $P_\mathcal{B}^{-1}$。
 2. **手算時使用 Row Reduction**：建立增廣矩陣 $[P_\mathcal{B} \ | \ \mathbf{v}]$ 並化為 RREF
    - 優點：不需先顯式計算反矩陣
-   - Row Reduction 本質上就是求反矩陣的過程
+   - 這些列運算也可用來求反矩陣，但在此只需對一個右側向量進行運算。
 
 ### **範例 1：計算座標向量**
 
@@ -192,7 +192,7 @@ $$
 
 ### **座標映射的定義與性質**
 
-設 $\mathcal{B}$ 是 $n$ 維向量空間 $V$ 的一組基底。定義**座標映射 (Coordinate Mapping)**：
+設 $\mathcal{B}$ 是 $n$ 維實向量空間 $V$ 的一組有序基底。定義**座標映射 (Coordinate Mapping)**：
 
 $$
 \phi_\mathcal{B}: V \to \mathbb{R}^n, \quad \mathbf{v} \mapsto [\mathbf{v}]_\mathcal{B}
@@ -262,13 +262,13 @@ $$
 - 基底 $\mathcal{B} = \{\mathbf{b}_1, \ldots, \mathbf{b}_n\}$
 - 基底 $\mathcal{C} = \{\mathbf{c}_1, \ldots, \mathbf{c}_n\}$
 
-對於 $V$ 中的同一個向量 $\mathbf{v}$，它在兩組基底下會有不同的座標表示：$[\mathbf{v}]_\mathcal{B}$ 和 $[\mathbf{v}]_\mathcal{C}$。
+對於 $V$ 中的同一個向量 $\mathbf{v}$，它在兩組基底下的座標表示分別是 $[\mathbf{v}]_\mathcal{B}$ 和 $[\mathbf{v}]_\mathcal{C}$，兩者不一定相同。
 
 > **核心問題**：如何從 $[\mathbf{v}]_\mathcal{B}$ 計算出 $[\mathbf{v}]_\mathcal{C}$？
 
 ### **定義**
 
-存在一個矩陣 $\underset{\mathcal{C} \leftarrow \mathcal{B}}{P}$，使得：
+存在唯一一個矩陣 $\underset{\mathcal{C} \leftarrow \mathcal{B}}{P}$，使得：
 
 $$
 \boxed{[\mathbf{v}]_\mathcal{C} = \underset{\mathcal{C} \leftarrow \mathcal{B}}{P} \cdot [\mathbf{v}]_\mathcal{B}}

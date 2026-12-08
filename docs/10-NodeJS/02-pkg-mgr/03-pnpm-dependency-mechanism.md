@@ -44,11 +44,11 @@ tags: [pnpm]
 
 ### **2. 文件類型解析**
 
-當 Node.js 找到對應的文件或目錄時，它會按照以下順序解析文件類型：
+以下是 CommonJS 的 `require` 解析檔案與目錄的方式。使用 ES module 的 `import` 時，以相對或絕對路徑引用檔案，必須寫出副檔名及完整的目錄入口，例如 `./myDirectory/index.js`。
 
 **a. 文件解析**
 
-- 如果 require 或 import 的路徑指向一個具體文件，如 `myModule.js`，Node.js 會直接載入該文件。
+- 如果 `require` 的路徑指向一個具體檔案，如 `myModule.js`，Node.js 會直接載入該文件。
 
 **b. 擴展名解析**
 
@@ -59,7 +59,7 @@ tags: [pnpm]
 
 **c. 目錄解析**
 
-- 如果 require 或 import 的路徑指向一個目錄，Node.js 會嘗試載入該目錄下的 `package.json` 文件，並使用其中 `main` 欄位指定的入口文件。如果 `package.json` 不存在，或者 `main` 欄位沒有指定文件，Node.js 會嘗試載入目錄下的 `index.js` 或 `index.json` 文件。
+- 如果 `require` 的路徑指向一個目錄，Node.js 會嘗試載入該目錄下的 `package.json` 文件，並使用其中 `main` 欄位指定的入口文件。如果 `package.json` 不存在，或者 `main` 欄位沒有指定文件，Node.js 會嘗試載入目錄下的 `index.js`、`index.json` 或 `index.node`。
   ```jsx
   const myModule = require("./myDirectory"); // 尋找 ./myDirectory/package.json 的 main 欄位或 ./myDirectory/index.js
   ```
@@ -74,7 +74,7 @@ Node.js 會解析**軟連結（symlinks）**，即使是指向其他位置的文
 
 ### **5. 執行環境和範疇**
 
-每個模組都有自己的執行環境和範疇。模組中的變數和函數不會污染全域範疇。Node.js 使用 CommonJS 規範來處理模組，每個模組都有一個 `module` 物件，這個物件包含模組的相關資訊。
+每個模組都有自己的執行環境和範疇。模組中的變數和函數不會污染全域範疇。在 CommonJS 模組中，`module` 物件包含模組的相關資訊。
 
 ```jsx
 // myModule.js
@@ -198,7 +198,7 @@ project-root/
 
 - **節省磁碟空間**：相同的依賴套件只會存儲一次，減少了重複套件的存儲空間。
 - **加快安裝速度**：不需要重複解壓和寫入文件，通過創建連結即可完成安裝。
-- **依賴隔離**：每個套件只能訪問它在 package.json 中聲明的依賴，避免了幽靈依賴問題。
+- **依賴隔離**：專案的 `node_modules` 只公開它直接聲明的依賴，降低專案程式碼誤用幽靈依賴的機會。pnpm 預設仍會提高套件彼此的相容性，把依賴提升到隱藏的 `node_modules/.pnpm/node_modules`。可用 `hoist: false` 關閉這個行為。
 
 ### **三層定址策略**
 
@@ -221,7 +221,7 @@ pnpm 採用了一種特殊的依賴結構 - `三層定址策略`，它將依賴�
   - **目的**：  
      作為所有依賴套件的集中存儲區，確保相同版本的依賴只需下載和存儲一次。提供一個一致的依賴套件來源，減少網絡請求和加快安裝過程。
   - **原理**：  
-     全域存儲位通常為於 `~/.pnpm-store` 目錄中，所有下載的依賴套件都存儲在這裡。當安裝新的依賴時，pnpm 會首先檢查全域存儲區是否已經存在該版本的套件，如果存在則直接使用，否則下載並存儲到全域存儲區。
+     全域存儲的位置取決於系統和設定，可以執行 `pnpm store path` 確認。下載的套件檔案會儲存在這裡。當安裝新的依賴時，pnpm 會首先檢查全域存儲區是否已經存在該版本的套件，如果存在則直接使用，否則下載並存儲到全域存儲區。
 
 **範例：**
 
@@ -233,16 +233,16 @@ node_modules
 └── .pnpm
     ├── bar@1.0.0
     │   └── node_modules
-    │       ├── bar -> <store>/bar
+    │       ├── bar/  (files from <store>)
     │       └── qar -> ../../qar@2.0.0/node_modules/qar
     ├── foo@1.0.0
     │   └── node_modules
-    │       ├── foo -> <store>/foo
+    │       ├── foo/  (files from <store>)
     │       ├── bar -> ../../bar@1.0.0/node_modules/bar
     │       └── qar -> ../../qar@2.0.0/node_modules/qar
     └── qar@2.0.0
         └── node_modules
-            └── qar -> <store>/qar
+            └── qar/  (files from <store>)
 ```
 
 當我們安裝 **foo@1.0.0** 時，pnpm 會將套件的依賴安裝到 `.pnpm` 資料夾中，並使用軟連結（symlink）將 .pnpm 中的套件連結到 `node_modules` 資料夾。
@@ -254,8 +254,8 @@ node_modules
 接著，`.pnpm` 資料夾結構展示了如何儲存 **foo** 及其依賴：
 
 - `.pnpm/foo@1.0.0` 資料夾包含 **foo** 套件及其依賴的 **bar@1.0.0** 和 **qar@2.0.0**。
-- **foo** 套件本身透過硬連結指向 `<store>/foo`，這是 **foo** 套件再全域儲存的地方。
-- 同樣地，**bar** 和 **qar** 也分別透過硬連結指向 `<store>/bar` 和 `<store>/qar`。
+- **foo** 套件目錄裡的各個檔案分別連結到全域存儲。
+- **bar** 和 **qar** 目錄中的檔案也一樣。
 
 由於 **foo** 和 **bar** 都依賴 **qar**，因此
 
@@ -263,12 +263,12 @@ node_modules
 - 同樣地，在 `.pnpm/bar@1.0.0/node_modules` 資料夾中，也有一個指向 `.pnpm/qar@2.0.0/node_modules/qar` 的符號連結。
 
 :::tip
-💡 這樣設計確保了 **qar** 只安裝一次，而 **foo** 和 **bar** 都能正確引用到它。這種三層尋址策略不僅節省了磁碟空間，還避免了因依賴版本不一致而導致的重複安裝問題。
+💡 這樣設計確保了 **qar** 只安裝一次，而 **foo** 和 **bar** 都能正確引用到它。這種三層尋址策略不僅節省了磁碟空間，也避免了多個套件各自安裝相同版本的依賴。
 :::
 
 ### **pnpm 如何有效避免幽靈依賴**
 
-假設有一個專案 my-app，並且它有兩個依賴 `pkgA` 和 `pkgB`。
+假設 `my-app` 是一個 monorepo，裡面有 `pkgA` 和 `pkgB` 兩個 workspace，各自聲明不同的依賴。
 
 **目錄結構**
 
@@ -276,36 +276,34 @@ node_modules
 my-app
 │
 ├── node_modules
-│   ├── .pnpm
-│   │   ├── pkgA@1.0.0
-│   │   └── pkgB@1.0.0
-│   └── pkgA -> .pnpm/pkgA@1.0.0
-│   └── pkgB -> .pnpm/pkgB@1.0.0
+│   └── .pnpm
+│       ├── dependency-of-pkgA@1.0.0/node_modules/dependency-of-pkgA/
+│       └── dependency-of-pkgB@1.0.0/node_modules/dependency-of-pkgB/
 │
 ├── packages
 │   ├── pkgA
 │   │   ├── node_modules
-│   │   │   └── dependency-of-pkgA -> ../../node_modules/.pnpm/dependency-of-pkgA@1.0.0
+│   │   │   └── dependency-of-pkgA -> ../../../node_modules/.pnpm/dependency-of-pkgA@1.0.0/node_modules/dependency-of-pkgA
 │   │   └── package.json (declares dependency-of-pkgA)
 │   ├── pkgB
 │   │   ├── node_modules
-│   │   │   └── dependency-of-pkgB -> ../../node_modules/.pnpm/dependency-of-pkgB@1.0.0
+│   │   │   └── dependency-of-pkgB -> ../../../node_modules/.pnpm/dependency-of-pkgB@1.0.0/node_modules/dependency-of-pkgB
 │   │   └── package.json (declares dependency-of-pkgB)
 │   └── ...
 └── ...
 
 ```
 
-在上述結構中，pkgA 和 pkgB 的 node_modules 目錄內只包含它們明確聲明的依賴，且這些依賴是透過軟連結到**共享層**的。這樣一來，即使 **pkgA** 嘗試使用 **dependency-of-pkgB**，它也無法存取，因為 **dependency-of-pkgB** 不在 **pkgA** 的 node_modules 目錄中。
+在上述結構中，pkgA 和 pkgB 的 node_modules 目錄內只包含它們明確聲明的依賴，且這些依賴是透過軟連結到**共享層**的。這樣一來，即使 **pkgA** 嘗試使用 **dependency-of-pkgB**，在這個例子中它找不到這個套件，因為 `pkgA` 自己和上層的 `node_modules` 都沒有公開這個相依套件。
 
 ### **全域 pnpm-store 的組織方式**
 
 - **內容定址 (Content-Addressable)**
-  pnpm 的全域快取目錄（pnpm-store）是一個全局性的快取機制，所有下載的依賴都會存儲在這個目錄中，並且在多個專案之間共享。這種機制使用基於`內容定址（content-addressable）`的方式來組織檔案，這意味著每個套件版本只需存儲一次，並且在版本更新時只需保存變更的**差異（Diff**），而無需保存新版本的全部檔案內容。
+  pnpm 的全域快取目錄（pnpm-store）是一個全局性的快取機制，所有下載的依賴都會存儲在這個目錄中，並且在多個專案之間共享。這種機制使用基於`內容定址（content-addressable）`的方式來組織檔案，這意味著內容相同的檔案只需儲存一次。套件更新時，沒有變動的檔案繼續共用，內容變動的檔案則以完整檔案儲存。
 - **範例**
-  - 假設我們安裝了一個名為 `express` 的套件，其版本為 `4.17.1`。全域存儲區的目錄結構可能如下：
+  - 假設我們安裝了一個名為 `express` 的套件，其版本為 `4.17.1`。以下用簡化的目錄樹示意雜湊如何分組：
     ```bash
-    ~/.pnpm-store/
+    <store>/
     ├── 2a/
     │   ├── 7f/
     │   │   ├── 2a7f0c8d5b8e1f5b2b4c1a8a0f9b4c3a5d1c2e

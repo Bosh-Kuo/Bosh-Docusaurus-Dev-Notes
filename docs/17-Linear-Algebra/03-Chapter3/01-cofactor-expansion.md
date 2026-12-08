@@ -206,7 +206,7 @@ Sarrus 法則**不能推廣**到 4×4 或更高階矩陣！對於高階矩陣，
 
 ![平行四邊形面積與行列式](./assets/parallelogram-area.svg)
 
-上圖展示了由向量 $\mathbf{u}$（紅色）和 $\mathbf{v}$（藍色）構成的平行四邊形，其面積的絕對值即為 $|\det(A)|$，其中 $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$。
+上圖展示了由向量 $\mathbf{u}$（紅色）和 $\mathbf{v}$（藍色）構成的平行四邊形，其面積即為 $|\det(A)|$，其中 $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$。
 
 #### **面積公式**
 
@@ -220,9 +220,9 @@ $$
 
 實際上，行列式計算的是**有向面積 (Signed Area)**，而非普通面積。「有向」的意思是：**結果帶有正負號，而這個正負號編碼了向量的相對方向資訊**。
 
-- $\det(A) > 0$：從 $\mathbf{u}$ 轉到 $\mathbf{v}$ 是**逆時針**旋轉
-- $\det(A) < 0$：從 $\mathbf{u}$ 轉到 $\mathbf{v}$ 是**順時針**旋轉
-- $\det(A) = 0$：$\mathbf{u}$ 和 $\mathbf{v}$ **共線**，沒有張成平面
+- $\det(A) > 0$：從 $\mathbf{u}$ 轉到 $\mathbf{v}$ 的較小轉角為**逆時針**旋轉
+- $\det(A) < 0$：從 $\mathbf{u}$ 轉到 $\mathbf{v}$ 的較小轉角為**順時針**旋轉
+- $\det(A) = 0$：$\mathbf{u}$ 和 $\mathbf{v}$ **線性相依**，面積為零
 
 ![有向面積示意圖](./assets/signed-area.svg)
 
@@ -244,23 +244,23 @@ $$
 
 ![平行六面體與行列式](./assets/parallelepiped-volume.svg)
 
-上圖展示了由三個向量 $\mathbf{u}$、$\mathbf{v}$、$\mathbf{w}$ 構成的平行六面體，其體積的絕對值等於 $|\det(A)|$。
+上圖展示了由三個向量 $\mathbf{u}$、$\mathbf{v}$、$\mathbf{w}$ 構成的平行六面體，其體積等於 $|\det(A)|$。
 
 #### **體積公式的直覺解釋**
 
 回顧體積公式：$V = \text{底面積} \times \text{高}$。
 
 1. **底面積**：由 $\mathbf{u}$ 和 $\mathbf{v}$ 張成的平行四邊形面積，可用**叉積 (Cross Product)** 表示為 $\|\mathbf{u} \times \mathbf{v}\|$
-2. **高**：$\mathbf{w}$ 在法向量 $\mathbf{u} \times \mathbf{v}$ 方向上的投影長度
+2. **高**：底面積非零時，取 $\mathbf{w}$ 在法向量 $\mathbf{u} \times \mathbf{v}$ 方向上的投影長度。若底面積為零，體積就是零。
 
-將這兩者結合，體積 = $|(\mathbf{u} \times \mathbf{v}) \cdot \mathbf{w}|$，這正是三重純量積 (Scalar Triple Product)，其值恰好等於 $|\det(A)|$。
+將這兩者結合，體積 = $|(\mathbf{u} \times \mathbf{v}) \cdot \mathbf{w}|$，這是三重純量積 (Scalar Triple Product) 的絕對值，等於 $|\det(A)|$。
 
 #### **有向體積的意義**
 
 與二維類似，三維行列式給出的是**有向體積**：
 
 - $\det(A) > 0$：三向量依 $\mathbf{u} \to \mathbf{v} \to \mathbf{w}$ 順序符合**右手定則**
-- $\det(A) < 0$：三向量依相反順序排列（等效於左手系統）
+- $\det(A) < 0$：三向量按目前的順序形成左手系統；交換任意兩個向量就會反轉方向
 - $\det(A) = 0$：三向量**共面**，無法張成三維體積
 
 ### **一般化：n 維的超體積**
@@ -326,7 +326,7 @@ $$
 A = \begin{bmatrix} a_{11} & * & * & \cdots & * \\ 0 & a_{22} & * & \cdots & * \\ 0 & 0 & a_{33} & \cdots & * \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & 0 & \cdots & a_{nn} \end{bmatrix}
 $$
 
-第一個 Column 只有 $a_{11}$ 非零，所以展開後只有一項。遞迴下去，每次展開都只有一項存活，最終結果就是所有對角線元素相乘。
+第一個 Column 在 $a_{11}$ 下方的元素都是零，因此只有第一項可能非零。剩下的子矩陣仍是上三角矩陣；重複同樣的步驟，就得到所有對角線元素的乘積。
 
 ### **推論：單位矩陣的行列式**
 

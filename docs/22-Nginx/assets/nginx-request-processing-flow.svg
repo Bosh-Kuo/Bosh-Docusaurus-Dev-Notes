@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-labelledby="title desc">
-  <title id="title">Nginx Request 處理流程</title>
-  <desc id="desc">展示瀏覽器請求從 DNS、IP、port 到 Nginx server block、location block，再到 static file、proxy pass、redirect 或 error 的處理流程。</desc>
+  <title id="title">Nginx Request 處理流程 / How Nginx Processes a Request</title>
+  <desc id="desc">展示瀏覽器如何透過 DNS 找到 IP 與連線埠，再由 Nginx 選擇 server 與 location。HTTPS 會先進行 TLS 交握；server 層的 return 也可能在選擇 location 前結束請求。 / The browser resolves the hostname and connects to an IP and port. Nginx selects a server and location, then serves a file, proxies, redirects, or returns an error. HTTPS negotiates TLS first, and a server-level return can end the request before location selection.</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L0,7 L10,3.5 z" fill="#3b82f6"/>
@@ -38,9 +38,17 @@
       }
     </style>
   </defs>
-
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 1000 500"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect x="1" y="1" width="998" height="498" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="500" y="36" text-anchor="middle" class="title">Request 進入 Nginx 的處理流程</text>
+  <text x="500" y="36" text-anchor="middle" class="title notes-label-zh">Request 進入 Nginx 的處理流程</text>
+  <text x="500" y="36" text-anchor="middle" class="title notes-label-en">How a Request Reaches Nginx and Gets Routed</text>
 
   <rect x="48" y="86" width="130" height="76" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
   <text x="113" y="117" text-anchor="middle" class="label">Browser</text>
@@ -62,7 +70,7 @@
 
   <rect x="666" y="86" width="150" height="76" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
   <text x="741" y="117" text-anchor="middle" class="label">Nginx</text>
-  <text x="741" y="140" text-anchor="middle" class="small">entry</text>
+  <text x="741" y="140" text-anchor="middle" class="small">TLS first for HTTPS</text>
 
   <path class="flow-arrow" d="M741 162 C741 190 741 202 741 230" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
 
@@ -98,4 +106,5 @@
   <path class="flow-arrow" d="M329 348 C344 356 349 366 349 382" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
   <path class="flow-arrow" d="M329 348 C416 348 514 352 539 382" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
   <path class="flow-arrow" d="M329 348 C518 348 700 352 729 382" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+  </g>
 </svg>

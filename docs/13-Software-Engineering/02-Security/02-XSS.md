@@ -20,10 +20,10 @@ tags: [Web]
 
 由於這種 XSS 攻擊的惡意程式碼試運行在受害者的瀏覽器環境上，因此，用更專業的詞彙來說，Cross-site scripting 是一種**用戶端程式碼插入攻擊**。
 
-XSS攻擊之所以被稱為 **"跨站腳本"** 攻擊，其核心在於它巧妙地利用了網站對用戶輸入的信任機制，從而繞過瀏覽器的同源政策。這種攻擊的獨特之處在於：
+XSS 利用了網站對用戶輸入的信任。當網站把惡意內容當作程式碼執行時，瀏覽器會讓它以該頁面的來源執行。
 
 - **信任的濫用**：雖然惡意腳本可能源自外部，但因為它是通過受信任的用戶 **"代理"** 提交的，所以在網站看來，這個腳本仍然是來自 **"可信來源"**。
-- **繞過防禦**：這種方式巧妙地規避了同源政策的限制。因為從網站的角度來看，這個腳本是在它自己的域內執行的，而非來自外部網站。
+- **取得頁面權限**：由於瀏覽器把它視為頁面的一部分，它可以存取該頁面原本有權使用的資料與 API。
 
 ## **XSS攻擊可能造成的損害**
 
@@ -44,10 +44,10 @@ XSS 攻擊主要可以分為三種類型：**反射型 XSS**、**儲存型 XSS**
 
 **注入方法與執行機制**
 
-攻擊者通常會構造一個 URL，將惡意指令碼作為查詢參數。例如：
+攻擊者通常會構造一個 URL，將惡意指令碼作為查詢參數。例如，在下方的伺服器範例啟動後，可使用這個 URL：
 
 ```
-http://example.com/search?query=<script>alert('You have been hacked!')</script>
+http://localhost:8080/search?query=%3Cscript%3Ealert%28%27You%20have%20been%20hacked%21%27%29%3C%2Fscript%3E
 ```
 
 在這裡，攻擊者將惡意的 JavaScript 程式碼作為 `query` 參數提交，目的是讓伺服器將這段指令碼嵌入到回應的 HTML 中，並在受害者的瀏覽器中執行。因為此手法需透過特定網址點入，因此攻擊者通常會以釣魚手法、社交工程等方式誘騙受害者點入連結。
@@ -122,10 +122,10 @@ DOM 型 XSS 與反射型或儲存型 XSS 的不同之處在於，DOM 型 XSS 是
 
 攻擊者會利用存在安全漏洞的 JavaScript 程式碼，將惡意內容注入頁面中。通常，這些 JavaScript 程式碼會從 URL、Cookies 或本地存儲中讀取用戶輸入，並且未經過適當處理就直接使用這些數據更新 DOM。
 
-例如，攻擊者構造以下 URL：
+例如，把下方的 HTML 存成 `demo.html` 並在本機的 `8000` 通訊埠提供後，可用這個 URL 重現：
 
 ```
-http://example.com/#<img src=x onerror="alert('Hacked via DOM!')">
+http://localhost:8000/demo.html#%3Cimg%20src%3Dx%20onerror%3D%22alert%28%27Hacked%20via%20DOM%21%27%29%22%3E
 ```
 
 這段 URL 包含了惡意的 HTML 片段，目的是利用網頁中的不安全 JavaScript 來插入到頁面中。
@@ -144,8 +144,8 @@ http://example.com/#<img src=x onerror="alert('Hacked via DOM!')">
   <h1>Welcome to our site!</h1>
   <p id="output"></p>
   <script>
-    // 讀取 URL 中的 hash 值，並將其插入到網頁中
-    const hashContent = location.hash.substring(1);
+    // 讀取 URL 片段並解碼百分比編碼
+    const hashContent = decodeURIComponent(location.hash.slice(1));
     // 不安全地將用戶輸入的內容直接插入 DOM，沒有任何過濾或跳脫
     document.getElementById('output').innerHTML = hashContent;
   </script>
@@ -153,9 +153,7 @@ http://example.com/#<img src=x onerror="alert('Hacked via DOM!')">
 </html>
 ```
 
-在這個範例中，當攻擊者構造一個惡意 URL，例如 `http://example.com/#<img src=x onerror="alert('Hacked via DOM!')">`，並誘導受害者點擊時，網頁會從 `location.hash` 讀取該值並插入到 `<p id="output">` 中。
-
-由於程式碼中未對用戶輸入進行任何過濾或跳脫，攻擊者的惡意腳本（`<img src=x onerror="alert('Hacked via DOM!')">`）就會在受害者的瀏覽器中被執行。當受害者載入這個頁面時，`<img>` 元素的 `onerror` 事件處理器會被觸發，並顯示彈窗提示「Hacked via DOM!」。
+瀏覽器讀取 `location.hash` 時不會自動還原百分比編碼。這個刻意保留漏洞的範例先用 `decodeURIComponent()` 還原 HTML，再把它直接交給 `innerHTML`。瀏覽器因此建立 `<img>` 元素，載入圖片失敗時就會執行 `onerror`，顯示「Hacked via DOM!」。
 
 ## **如何防範 XSS 攻擊？**
 
@@ -171,7 +169,7 @@ http://example.com/#<img src=x onerror="alert('Hacked via DOM!')">
 
 - **輸入驗證**：
     
-    對所有來自用戶的輸入進行驗證，以確保只允許合法的資料格式。例如，對文字輸入的長度、內容類型進行限制。這樣可以大幅降低惡意腳本被注入的可能性。
+    對所有來自用戶的輸入進行驗證，以確保只允許合法的資料格式。例如，對文字輸入的長度、內容類型進行限制。這能減少不合法的輸入。仍須依輸出位置做適當的跳脫，因為通過輸入驗證的值不一定能安全放進每種情境。
     
     **程式碼範例**：
     假設我們有一個用戶評論功能，我們可以使用正則表達式來檢查輸入是否包含不允許的符號：
@@ -241,7 +239,8 @@ CSP 是一套規則，用來告訴瀏覽器哪些來源的內容是安全的，�
       helmet.contentSecurityPolicy({
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'"], // 設置禁止內聯腳本（去掉 'unsafe-inline'）
+          scriptSrc: ["'self'"], // 只允許同源腳本，不開放行內腳本
+          scriptSrcAttr: ["'none'"], // 禁止 onerror 等行內事件處理器
         },
       })
     );
@@ -290,80 +289,25 @@ CSP 是一套規則，用來告訴瀏覽器哪些來源的內容是安全的，�
 假設攻擊者已經能夠在網站上執行任意程式碼，我們應該嘗試把損害控制到最低。
 
 - **限制使用者的權限**：
-    
-    對重要的操作進行權限驗證，避免攻擊者以受害者的身份執行敏感操作。例如，對於重要的資料修改操作，可以使用 CSRF Token 來防止跨站請求偽造。
-    
-    **程式碼範例**：
-    假設我們使用 Express.js 來實現簡單的 CSRF 防護：
-    
+
+    在伺服器逐一驗證敏感操作的權限。這可以把攻擊者能做的事限制在受害者原有的權限內。對特別敏感的操作，可以要求額外驗證。同源 XSS 通常能讀取頁面上可取得的 CSRF token，並以使用者的身分發出請求，因此 CSRF token 應用來防範跨站請求偽造，不能作為 XSS 的防線。
+
+- **避免把敏感資料暴露給前端 JavaScript**：
+
+    若應用程式使用 Cookie 保存登入工作階段，可在登入成功後由伺服器設定 `HttpOnly`。下面假設 `sessionId` 是伺服器已建立、並且會在後續請求中驗證的工作階段 ID。
+
     ```js
-    const express = require('express');
-    const csrf = require('csurf');
-    const cookieParser = require('cookie-parser');
-    
-    const app = express();
-    const csrfProtection = csrf({ cookie: true });
-    
-    app.use(cookieParser());
-    app.use(express.urlencoded({ extended: false }));
-    
-    app.get('/form', csrfProtection, (req, res) => {
-      res.send(`<form action="/process" method="POST">
-                  <input type="hidden" name="_csrf" value="${req.csrfToken()}">
-                  <button type="submit">Submit</button>
-                </form>`);
+    res.cookie('session', sessionId, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
     });
-    
-    app.post('/process', csrfProtection, (req, res) => {
-      res.send('Form data processed successfully.');
-    });
-    
-    app.listen(3000, () => {
-      console.log('Server running on port 3000');
-    });
-    
     ```
-    
-    在這個範例中，我們使用 `csrf` 中間件生成並驗證 CSRF Token，以確保只有合法的請求才能進行敏感操作。
-    
-- **避免將敏感資料存儲在客戶端**：
-    
-    盡可能減少敏感資訊在客戶端的存儲，例如不要將用戶的身份驗證資料直接存儲在 JavaScript 變數中，以免被攻擊者透過 XSS 攻擊獲取。
-    
-    **程式碼範例**：
-    如果必須存儲某些資料，可以考慮將其存儲在受保護的 HttpOnly Cookie 中，以防止 JavaScript 在客戶端端讀取這些資訊。
-    
-    ```js
-    const express = require('express');
-    const cookieParser = require('cookie-parser');
-    
-    const app = express();
-    app.use(cookieParser());
-    
-    app.get('/set-auth', (req, res) => {
-      // 設置 HttpOnly Cookie，防止 JavaScript 存取
-      res.cookie('auth', 'user-auth-token', { httpOnly: true });
-      res.send('Auth cookie set.');
-    });
-    
-    app.get('/dashboard', (req, res) => {
-      if (req.cookies.auth) {
-        res.send('Welcome to your dashboard!');
-      } else {
-        res.send('Unauthorized access.');
-      }
-    });
-    
-    app.listen(3000, () => {
-      console.log('Server running on port 3000');
-    });
-    
-    ```
-    
-    在這個例子中，`auth` cookie 被設置為 `httpOnly`，這樣 JavaScript 無法訪問它，有助於防範 XSS 攻擊對身份資訊的竊取。
-    
+
+    `HttpOnly` 讓 JavaScript 無法直接讀取這個 Cookie，`Secure` 則限制它透過 HTTPS 傳送。瀏覽器仍會在符合條件的請求中附帶 Cookie，所以頁面上的惡意腳本仍可能利用登入狀態發出請求。伺服器每次都應驗證工作階段及權限。
 
 ## **Reference**
 
+- [**OWASP：跨站腳本防護**](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 - [**ExplainThis - 什麼是 XSS 攻擊？如何防範？**](https://www.explainthis.io/zh-hant/swe/what-is-xss)
 - [**淺談 XSS 攻擊與防禦的各個環節**](https://blog.huli.tw/2021/06/19/xss-attack-and-defense/)

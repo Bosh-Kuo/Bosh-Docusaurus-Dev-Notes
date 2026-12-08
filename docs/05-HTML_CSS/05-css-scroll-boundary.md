@@ -84,7 +84,7 @@ ScrollSnapDemo,
 
 ![scrollLeft / scrollTop 示意圖](./assets/element-scroll-position.svg)
 
-`scrollTop` / `scrollLeft` 則記錄「內容滾動了多少」，0 代表尚未滾動，最大值約等於 `scrollHeight - clientHeight`。我們可以直接寫入 `element.scrollTop = 200` 來捲動畫面，也能監聽 `scroll` 事件搭配 Intersection Observer 或 requestAnimationFrame 驅動動畫。
+`scrollTop` / `scrollLeft` 則記錄「內容滾動了多少」，0 代表尚未滾動。在一般垂直清單中，`scrollTop` 的最大值約為 `scrollHeight - clientHeight`。我們可以直接寫入 `element.scrollTop = 200` 來捲動畫面，也能監聽 `scroll` 事件搭配 Intersection Observer 或 requestAnimationFrame 驅動動畫。
 
 :::tip[尺寸關係總結]
 
@@ -249,7 +249,7 @@ threshold: [0, 0.25, 0.5, 0.75, 1.0];
 
 實作原理：
 
-1. 透過 `IntersectionObserver` 把觀測點（sentinel）掛在列表尾端，`root` 設為清單元素本身，`threshold: 0.6` 代表當 sentinel 有 60% 進入視窗才觸發。
+1. 透過 `IntersectionObserver` 把觀測點（sentinel）掛在列表尾端，`root` 設為清單元素本身，`threshold: 0.6` 代表 observer 會在 sentinel 穿越這個根元素內 60% 的可見比例時通知。
 2. 觀測器觸發時呼叫 `loadMore()` 追加下一批資料並更新批次計數。下方示範用 `setTimeout` 模擬 API 延遲；若要串接後端，把 `setTimeout` 那段替換成 `await fetch(...)` + 狀態更新即可。
 3. `hasMore` 旗標控制觀察者是否繼續工作，當資料載滿後可以停止監聽，避免無限觸發。
 
@@ -285,7 +285,7 @@ useEffect(() => {
     },
     {
       root, // 把清單本身當作觀測視窗
-      threshold: 0.6, // sentinel 進入 60% 面積才觸發
+      threshold: 0.6, // sentinel 穿越 60% 的可見比例時通知
     }
   );
 

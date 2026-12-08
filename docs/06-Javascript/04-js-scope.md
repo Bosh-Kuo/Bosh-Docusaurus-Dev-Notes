@@ -21,7 +21,7 @@ Scope 是定義變數的可見性或作用域的範圍，它確定了變數在�
 
 
 ## **Global Scope**
-在 JavaScript 中，所有在函式外部宣告的變數都屬於全域作用域。這意味著這些變數可以在程式碼的任何位置被訪問和使用。例如：
+在這個一般 script 範例中，`message` 宣告在最外層，因此 script 裡的其他函式也能讀到：
 ```js
 var message = "Hello, world!";
 
@@ -32,7 +32,7 @@ function showMessage() {
 showMessage(); // "Hello, world!"
 ```
 
-這裡的 **message** 變數宣告在函式之外，因此它是一個全域變數，可以在任何地方使用。
+`message` 位於這個 script 的全域作用域，因此 `showMessage()` 可以讀取它。
 
 
 <br/>
@@ -68,13 +68,13 @@ if (true) {
   console.log(x, y, z); // 1 2 3
 }
 
-console.log(x, y, z); // ReferenceError: x is not defined, ReferenceError: y is not defined, 3
+console.log(x, y, z); // ReferenceError: x is not defined
 ```
 
-在上述範例中，x 和 y 僅存在於 if 區塊內部，因此在區塊外部無法存取。而 z 則是使用 var 宣告的變數，其作用域為 Function Scope，因此可以在區塊外部存取。
+在上述範例中，x 和 y 僅存在於 if 區塊內部，因此在區塊外部無法存取。`var` 不受這個 `if` 區塊的限制，因此在區塊外部仍可存取 `z`。
 
 :::tip
-很多人常常搞混 `var` 的變數範圍，以為 `var` 可以在 { } 外存取所以 `var` 是全域變數，但實際上 var 的作用範圍是 function scope，若在一個函數內使用 `var` 宣告變數，是沒辦法在其他函數使用的。
+很多人常常搞混 `var` 的變數範圍，以為 `var` 可以在 { } 外存取所以 `var` 是全域變數，在函式裡用 `var` 宣告變數時，它屬於外層函式的作用域，作用域之外的其他函式讀不到它。
 
 :::
 
@@ -95,11 +95,11 @@ console.log(x); // 1
 
 ```
 
-在上述範例中，變數 `x` 並沒有使用 `var` `let` 或 `const`等方式宣告，因此它會自動被建立為全域變數。這會造成許多問題，因為全域變數會對整個應用程式產生影響，也可能會被其他函式意外修改到。
+在上述範例中，變數 `x` 並沒有使用 `var` `let` 或 `const`等方式宣告，因此在非嚴格模式下，賦值會在全域物件上建立一個屬性，其他函式也可能不小心改到它。在嚴格模式下，這行則會拋出 `ReferenceError`。
 
 
 ### **變數提升(Hoisting)**
-JavaScript 具有`變數提升(Hoisting)`的特性，即在一個作用域中宣告的變數，無論宣告的位置在哪裡，都會被提升至作用域頂部，且可以在宣告之前被使用，但若在被使用前未被賦值，其職將為 `undefined`。
+在這個範例中，`var` 綁定在程式執行到宣告前就已存在，因此還沒被賦值時就讀到的是 `undefined`。這就是這裡的變數提升（hoisting）。
 ```js
 console.log(a); // undefined
 var a = 1;

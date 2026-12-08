@@ -67,8 +67,8 @@
   <!-- Step 5: Check multiplicities -->
   <g transform="translate(260, 400)" filter="url(#dropShadow)">
     <polygon points="140,0 280,50 140,100 0,50" fill="#e8eaf6" stroke="#5c6bc0" stroke-width="2"/>
-    <text x="140" y="38" font-family="Arial, sans-serif" font-size="10" fill="#3949ab" text-anchor="middle" font-weight="bold">For each λ:</text>
-    <text x="140" y="55" font-family="Arial, sans-serif" font-size="10" fill="#3949ab" text-anchor="middle" font-weight="bold">gm(λ) = am(λ)?</text>
+    <text x="140" y="38" font-family="Arial, sans-serif" font-size="10" fill="#3949ab" text-anchor="middle" font-weight="bold">Polynomial splits and</text>
+    <text x="140" y="55" font-family="Arial, sans-serif" font-size="10" fill="#3949ab" text-anchor="middle" font-weight="bold">gm(λ) = am(λ) for each λ?</text>
   </g>
   
   <!-- Yes from check -->

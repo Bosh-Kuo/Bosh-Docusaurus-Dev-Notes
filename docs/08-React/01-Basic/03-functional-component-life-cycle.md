@@ -31,7 +31,7 @@ tags: [React]
 - **元件更新時（Update）**：監聽 `props` 或 `state` 變化並做出對應反應。
 - **元件卸載時（Unmount）**：清除計時器、取消訂閱、釋放資源。
 
-但是，自從 **React v16**  推出了 **Functional Component** 開始，這些生命周期方法不見了，取而代之的是 **Hook**。如果你也經歷過 Functional Component 尚未完全取代 Class Component 的時期（也就是 React 官方網站同時有 functional component 教學與 class component 教學的時期），你可能跟我一樣，在網路上查詢 「React 元件生命週期」的關鍵字，卻只搜尋得到 Class Component 的生命週期方法，甚至會懷疑 *Function Component 如果只是單純的 JavaScript 函式，那它會有生命周期嗎？*
+Function Component 早就存在，但一直到 **React 16.8** 加入 **Hooks**，我們才可以在 Function Component 裡使用 state 和 effect。Class Component 的生命週期方法仍然存在。如果你也經歷過 Functional Component 尚未完全取代 Class Component 的時期（也就是 React 官方網站同時有 functional component 教學與 class component 教學的時期），你可能跟我一樣，在網路上查詢 「React 元件生命週期」的關鍵字，卻只搜尋得到 Class Component 的生命週期方法，甚至會懷疑 *Function Component 如果只是單純的 JavaScript 函式，那它會有生命周期嗎？*
 
 由於以前 class component 時代的 React 有很明確的生命週期方法，比如 `componentDidMount`（元件掛載時執行）、`componentDidUpdate`（元件更新時執行），還有 `componentWillUnmount`（元件卸載時執行）。轉換到 Functional Component 後，從表面上看，Function Component 只是個函式，感覺沒有「開始」或「結束」的概念。但實際上，每當 React 需要渲染一個 Function Component，它會按照一定的步驟來執行，而這些步驟構成了 Function Component 的「隱藏生命週期」。後面的章節將會介紹 React 底層是如何透過一些聰明的機制讓簡單的函數也能擁有「出生」、「改變」、「死亡」的過程。
 
@@ -54,7 +54,7 @@ tags: [React]
 
 Virtual DOM 運作流程如下：
 
-1. **JSX 轉換**：當我們呼叫 `ReactDOM.createRoot().render(<App />)` 或 `ReactDOM.render(<App />, document.getElementById('root'))`，React 會先把 JSX 轉換成 Virtual DOM。
+1. **JSX 轉換**：JSX 會在建構時轉換成建立 React element 的呼叫。當我們執行 `createRoot(document.getElementById('root')).render(<App />)` 時，React 就會開始處理這些 element。
 2. **建立 Virtual DOM 樹**：React 會基於 JSX 描述的 UI 結構建立一棵 Virtual DOM 樹。
 3. **比較新舊 Virtual DOM（Diffing）**：當狀態變化導致 UI 需要更新時，React 會比較新的 Virtual DOM 與舊的 Virtual DOM，計算出「最小變更集」。
 4. **更新真實 DOM（Commit）**：最後，React 會將這些最小變更套用到真實 DOM，確保 UI 呈現正確的狀態。
@@ -85,8 +85,8 @@ Reconciliation 的流程如下：
     
     這裡有個重要規則：
     
-    - **同級比較**：React 只會比較同一層級的節點，不會跨層級比較。
-    - **Key 影響比較結果**：若兩個元素的 `key` 相同，React 會認為它們是相同的節點，否則會當作新元素來處理。
+    - **同級比較**：React 會在同一個父節點下比對前後兩次的子節點。
+    - **Key 影響比較結果**：在同一個父節點下，React 會用 `key`（沒有 key 時用位置）以及元素類型來比對。類型不同時，即使 key 相同也會替換。
 2. **標記變更**
     
     React 會標記需要變更的節點，這些標記可能是：
@@ -101,11 +101,11 @@ Reconciliation 的流程如下：
 
 ### **Fiber 架構：生命週期的執行引擎**
 
-在 React 16 之前，React 是同步渲染的，當 UI 變更時，React 會一次性計算整棵 Virtual DOM，然後一次性更新 DOM。但這在大型應用程式中可能導致畫面卡頓，影響使用者體驗。因此，React 16 引入了 **Fiber 架構**，讓 React 變成「可中斷的渲染系統」。
+在 React 16 之前，React 是同步渲染的，當 UI 變更時，React 會一次性計算整棵 Virtual DOM，然後一次性更新 DOM。但這在大型應用程式中可能導致畫面卡頓，影響使用者體驗。因此，React 16 引入了 **Fiber 架構**，為日後的可中斷渲染打下基礎。
 
 那麼，究竟什麼是「**Fiber**」呢？若要全面且詳細地說明 **Fiber** 的話，可能一篇文章也說明不完，這邊就用最簡單的方式來簡介：
 
-Fiber 是 React 內部的一個資料結構，每個 React 元件都有一個對應的 Fiber 節點，記錄它的狀態、屬性、副作用等等，這些節點組成了 **Fiber 樹**。在渲染階段(Render Phase)，React **根據 Fiber 樹** 計算哪些節點需要更新，在渲染階段這個過程**可以被打斷**，React 會優先處理更重要的更新。而在提交階段(Commit Phase)這個階段則**不會被打斷**，React 將計算好的變更應用到真實 DOM。
+Fiber 是 React 內部的一個資料結構，每個 React 元件都有一個對應的 Fiber 節點，記錄它的狀態、屬性、副作用等等，這些節點組成了 **Fiber 樹**。在渲染階段(Render Phase)，React **根據 Fiber 樹** 計算哪些節點需要更新，在並行渲染時，這個過程**可以被打斷**，React 會優先處理更重要的更新。而在提交階段(Commit Phase)這個階段則**不會被打斷**，React 將計算好的變更應用到真實 DOM。
 
 此外， Fiber 還包含了一些重要的特性，例如：
 
@@ -138,7 +138,7 @@ graph TD
 
 ### **Render Phase：建立 Fiber 樹**
 
-當我們執行 `ReactDOM.render(<App />)`，React 會開始**建立 Fiber 樹**。React 會為每個 Function Component 建立一個對應的 **Fiber 節點（Fiber Node）**，這些節點會記錄：
+當我們執行 `root.render(<App />)`，React 會開始**建立 Fiber 樹**。React 會為每個 Function Component 建立一個對應的 **Fiber 節點（Fiber Node）**，這些節點會記錄：
 
 - **Component 的類型**（如 `function App()`）
 - **對應的 JSX 結構**
@@ -193,7 +193,7 @@ React 會將這些 Virtual DOM 物件與 Fiber 節點關聯起來，為下一步
 
 ### **Reconciliation：比對新舊 Virtual DOM**
 
-在 Virtual DOM 建立後，React 會開始 **比對新舊 Virtual DOM（Reconciliation）**，找出哪些部分需要更新。初次渲染時，畫面上還沒有任何內容，因此 React 會標記整棵 Fiber 樹為 **需要新增**，所有節點都會被加入真實 DOM。
+在 Virtual DOM 建立後，React 會開始 **比對新舊 Virtual DOM（Reconciliation）**，找出哪些部分需要更新。初次渲染時，畫面上還沒有任何內容，因此 React 會標記整棵 Fiber 樹為 **需要新增**，需要呈現在畫面上的 DOM 節點會在 commit 時加入。Function Component 本身沒有對應的 DOM 節點。
 
 ### **Commit Phase：變更提交到真實 DOM**
 
@@ -201,7 +201,7 @@ Render Phase 結束後，React 會進入 **Commit Phase**，在這個階段：
 
 - React 將計算出的變更應用到真實 DOM
 - useLayoutEffect 會在 DOM 更新後執行
-- useEffect 會在畫面更新後（下一次畫面重繪後）執行
+- `useEffect` 的 setup 會在 commit 之後執行。通常會等瀏覽器繪製，但互動觸發的 effect 可能在繪製前執行。
 
 
 <br/>
@@ -244,7 +244,7 @@ graph TD;
 當 React 偵測到需要重新渲染時，會從該元件的 Fiber 節點開始，重新執行 **Function Component。**
 
 :::warning
-前面我們有提到，React 內部使用 Fiber Node 來管理 Hook 的狀態。 Fiber Node 的結構為 linked list，依賴固定的 Hook 執行順序來比對前後次渲染的狀態。每次 Function Component 重新執行時，Hook 也會重新執行，因此為了防止 Hook 執行順序不固定導致狀態錯亂，React 規定**不能把 Hook 放在條件語句或迴圈中**。
+前面我們有提到，React 內部使用 Fiber Node 來管理 Hook 的狀態。 React 會把 Hook 存在該 Fiber 的鏈結串列中，依賴固定的 Hook 呼叫順序來比對前後次渲染的狀態。每次 Function Component 重新執行時，Hook 也會重新執行，因此為了防止 Hook 執行順序不固定導致狀態錯亂，React 規定**不能把 Hook 放在條件語句或迴圈中**。
 :::
 
 ### **Render Phase：建立新的 Virtual DOM**
@@ -283,7 +283,7 @@ Reconciliation 的目標是 **最小化 DOM 操作**，提升效能。React 採�
     ))}
     ```
     
-    **`key` 讓 React 能正確比對變更，避免不必要的重新渲染。**
+    **穩定的 `key` 讓 React 在清單變動時正確對應項目，保留對應的元件狀態。**
     
     :::warning
     這也是為什麼不該使用 `index` 作為 `key` 的原因，因為當列表發生重新排序或刪除時，React 可能會錯誤地對應元素，導致不必要的 DOM 操作。
@@ -296,8 +296,8 @@ Reconciliation 的目標是 **最小化 DOM 操作**，提升效能。React 採�
 當 React 確定哪些部分要更新後，它會進入 **Commit Phase**，並且：
 
 1. 更新 DOM
-2. 上一次 render 版本的`useEffect` Cleanup
-3. 執行 `useEffect`
+2. 在 commit 之後，若 effect 需要重新執行，先呼叫上一次的 `useEffect` cleanup（如果有）
+3. 用這次 render 的值執行新的 `useEffect` setup
 
 
 <br/>
@@ -362,28 +362,27 @@ Reconciliation 的目標是 **最小化 DOM 操作**，提升效能。React 採�
 
 ### **React 如何標記需要卸載的元件？**
 
-在 React 內部，卸載的過程發生在父元件的 **Reconciliation 階段**，當 React 發現某個元件不再存在於新的 Virtual DOM 中時，它會：
+React 在父元件的 **Reconciliation 階段** 發現某個元件不再存在，並開始安排卸載：
 
 1. **標記該 Fiber Node 為「刪除」（Deletion）**
-2. **執行 `useEffect` 的 Cleanup function**
-3. **將該 Fiber Node 從 Fiber Tree 移除**
-4. **從 DOM 中刪除對應的節點**
-5. **釋放相關的記憶體資源**
+2. **在 commit 時，將該 Fiber Node 從目前的 Fiber Tree 移除，並刪除對應的 DOM 節點**
+3. **移除後執行 `useEffect` 的 cleanup（如果有）**
+4. **不再被參照的資源由 JavaScript 的垃圾回收機制處理**
 
 我們可以用以下流程圖來視覺化這個過程：
 
 ```mermaid
 graph TD
   A[開始 Render] -->|比對新舊 Virtual DOM| B[標記要刪除的 Fiber]
-  B -->|執行 useEffect Cleanup| C[從 Fiber Tree 移除該節點]
-  C -->|刪除對應的 DOM 元素| D[釋放記憶體]
-  D -->|更新完成| E[畫面不再顯示該元件]
+  B -->|Commit| C[從 Fiber Tree 與 DOM 移除]
+  C -->|執行 useEffect Cleanup| D[清理副作用]
+  D --> E[無參照的資源可被回收]
 
 ```
 
 ### **`useEffect` 的 Cleanup 機制**
 
-當 Function Component 被卸載時，React 會先執行 **`useEffect` 的 Cleanup function**，確保任何未完成的副作用都能被正確清理。
+當 Function Component 被卸載時，React 會在元件移除後執行 **`useEffect` 的 cleanup**（如果有），確保任何未完成的副作用都能被正確清理。
 
 **範例 1：清除事件監聽**
 
@@ -425,8 +424,8 @@ useEffect(() => {
 ### **React 如何釋放哪些內容的記憶體？**
 
 1. **移除 Fiber Tree 上的 Fiber Node**
-    - React 會將該 Fiber Node 從鏈結串列中刪除，避免 React 在未來仍追蹤它。
-2. **清除 `useRef` 的 `current` 值**
+    - React 會將該 Fiber Node 從目前的 Fiber Tree 移除，避免 React 在未來仍追蹤它。
+2. **清除指向 DOM 的 ref**
     
     ```tsx
     function MyComponent() {
@@ -465,19 +464,19 @@ useEffect(() => {
 - **Class Component**：
     - **生命週期方法**：有明確的方法像 componentDidMount、componentDidUpdate、componentWillUnmount，由 React 在特定時機呼叫。
     - **物件導向**：組件是一個類別實例，狀態和方法都綁在 this 上，React 直接操作這個實例。
-    - **運作方式**：每次更新，React 呼叫對應方法，然後觸發渲染。
+    - **運作方式**：更新時，React 呼叫 `render`，再於更新提交後呼叫 `componentDidUpdate`。
 - **Functional Component**：
-    - **沒有生命週期方法**：生命週期靠函數重新執行來模擬，沒有固定的「生命週期方法」。
+    - **沒有生命週期方法**：元件在渲染時會重新執行函數，需要做同步或清理時，則可透過 Hook 交給 React 安排。
     - **函數式設計**：每次渲染是獨立的函數呼叫，React 透過 Fiber 記錄上下文。
     - **運作方式**：Render Phase 重新跑函數，Reconciliation 比對虛擬 DOM，副作用則由 Fiber 排程。
 
 ### **一致性與可預測性**
 
-在 Functional Component 中，每次渲染時，元件的函數都會重新執行一次。從 JavaScript 的角度來看，這意味著 **函數內的變數應該每次都被重新初始化**，然而在 React 中，我們卻能夠保有 `state`，讓元件的行為保持一致。這背後的關鍵機制來自於 **Immutable State** 和 **Hook 順序執行規則**。
+在 Functional Component 中，每次渲染時，元件的函數都會重新執行一次。從 JavaScript 的角度來看，這意味著 **函數內的變數應該每次都被重新初始化**，然而在 React 中，我們卻能夠保有 `state`，讓元件的行為保持一致。這背後的關鍵是 **state 快照**和 **Hook 呼叫順序**。
 
 **1. Immutable State：每次渲染都擁有獨立的狀態快照**
 
-React 在 Functional Component 內部，並不會直接修改 `state`，而是透過 `setState` 產生新的 `state`，進而觸發下一次渲染。這種 **不可變狀態（Immutable State）** 設計，確保每次渲染時，`state` 是獨立的，避免了不預期的狀態變更。
+React 在 Functional Component 內部，並不會直接修改 `state`，而是透過 `useState` 提供的 setter 排定 state 更新。每次渲染會拿到當下的 **state 快照**，所以應把它視為不可變的。
 
 **範例：**
 
@@ -510,7 +509,7 @@ function Component({ condition }) {
 }
 ```
 
-React 內部透過 **一個 Hook 陣列來儲存狀態**，並依據 Hook 執行順序存取先前的值。例如：
+React 把 Hook 記錄在 Fiber 的**鏈結串列**裡，依呼叫順序取出先前的值。下面用陣列簡化示意。例如：
 
 ```tsx
 function Component() {
@@ -523,7 +522,7 @@ function Component() {
 React 內部會記錄：
 
 ```
-// React 內部維護的 Hook 陣列（簡化版）
+// 用陣列簡化示意 Hook 的順序
 [
   { state: 0 },  // Hook #1（count）
   { state: "React" }  // Hook #2（name）

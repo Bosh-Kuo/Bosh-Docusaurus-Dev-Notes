@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" role="img" aria-labelledby="title desc">
-  <title id="title">Nginx Server Block 選擇流程</title>
-  <desc id="desc">展示 Nginx 如何先依 IP 與 port 找候選 server blocks，再依 Host header 選擇 server_name，未匹配時使用 default server。</desc>
+  <title id="title">Nginx 如何為 HTTP 選擇 Server Block / How Nginx Selects a Server Block for HTTP</title>
+  <desc id="desc">以 HTTP 連接埠 80 為例。Nginx 先依目的 IP 與連接埠找候選 server blocks，再比對 Host；沒有符合的名稱時使用該位址與連接埠的 default server。 / For HTTP on port 80, Nginx narrows the server blocks by the destination address and port, then matches Host against server_name. If none match, it uses the default server for that address and port.</desc>
   <defs>
     <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L0,7 L10,3.5 z" fill="#3b82f6"/>
@@ -42,9 +42,17 @@
       }
     </style>
   </defs>
-
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 500"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect x="1" y="1" width="918" height="498" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
-  <text x="460" y="36" text-anchor="middle" class="title">Server Block 選擇流程</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-zh">HTTP Server Block 選擇流程</text>
+  <text x="460" y="36" text-anchor="middle" class="title notes-label-en">Server Block Selection for HTTP</text>
 
   <rect x="60" y="84" width="168" height="86" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
   <text x="144" y="116" text-anchor="middle" class="label">Request</text>
@@ -54,13 +62,15 @@
 
   <rect x="328" y="84" width="206" height="86" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
   <text x="431" y="116" text-anchor="middle" class="label">listen</text>
-  <text x="431" y="142" text-anchor="middle" class="small">找候選 server</text>
+  <text x="431" y="142" text-anchor="middle" class="small notes-label-zh">找候選 server</text>
+  <text x="431" y="142" text-anchor="middle" class="small notes-label-en">Find candidates</text>
 
   <path class="flow-arrow" d="M534 127 C572 127 588 127 626 127" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
 
   <rect x="634" y="84" width="226" height="86" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
   <text x="747" y="116" text-anchor="middle" class="label">server_name</text>
-  <text x="747" y="142" text-anchor="middle" class="small">比對 Host header</text>
+  <text x="747" y="142" text-anchor="middle" class="small notes-label-zh">比對 Host header</text>
+  <text x="747" y="142" text-anchor="middle" class="small notes-label-en">Match the Host header</text>
 
   <rect x="70" y="270" width="220" height="128" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
   <rect x="90" y="290" width="92" height="28" rx="8" fill="#64748b"/>
@@ -83,4 +93,5 @@
   <path class="flow-arrow" d="M747 170 C747 214 740 232 740 270" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
   <path class="flow-arrow" d="M747 170 C660 226 506 226 460 270" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
   <path class="flow-arrow" d="M747 170 C674 440 260 440 180 398" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+  </g>
 </svg>

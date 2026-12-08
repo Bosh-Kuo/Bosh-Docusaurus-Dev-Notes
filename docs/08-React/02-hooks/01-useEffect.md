@@ -34,12 +34,12 @@ useEffect(setup, dependencies?)
 
 | 依賴陣列    | 執行時機                             |
 | ----------- | ------------------------------------ |
-| 不傳入      | 每次 render 後都執行                 |
-| `[]` 空陣列 | 僅在 mount 時執行一次                |
-| `[a, b]`    | 初始 render 及 `a` 或 `b` 變化時執行 |
+| 不傳入      | 每次 commit 後執行                   |
+| `[]` 空陣列 | 掛載後執行，之後不因重新渲染而執行   |
+| `[a, b]`    | 掛載後，以及 `a` 或 `b` 變化的 commit 後 |
 
 :::tip[小提醒]
-依賴陣列中的比較是使用 [Object.is](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is) 來判斷的，這意味著如果依賴項是 object 或 function，每次 render 都會被視為「新的」，很容易造成非預期的重新執行。
+React 用 [Object.is](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is) 比較依賴。如果你在每次 render 都建立新的物件或函式，React 就會把它視為新的依賴，可能讓 Effect 意外重跑。開發環境啟用 Strict Mode 時，React 還會在首次真正執行前多做一次 setup 和 cleanup。
 :::
 
 <br/>
@@ -143,7 +143,7 @@ function Counter() {
 }
 ```
 
-如果快速點擊 5 次，3 秒後會依序印出 `0, 1, 2, 3, 4`，而非 5 個 `5`。這是因為每個 Effect 都捕獲了它所屬 render 的 `count` 值。
+如果在掛載後快速點擊 5 次，計時器會印出掛載時的 `0`，以及每次點擊後的 `1, 2, 3, 4, 5`。每個計時器都在自己的 Effect 設定約 3 秒後執行，讀到的是那次 render 的 `count`。
 
 <br/>
 
@@ -155,7 +155,7 @@ Cleanup 函數用於「撤銷」Effect 的操作，例如取消訂閱、清除�
 ### **執行時機**
 
 React 會在以下時機執行 cleanup 函數：
-1. **下一次 Effect 執行之前**（依賴項變化時）
+1. **下一次 Effect setup 之前**（依賴項變化，或沒有傳入依賴陣列時）
 2. **Component unmount 時**
 
 重要的是，cleanup 函數同樣會捕獲它所屬 render 的 props 和 state：
@@ -175,10 +175,11 @@ useEffect(() => {
 
 當 `props.id` 從 `10` 變成 `20` 時，執行順序如下：
 
-1. React 渲染 `{id: 20}` 的 UI
-2. 瀏覽器繪製畫面
-3. React 執行 `{id: 10}` 的 cleanup（取消訂閱 id=10）
-4. React 執行 `{id: 20}` 的 Effect（訂閱 id=20）
+1. React 渲染並提交 `{id: 20}` 的 UI
+2. React 執行 `{id: 10}` 的 cleanup（取消訂閱 id=10）
+3. React 執行 `{id: 20}` 的 Effect（訂閱 id=20）
+
+瀏覽器通常會在 Effect 執行前繪製，互動觸發的 Effect 則可能在繪製前執行。
 
 這個順序確保了 cleanup 總是能正確清理「舊的」訂閱。
 
@@ -334,9 +335,11 @@ useEffect(() => {
         signal: abortController.signal,
       });
       const data = await response.json();
-      setUser(data);
+      if (!abortController.signal.aborted) {
+        setUser(data);
+      }
     } catch (error) {
-      if (error.name === 'AbortError') {
+      if (abortController.signal.aborted) {
         // 請求被取消，不需要處理
         return;
       }
@@ -485,8 +488,8 @@ function handleCardClick(card) {
 
 | 特性     | useEffect    | useLayoutEffect       |
 | -------- | ------------ | --------------------- |
-| 執行時機 | 瀏覽器繪製後 | DOM 更新後、繪製前    |
-| 阻塞渲染 | 否           | 是                    |
+| 執行時機 | commit 後，通常在瀏覽器繪製後 | DOM 更新後、繪製前    |
+| 會刻意阻擋瀏覽器繪製 | 否 | 是 |
 | 適用場景 | 大多數副作用 | 需要同步測量/修改 DOM |
 
 ```tsx

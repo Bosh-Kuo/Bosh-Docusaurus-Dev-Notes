@@ -9,7 +9,7 @@ tags: [開發工具, Mermaid]
 ---
 
 
-> 本篇筆記的範例來自 [**@Memaid-State diagrams**](https://mermaid.js.org/語法：/stateDiagram.html)
+> 本篇筆記的範例來自 [**Mermaid State diagrams**](https://mermaid.js.org/syntax/stateDiagram.html)
 > 
 
 **狀態圖(State Diagrams)** 常用於描述系統、物件或組件的狀態變化及其在不同狀態間的轉換過程。這種圖表適合用來表示系統或對象在其生命週期內的行為，特別是在分析和設計軟體系統時，用來揭示物件如何根據不同事件或條件改變其狀態。在需要明確展示對象狀態的變遷規則、事件響應和條件邏輯時，狀態圖特別有用。
@@ -201,7 +201,7 @@ stateDiagram-v2
 
 ## **並行狀態 (Concurrency)**
 
-系統或流程中存在並行執行的情況時，可以使用 `—-` 表示並行
+系統或流程中存在並行執行的情況時，可以使用 `--` 表示並行
 
 ```
 stateDiagram-v2
@@ -244,4 +244,4 @@ stateDiagram-v2
 ## **Reference**
 
 - **[Mermaid](https://mermaid.js.org/)**
-- **[State diagrams](https://mermaid.js.org/語法：/stateDiagram.html)**
+- **[State diagrams](https://mermaid.js.org/syntax/stateDiagram.html)**

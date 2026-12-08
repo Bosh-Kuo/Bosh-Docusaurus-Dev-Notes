@@ -104,13 +104,13 @@ classDiagram
 
 ```
 Class Factory:
-Static Method createProduct(type):
-    If type == "A":
-        Return new ProductA()
-    Else if type == "B":
-        Return new ProductB()
-    Else:
-        Throw Error("Invalid type")
+    Static Method createProduct(type):
+        If type == "A":
+            Return new ProductA()
+        Else if type == "B":
+            Return new ProductB()
+        Else:
+            Throw Error("Invalid type")
 
 Class Product:
     Abstract Method operation()
@@ -197,7 +197,7 @@ productB.operation(); // Output: ProductB operation executed
 
 > **以下情況則不建議使用：**
 1. 當產品種類多且類別頻繁變動時，簡單工廠模式會隨著產品種類的增多而變得不易維護，導致工廠類別變得龐大難以擴展。
-2. 當系統需要依賴多組相關聯產品時，簡單工廠模式無法有效處理多產品組合的一致性，此時應考慮使用抽象工廠模式或工廠方法模式。
+2. 當系統需要依賴多組相關聯產品時，簡單工廠模式無法有效處理多產品組合的一致性，此時應考慮使用抽象工廠模式，讓同一個工廠提供相容的一組產品。
 > 
 
 
@@ -218,7 +218,7 @@ productB.operation(); // Output: ProductB operation executed
 ### **與抽象工廠模式的比較**
 
 - **用途範圍**：    
-    簡單工廠模式用於生成**單一類型的產品實例**，而抽象工廠模式則用於創建一組**相互關聯的多個產品實例**。例如，在 UI 開發中，抽象工廠可以生成各式主題都一整組相關的元件，如一致封個的按鈕、輸入框等。
+    簡單工廠模式用於生成**單一類型的產品實例**，而抽象工廠模式則用於創建一組**相互關聯的多個產品實例**。例如，在 UI 開發中，抽象工廠可以為不同主題各自提供一組相關的元件，例如風格一致的按鈕與輸入框。
     
 - **靈活性**：    
     抽象工廠模式雖然更靈活，能處理多個產品家族，但相對設計較為複雜，適用於產品種類多且存在關聯性的場景。而簡單工廠模式結構簡單，適用於產品種類較少、變動頻率低的情況。

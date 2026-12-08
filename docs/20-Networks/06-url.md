@@ -17,7 +17,7 @@ tags: [Web]
 
 ### **URL 的定義與重要性**
 
-**URL**，全名 **Uniform Resource Locator**，中文翻譯為「統一資源定位符」。簡單來說，它就是一個資源的「地址」。無論是網頁、圖片、影片，甚至是音樂，只要能透過網路存取的東西，都需要一個 URL 來指向它。
+**URL**，全名 **Uniform Resource Locator**，中文翻譯為「統一資源定位符」。簡單來說，它就是資源的「地址」，可以用來指向網頁、圖片、影片或音訊。
 
 如果把網際網路想像成一座城市，URL 就像是每個建築物的門牌號碼，讓我們能快速找到目的地。例如，當你在瀏覽器輸入：
 
@@ -33,7 +33,7 @@ https://example.com/blog/javascript-basics
 
 1. **導覽的開始：** URL 是瀏覽器的導航指令，告訴它該去哪裡找資料。就像是你要寄信時，地址決定了信要送到哪裡。
 2. **發送請求：** 瀏覽器根據 URL 中的「門牌號碼」，向對應的伺服器發送請求，告訴它：「我需要這個網頁（或其他資源）。」
-3. **伺服器響應：** 當伺服器收到請求後，會處理並回應瀏覽器，將資源傳回來。
+3. **伺服器回應：** 伺服器處理請求並送出回應，回應裡可能包含所請求的資源。
 4. **內容呈現：** 瀏覽器將資源解讀並渲染出來，最終你會在螢幕上看到熟悉的網頁畫面。
 
 讓我們透過一個簡單的流程圖來直觀了解這個過程：
@@ -46,7 +46,7 @@ sequenceDiagram
 
     User->>Browser: 輸入 URL
     Browser->>Server: 發送請求
-    Server-->>Browser: 返回資源
+    Server-->>Browser: 傳回回應
     Browser->>User: 顯示內容
 
 ```
@@ -72,10 +72,10 @@ sequenceDiagram
     ```
     
 3. **清晰的結構與 SEO**  
-    好的 URL 不僅對使用者友善，也對搜尋引擎優化（SEO）至關重要。例如：
+    具描述性的 URL 能讓讀者和搜尋引擎大致知道頁面包含什麼。
     
     - `https://example.com/blog/javascript-basics` 可以清楚表達這是關於 JavaScript 基礎的部落格文章。
-    - 而 `https://example.com/page?id=123` 就缺乏描述性，不利於使用者與搜尋引擎的理解。
+    - 而 `https://example.com/page?id=123` 在打開之前，幾乎看不出頁面是什麼內容。
   
 
 <br/>
@@ -83,7 +83,7 @@ sequenceDiagram
 
 ## **URL 的基本結構**
 
-如下圖所示，URL 基本上由五大部分組成，每一個部分都有其特定的功能，用來帶我們精準地找到網路上的資源。
+如下圖所示，典型的網頁 URL 有五個部分。Scheme、Authority 和路徑告訴我們去哪裡找，查詢字串或片段則可以提供更細的資訊。
 
 ![](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL/mdn-url-all.png)
 > 圖片來源：[@MDN - What is a URL?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL/mdn-url-all.png)
@@ -92,7 +92,7 @@ sequenceDiagram
 
 ### **協議 (Scheme)**
 
-協議是 URL 的第一部分，用於定義瀏覽器和伺服器之間通訊的規則或方式。例如：
+Scheme 是第一個冒號前的部分，告訴瀏覽器要如何解讀其餘的 URL。以下例子裡，Scheme 是 `https`，`//` 則標示 Authority 區段的開頭。
 
 ```
 https://
@@ -105,8 +105,8 @@ https://
     - 是一種標準的通訊協定，用於在瀏覽器與伺服器之間傳遞資料。
     - 缺點：HTTP 的資料傳輸不加密，容易被攔截，存在安全風險。
 2. **HTTPS（HTTP Secure）**
-    - 是 HTTP 的升級版，通過 SSL/TLS 加密保護資料安全。
-    - 現代網站幾乎都採用 HTTPS，不僅提升安全性，對 SEO 也有幫助。
+    - 使用 TLS 加密 HTTP 連線，並驗證連線對象的身分。
+    - 公開網站可以用 HTTPS 保護訪客與伺服器之間的連線。
 3. **FTP（File Transfer Protocol）**
     - 用於在伺服器與用戶端之間傳輸檔案。
     - 例如：`ftp://ftp.example.com/`。
@@ -115,43 +115,42 @@ https://
     - 例如：`mailto:support@example.com`。
 :::
 
-### **授權 (Authority)**
+### **主機資訊 (Authority)** {#授權-authority}
 
-授權部分是協議後緊接著的一部分，用來指定伺服器的位置。它包含兩個主要組成部分：
+在網頁 URL 裡，Authority 位於 `//` 之後，用來指定主機，也可以包含埠號。通用 URL 語法允許部分 Scheme 在這裡包含使用者資訊。以下例子包含主機和埠號。
 
 ```makefile
 www.example.com:443
 ```
 
-- **域名（Domain）**
-    - 域名是伺服器的名字，例如 `www.example.com`。
-    - 每個域名都是唯一的，方便使用者記住資源位置，避免直接使用難以理解的 IP 位址。
+- **主機（Host）**
+    - 主機可以用網域名稱（如 `www.example.com`）或 IP 位址來指定。
+    - 網域名稱通常比數字形式的 IP 位址容易記憶。
 - **埠號（Port）**
-    - 埠號是伺服器的「門號」，用於指定伺服器內部提供服務的端口。
+    - 埠號用來指定主機上提供服務的端點。
     - 常見埠號：
         - HTTP：80
         - HTTPS：443
-        - 預設埠號可以省略，例如：https://www.example.com 與 https://www.example.com:443
-         功能上是一樣的。
+        - 預設埠號可以省略。`https://www.example.com` 和 `https://www.example.com:443` 指向同一個 HTTPS 端點。
 
 ### **路徑 (Path)**
 
-路徑部分指向伺服器內部的具體資源位置，像是網站檔案的檔案路徑：
+路徑用來識別網站內的資源。它可以對應實際檔案，也可能由應用程式解讀為一條路由。
 
 ```
 /blog/javascript-basics
 ```
 
 - 如何組成路徑？
-    - **目錄**`/blog/` 表示這個資源位於伺服器的 `blog` 目錄下。
-    - **具體資源**`javascript-basics` 是特定的頁面或檔案名稱。
+    - **第一個路徑區段** `blog` 把網站的部落格路由放在一起。
+    - **資源** `javascript-basics` 指向某一篇文章。
 - 路徑的實際應用
     - 分類與組織：例如 `/products/clothing/shirts` 讓網站內容層級清晰。
     - 可讀性與 SEO：簡潔、描述性強的路徑可以幫助搜尋引擎理解內容，也方便使用者記憶。
 
 ### **參數 (Parameters)**
 
-參數位於 URL 中的 `?` 後，用於傳遞額外的資訊，例如篩選條件或查詢資料，常見的應用像是：電商網站用於篩選商品。
+查詢字串位於 `?` 後，用於傳遞額外的資訊，例如搜尋詞或商品篩選條件。網頁應用程式常用鍵值對來表示這些資料。
 
 ```
 ?category=programming&sort=newest
@@ -162,7 +161,7 @@ www.example.com:443
 1. **鍵值對結構**
     - `category` 是參數的名稱（鍵）。
     - `programming` 是參數的值。
-2. **多個參數**使用 `&` 分隔，例如：這表示查詢的是「分類為程式設計」並「按最新排序」的內容。
+2. **多個參數**通常以 `&` 分隔。這個例子選擇「程式設計」分類，並從最新項目開始排序。
     
     ```bash
     ?category=programming&sort=newest
@@ -171,7 +170,7 @@ www.example.com:443
 
 ### **片段 (Fragment)**
 
-片段部分由 `#` 開始，用於指向頁面內的特定區域或特定時間點：
+片段位於 `#` 後，可以指向頁面中的區塊或媒體的時間點。瀏覽器在客戶端處理片段，HTTP 請求不會帶上它。
 
 ```arduino
 #intro
@@ -189,10 +188,10 @@ www.example.com:443
     
 2. **多媒體的時間定位**
     
-    例如：表示播放影片時，直接從 2 分 30 秒開始。
+    如果播放器支援媒體片段，這個例子會從第 150 秒，也就是 2 分 30 秒開始播放。
     
     ```bash
-    https://example.com/video#t=2m30s
+    https://example.com/video#t=150
     ```
 
 
@@ -205,7 +204,7 @@ www.example.com:443
 
 ### **URL 與 URI 的關係**
 
-**URI（Uniform Resource Identifier）** 是一種 **「統一資源識別符」**，它的作用是唯一地標識某個資源，可以是命名資源（URN）或定位資源（URL）。換句話說，**URI 是一個大範疇，而 URL 是其中的一個子集。**
+**URI（Uniform Resource Identifier）** 用於識別資源。依 RFC 3986 的用法，如果 URI 也提供定位資源的方法，就可以稱作 **URL**。像 **URN** 這樣的名稱，則可以獨立於資源目前的位置來識別它。
 
 用更直觀的比喻來說：
 
@@ -217,13 +216,13 @@ www.example.com:443
 - **URI（URN）**：`urn:isbn:0451450523`（標識了一本書的 ISBN 編號，但沒有提供位置資訊）。
 - **URI（URL）**：`https://example.com/book/12345`（標識了某本書，並提供了具體訪問路徑）。
 
-*簡單來說，所有的 URL 都是 URI，但並不是所有的 URI 都是 URL。*
+*依這個用法，URL 是 URI 的其中一種。*
 
 ### **使用場景的差異**
 
 1. **URI 的使用場景**
     
-    URI 更注重標識資源的唯一性，因此常見於需要標準化命名的系統中。例如：
+    需要穩定識別符的系統，經常用 URI 為資源命名。例如：
     
     - **ISBN 編號**：`urn:isbn:0451450523`
     - **命名空間**：在 XML 或 RDF 文件中，用 URI 作為名稱的標識。
@@ -233,7 +232,7 @@ www.example.com:443
     
     - 瀏覽網頁：`https://example.com/blog`
     - 加載靜態資源：`https://example.com/styles/main.css`
-    - 提交表單：`https://example.com/login?username=john`
+    - 在查詢字串傳值：`https://example.com/login?username=john`
   
 
 <br/>
@@ -248,12 +247,12 @@ www.example.com:443
 URL 中，大小寫的處理方式視不同部分而異：
 
 1. **主機名稱（Host）:** 主機名稱不區分大小寫，`www.example.com` 和 `WWW.EXAMPLE.COM` 會被視為同一個位置。
-2. **路徑（Path）:** 路徑部分區分大小寫，因此 `/Blog/Post-1` 和 `/blog/post-1` 是完全不同的資源。
-3. **查詢字串（Query String）:** 查詢字串的大小寫依賴伺服器的實作，但為了一致性，建議在開發中對查詢字串也保持大小寫敏感。
+2. **路徑（Path）:** 把路徑區段當成有大小寫區別。`/Blog/Post-1` 和 `/blog/post-1` 可以指向不同資源，即使某些伺服器會把兩者視為同一路徑。
+3. **查詢字串（Query String）:** 鍵和值要不要區分大小寫，由應用程式決定。組合請求時，請使用它所預期的大小寫。
 
 :::tip[**建議：全小寫設計**]
 
-為了避免大小寫混淆，所有 URL 預設使用小寫字母，例如：
+如果你能決定網站的路徑，可以用全小寫讓讀者比較容易輸入一致的網址。例如：
 
 ```
 https://example.com/blog/javascript-basics
@@ -265,12 +264,12 @@ https://example.com/blog/javascript-basics
 URL 中常見的特殊符號有不同的用途：
 
 1. **連字符（Hyphen, `-`）與底線（Underscore, `_`）**
-    - 建議使用連字符來分隔單詞，因為搜尋引擎更容易解析。例如：
-        - 好的：`/javascript-basics`
-        - 不佳的：`/javascript_basics`
+    - 用連字號分隔路徑裡的單字，讀起來比較清楚。例如：
+        - 建議用 `/javascript-basics`。
+        - 使用底線的 `/javascript_basics` 也是有效的寫法。
 2. **斜線（Slash, `/`）**
-    - 用於表示目錄層級，例如 `/blog/javascript/`。
-    - 避免多餘的結尾 `/`，除非特定資源需要。
+    - 斜線會分隔路徑區段，例如 `/blog/javascript/`。
+    - 統一尾端 `/` 的用法，因為它會影響相對路徑的解析結果。
 3. **問號（Question Mark, `?`）與等號（Equal Sign, `=`）**
     - 問號用於引入查詢字串，等號用於分隔參數名稱和值，例如：
         
@@ -302,7 +301,7 @@ URL 中常見的特殊符號有不同的用途：
 
 **3. 使用關鍵字**
 
-- URL 中包含相關關鍵字有助於搜尋引擎優化（SEO），例如：`https://example.com/learn-javascript`
+- 用能描述頁面主題的字詞，例如 `https://example.com/learn-javascript`。
 
 
 <br/>
@@ -314,7 +313,7 @@ URL 中常見的特殊符號有不同的用途：
 
 ### **什麼是絕對 URL？**
 
-**絕對 URL** 是一個完整的資源路徑，包含協議、主機名稱以及資源位置，能夠在任何環境中準確地指向特定資源。
+**絕對 URL** 不依賴基底 URL 就能解讀。網頁的絕對 URL 通常會指定 Scheme、主機和路徑。
 
 以下是一個典型的絕對 URL：
 
@@ -324,7 +323,7 @@ https://www.example.com/blog/javascript-basics
 
 包含以下部分：
 
-- **協議**：`https://`，定義資源的傳輸方式。
+- **Scheme**：`https`。
 - **主機名稱**：`www.example.com`，指定伺服器的位置。
 - **路徑**：`/blog/javascript-basics`，定位到伺服器上的具體資源。
 
@@ -349,13 +348,13 @@ https://www.example.com/blog/javascript-basics
     
 3. **SEO**
     
-    在 Sitemap 中使用絕對 URL，能幫助搜尋引擎更精確地索引頁面。
+    在 Sitemap 中使用完整 URL，明確列出要讓搜尋引擎辨識的頁面。
     
 :::
 
 ### **什麼是相對 URL？**
 
-**相對 URL** 是一種基於當前文件位置的簡化資源路徑。它省略了主機名稱和協議，僅包含資源的相對位置。但需要依賴上下文（例如當前頁面的 URL）來補足缺失的部分，從而定位資源。
+**相對 URL 參照**從基底 URL 補足缺少的資訊。基底通常是目前頁面的網址，除非頁面另有指定。相對參照可以從來源站的根路徑、基底路徑或目前文件解析。
 
 假設當前頁面的基礎 URL 為：
 
@@ -367,7 +366,7 @@ https://www.example.com/blog/
 
 1. **根目錄相對 URL**
     
-    以 `/` 開頭，忽略當前頁面的位置，直接從**伺服器的根目錄**開始查找資源：
+    以單一 `/` 開頭，會從**來源站的根路徑**解析，與目前頁面的路徑無關。
     
     ```
     /images/logo.png
@@ -381,7 +380,7 @@ https://www.example.com/blog/
     
 2. **目錄相對 URL**
     
-    沒有 `/` 開頭，基於**當前目錄的相對位置**查找資源：
+    不以 `/` 開頭的路徑，會以基底 URL 的目錄位置來解析。
     
     ```
     post-1.html
@@ -395,7 +394,7 @@ https://www.example.com/blog/
     
 3. **父層相對 URL**
     
-    使用 `../` 表示返回上層目錄，例如：
+    使用 `../` 往上一個路徑區段，例如：
     
     ```
     ../about.html
@@ -426,7 +425,7 @@ https://www.example.com/blog/
 
 ### **靜態資源的載入路徑解析問題**
 
-承接前一個章節討論的絕對與相對路徑議題，在實際開發和部署過程中，若沒有謹慎思考相對、絕對路徑的選擇，往往會造成意想不到的路徑解析錯誤。們來看看一些常見的場景和問題。
+承接上一節的絕對與相對參照，接下來看看同一個資源路徑搬到不同頁面或環境時，容易出現哪些問題。
 
 **情境 1：目錄層級錯誤**
 
@@ -495,7 +494,7 @@ https://www.example.com/
 <img src="http://localhost:3000/logo.png" alt="Logo">
 ```
 
-當程式碼部署到生產環境後，仍會指向本地的資源。
+當程式碼部署到生產環境後，瀏覽器仍會向訪客自己的電腦請求這張圖。
 
 :::tip[**解決方案：使用相對 URL 或基於根目錄的相對路徑**]
 
@@ -516,15 +515,15 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base: '/my-react-app/', // 將 base 設為專案名稱
+  base: '/my-react-app/', // 對應 GitHub Pages 上的儲存庫路徑
 });
 ```
 
 **這是為什麼呢？讓我們一起來部署上 Github Page 的環境跟開發時的本地環境有什麼不同**
 
-其實原因就在於，GitHub Pages 會為每個專案提供一個**子目錄**作為部署靜態網站資源的根目錄，例如： `https://username.github.io/<repository-name>/`
+預設情況下，GitHub Pages 的專案網站會部署在以儲存庫命名的子路徑，例如 `https://username.github.io/<repository-name>/`。如果是部署在網域根路徑的使用者或組織網站，則可以保留 `base: '/'`。
 
-但是，**默認情況下，Vite 生成的靜態資源路徑是基於 `/` 根目錄的**。例如：
+Vite 的預設 `base` 是 `/`，因此打包後的資源路徑可能會像這樣：
 
 ```
 <script src="/assets/index.js"></script>
@@ -534,9 +533,9 @@ export default defineConfig({
 
 這導致資源載入失敗，因為實際的資源位置應該是：`https://username.github.io/<repository-name>/assets/index.js`。
 
-要解決這個問題，我們需要明確指定 `base` 為 GitHub Pages 專案的子目錄名稱。例如，若你的專案名稱是 `my-react-app`，就要將 `vite.config.ts` 中的 `base` 設定為：`my-react-app`。
+要解決這個問題，請把 `base` 設為儲存庫路徑，前後都要加斜線。例如儲存庫名稱為 `my-react-app`，在 `vite.config.ts` 裡就設成 `'/my-react-app/'`。
 
-這樣，Vite 會在構建過程中為所有靜態資源自動加上 `base` 前綴，確保資源的 URL 正確解析為：`https://username.github.io/my-react-app/assets/index.js`
+Vite 建置時會調整由它處理的資源參照。以上的指令碼會解析成 `https://username.github.io/my-react-app/assets/index.js`。如果程式需要在執行時組合資源網址，可以使用 `import.meta.env.BASE_URL`。
 
 ### **URL 尾端 `/` 的影響**
 
@@ -565,23 +564,23 @@ http://192.168.x.yyy:zzzzz/react_dll.js
 
 **為什麼會這樣呢？讓我們來解析上述這個情境的問題：**
 
-首先，**URL 中是否包含尾端 `/`，對於瀏覽器如何解析相對路徑資源是有區別的**。瀏覽器會根據 URL 的結構來判斷它是指向一個文件還是一個目錄：
+瀏覽器解析相對路徑時，會看基底 URL 有沒有尾端 `/`。這是 URL 的解析規則，與伺服器如何儲存檔案無關：
 
-- **沒有尾端 `/` 的 URL**：瀏覽器會將其視為文件。例如：
+- **沒有尾端 `/` 的 URL**：瀏覽器會用相對路徑取代基底路徑的最後一段。例如：
     
     ```
     http://example.com/blog
     ```
     
-    被視為指向文件 `blog`。
+    在這裡，相對資源路徑會取代 `blog`。
     
-- **有尾端 `/` 的 URL**：瀏覽器會將其視為目錄。例如：
+- **有尾端 `/` 的 URL**：瀏覽器會把相對路徑接在該目錄下。例如：
     
     ```
     http://example.com/blog/
     ```
     
-    被視為指向目錄 `blog/`。
+    在這裡，相對資源路徑會留在 `/blog/` 底下。
     
 
 在上面的情境中，當我輸入的網址為 `http://192.168.x.yyy:zzzzz/<service_name>` ，且頁面中的靜態資源引用為：
@@ -596,10 +595,11 @@ http://192.168.x.yyy:zzzzz/react_dll.js
 
 :::tip[**解決方法：**]
 
-- 在部署文檔中要求用戶輸入完整的 URL，包括尾端 `/`。
-- 或者，調整頁面中的資源路徑為絕對路徑：
+- 在部署文件中使用含尾端 `/` 的網址。伺服器也可以把沒有尾端斜線的網址重新導向到有斜線的版本。
+- 或者，使用包含部署前綴的根路徑相對參照：
     
     ```html
     <script src="/<service_name>/react_dll.js"></script>
     ```
-    
+
+:::

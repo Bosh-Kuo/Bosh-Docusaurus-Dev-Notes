@@ -52,7 +52,7 @@ $$
 
 這說明：**每一個輸出 $T(\mathbf{x})$ 都是矩陣 $A$ 的 column vectors 的線性組合**！
 
-因此，所有可能輸出的集合（值域），就是所有 column vectors 能生成的空間：
+反過來，任何這樣的線性組合，都可以將係數當作 $\mathbf{x}$ 的元素來得到。因此，值域就是這些行向量的生成空間：
 
 $$
 \colorbox{yellow}{$\text{Range}(T) = \text{Span}\{\mathbf{a}_1, \mathbf{a}_2, \ldots, \mathbf{a}_n\} = \text{Col}(A)$}
@@ -137,8 +137,8 @@ $$
 
 ![Onto vs Not Onto](./assets/onto-transformation.svg)
 
-- **左側 (Onto)**：Codomain 中的每一個點都有連線指向 Domain，表示每個輸出都有對應的「原像 (preimage)」。
-- **右側 (Not Onto)**：Codomain 中有些點沒有連線（標示「no preimage」），這些向量無法被任何輸入映射到。輸出只能「打到」一條線上。
+- **左側 (Onto)**：Codomain 中的每一個點都有從 Domain 指向它的連線，表示每個輸出都有對應的原像 (preimage)。
+- **右側 (Not Onto)**：Codomain 中有些點沒有連線（標示「unreachable」），這些向量無法被任何輸入映射到。輸出只能落在一條線上。
 
 :::info 空間想像
 想像一台投影機（變換 $T$）照射在牆壁上（Codomain）：
@@ -196,7 +196,7 @@ $$
 - $\text{rank}(A) = 2$（兩個 row 都有 pivot）
 - 因此 $\text{rank}(A) = m = 2$，$T$ **是 Onto**
 
-這意味著：無論選擇什麼 $\mathbf{b} \in \mathbb{R}^2$，方程 $A\mathbf{x} = \mathbf{b}$ 都一定有解（可能有無限多解）。
+對任意 $\mathbf{b} \in \mathbb{R}^2$，方程 $A\mathbf{x} = \mathbf{b}$ 都有解。在這個例子中，有一個自由變數，因此每個 $\mathbf{b}$ 都對應無限多個解。
 
 **反例**：考慮 $A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$，對應的變換 $T: \mathbb{R}^2 \to \mathbb{R}^2$。
 
@@ -246,7 +246,7 @@ $$
 \colorbox{yellow}{$\text{T is One-to-One} \iff \text{Null}(A) = \{\mathbf{0}\}$}
 $$
 
-為什麼 Null Space 必須要是 $\mathbf{0}$ 才能 One-to-One？我們可以從**資訊遺失 (Collapse)** 的角度來思考。
+為什麼 One-to-One 等價於 Null Space 只有 $\{\mathbf{0}\}$？我們可以從哪些方向被壓成零來理解。
 
 ![Null Space vs One-to-One](./assets/null-space-explanation.svg)
 
@@ -261,8 +261,8 @@ $$
 
 2.  **若 Null Space 只有 $\{\mathbf{0}\}$**：
     - 表示**只有** $\mathbf{0}$ 會被映射到 $\mathbf{0}$。
-    - 沒有任何其他非零的方向被「壓扁」成零。
-    - 這意味著沒有資訊遺失，變換保持了 One-to-One 的性質。
+    - 若 $A\mathbf{x}_1 = A\mathbf{x}_2$，則 $A(\mathbf{x}_1-\mathbf{x}_2)=\mathbf{0}$。
+    - 由於只有零向量會被映射到零，故 $\mathbf{x}_1-\mathbf{x}_2=\mathbf{0}$，也就是 $\mathbf{x}_1=\mathbf{x}_2$。因此變換是 One-to-One。
 
 :::tip 核心觀念
 **Null Space $\neq \{0\} \iff$ Information Loss**
@@ -406,7 +406,7 @@ $$
 :::tip 維度直覺
 
 - **Onto**：需要足夠的 columns 來「填滿」整個 Codomain
-- **One-to-One**：不能有太多 columns，否則會有「多餘」的自由度
+- **One-to-One**：需要所有 columns 線性獨立，所以 columns 數量不能超過 Codomain 的維度。
 
 當 $m > n$ 時，columns 數量不夠，無法張成整個 $\mathbb{R}^m$。
 當 $m < n$ 時，columns 太多必有線性相依，導致 Null Space 非平凡。

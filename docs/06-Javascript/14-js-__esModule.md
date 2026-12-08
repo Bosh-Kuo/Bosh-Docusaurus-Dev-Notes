@@ -51,7 +51,7 @@ foo();
 
 ### **為什麼需要進行模組轉換？**
 
-在現實開發情境中，模組轉換的需求來自於模組使用方的支援度問題。在 **ES6** 之前 **CJS** 是最主流的模組方案，被廣泛使用在 Node.js 生態系。即便今日 Node.js 已對 **ESM** 系統有足夠的支援，但由於 Node.js 早期的 npm 套件以及較早期的專案大部分都是以 **CJS** 開發，且因 **CJS** 無法引入 **ESM** 模組系統，當我們以 **ESM** 開發的套件或專案需要在較老舊的專案中引入，或在較老的 Node.js 版本上運行時，就需要將 **ESM** 模組轉換為 **CJS** 模組。
+模組需要怎麼轉換，取決於使用方支援什麼。在 **ES6** 之前，**CJS** 是 Node.js 生態系的主流，許多較早的 npm 套件和專案都以 CJS 開發。新版 Node.js 已支援從 CJS 使用 `import()` 載入 ESM，也能用 `require()` 載入符合條件、沒有頂層 `await` 的 ESM。不過，若要支援較舊的 Node.js 版本，或只接受 CJS 的工具，仍可能需要將 ESM 轉成 CJS。
 
 模組轉換過程中，處理**默認匯出(export default)**和**命名匯出(export)** 的差異是關鍵之一。**CJS** 並不原生支援`默認匯出`，因此在轉換時需要特別處理。此外，正確地新增 **`__esModule`** 屬性，可以讓轉換後的模組更好地相容 **ESM** 和 **CJS** 系統，減少不必要的錯誤和不相容問題。
 
@@ -88,10 +88,10 @@ exports.default = function foo() {
 
 ### **在 ESM 中默認導入轉譯成 CJS 的模組會發生什麼事？**
 
-前面我們有提到，**CJS** 並不支援默認匯出，若當我們在 **ESM** 中使用默認匯入一個轉譯自 **ESM** 的 **CJS** 模組時，如果 **CJS** 模組沒有 `__esModule` 屬性，就可能會導致以下不相容問題，如以下範例：
+先來看一個把函式放在 `exports.default` 上的 CJS 模組。以下兩組匯入範例都假設我們用 Babel 的 CommonJS 模組外掛，以預設的 `importInterop: "babel"` 把匯入端轉成 CJS 後再執行。
 
 ```jsx
-// cjsModuleNoEsModule.js
+// cjsModuleNoEsModule.cjs
 exports.default = function() {
   console.log('Hello from default export');
 };
@@ -101,7 +101,7 @@ exports.age = 16;
 
 ```jsx
 // esmUsageNoEsModule.mjs
-import myModule from './cjsModuleNoEsModule.js';
+import myModule from './cjsModuleNoEsModule.cjs';
 
 console.log(myModule);        // 輸出: { default: [Function], name: 'Jony', age: 16 }
 console.log(myModule.default); // 輸出: [Function]
@@ -110,7 +110,7 @@ console.log(myModule.name);    // 輸出: 'Jony'
 console.log(myModule.age);     // 輸出: 16
 ```
 
-在這個範例中，因為 **cjsModuleNoEsModule.js** 中沒有 `__esModule` 屬性，**myModule** 會被匯入為一個包含所有屬性的物件。因此，我們需要通過 **myModule.default** 來訪問默認匯出，並且可以直接訪問其他屬性。
+這個 CJS 模組沒有 `__esModule`，所以 Babel 會把整個 `module.exports` 當成預設匯入值。`myModule.default` 是裡面的函式，`myModule.name` 和 `myModule.age` 則是同一個物件上的其他屬性。
 
 
 <br/>
@@ -127,7 +127,7 @@ console.log(myModule.age);     // 輸出: 16
 **CJS 模組定義**
 
 ```jsx
-// cjsModuleWithEsModule.js
+// cjsModuleWithEsModule.cjs
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.default = function() {
   console.log('Hello from default export');
@@ -136,34 +136,35 @@ exports.name = 'Jony';
 exports.age = 16;
 ```
 
-**在 ESM 模組中默認匯入這個 CJS 模組**
+**以 ESM 語法預設匯入，並交由 Babel 轉譯**
 
 ```jsx
 // esmUsageWithEsModule.mjs
-import myModule from './cjsModuleWithEsModule.js';
+import myModule from './cjsModuleWithEsModule.cjs';
 
-console.log(myModule);        // 輸出: [Function: default]
+console.log(typeof myModule); // 輸出: 'function'
 myModule();                   // 輸出: 'Hello from default export'
-console.log(myModule.name);   // 輸出: undefined
 console.log(myModule.age);    // 輸出: undefined
 ```
 
-在這個範例中，由於 **cjsModuleWithEsModule.js** 中有 `__esModule` 屬性，**myModule** 會直接引用 **exports.default**，這使得我們可以直接呼叫 **myModule** 作為函數。然而，這也意味著我們無法直接訪問 name 和 age 屬性，因為這些屬性不是默認匯出的一部分。這可以用`具名匯入`來解決：
+有了 `__esModule`，Babel 轉譯後的程式會把 `exports.default` 當成 `myModule`，所以我們可以直接呼叫它。原本的 `name` 和 `age` 是 `module.exports` 上的屬性，在同一套轉譯設定下，可以用具名匯入取得：
 
 ```jsx
 // esmUsageNamedImport.mjs
-import { default as myModule, name, age } from './cjsModuleWithEsModule.js';
+import { default as myModule, name, age } from './cjsModuleWithEsModule.cjs';
 
 myModule();                   // 輸出: 'Hello from default export'
 console.log(name);            // 輸出: 'Jony'
 console.log(age);             // 輸出: 16
 ```
 
+如果改用 Node.js 原生的 ESM，預設匯入值會是整個 `module.exports`。即使 CJS 模組有 `__esModule`，在這個例子仍要透過 `myModule.default()` 呼叫函式。
+
 ### **Webpack 如何根據 __esModule 處理模組引入**
 
-上面的例子我們示範了在 **ESM** 環境下， `__esModule` 如何輔助 **ESM 正確默認匯入沒有默認匯出的 CJS 模組**，接下來我們進一步來認識像 **Webpack** 這樣的打包工具，是如何將以 **ESM** 語法撰寫的程式碼轉換成 **CJS** 模組，且確保打包後的 **CJS** 程式碼能像上述例子一樣被其他 **ESM** 模組以默認匯入。
+前面看到 Babel 轉譯後的程式如何用 `__esModule` 決定預設匯入值。接下來看看 **Webpack** 如何在打包時處理類似的問題。
 
-當 Webpack 打包模組時，會添加 **__webpack_require__.r** 和 **__webpack_require__.n** 函數來處理 `__esModule` 屬性：
+以下節錄並簡化了 Webpack 4 在 bundle 中產生的 **`__webpack_require__.r`** 和 **`__webpack_require__.n`**，方便查看它們怎麼處理 `__esModule`：
 
 ```jsx
 // Webpack 轉譯後的程式碼片段
@@ -180,11 +181,11 @@ __webpack_require__.n = function(module) {
 
 ```
 
-從以上 Webpack 打包後的程式碼片段可以看到， Webpack 使用 **__webpack_require__.r** 函數添加 `__esModule` 屬性，來標記該模組是否為 **ESM** 模組。並使用 **__webpack_require__.n** 函數來來判斷傳入的模組是 **ESM** 還是 **CJS** 模組，並返回適當的「getter」函數，如果模組是 **ESM** 模組，返回 **getDefault** 函數，用於獲取模組的預設匯出(default export)；如果模組是 **CJS** 模組，返回 getModuleExports 函數，用於獲取模組的整個匯出物件。
+Webpack 用 `__webpack_require__.r` 加上 `__esModule`。`__webpack_require__.n` 會檢查這個標記，有標記時回傳 `getDefault` 來讀取 `.default`，否則回傳 `getModuleExports` 來取得整個匯出值。
 
 ### **TypeScript 如何根據 __esModule 處理模組引入**
 
-為了使 **CJS** 模組能夠正確地處理 **ESM** 模組的預設匯入，當 TypeScript 將 **ESM** 轉譯為 **CJS** 模組時，TypeScript 編譯器會新增 `__esModule` 標誌，並在轉譯後的程式碼中檢查它。這個過程通過一個名為 `__importDefault` 的輔助函數來實現，這個函數會檢查 `__esModule` 屬性，以確定如何匯入預設匯出。
+當 TypeScript 將 ESM 編譯成 CJS 時，會加上 `__esModule` 標記。開啟 `esModuleInterop` 時，下面的預設匯入會使用 `__importDefault` 輔助函式。它會查看匯入模組上的標記，決定要如何取得預設匯入值。
 
 假設我們有一個 **ESM** 模組, **bar.ts**：
 
@@ -206,7 +207,8 @@ exports.default = 'default bar';
 在另一個 TypeScript 文件中，我們用 **ESM** 語法導入這個模組：
 
 ```jsx
-import bar, { bar as namedBar } from './bar';
+import bar from './bar';
+import { bar as namedBar } from './bar';
 console.log(bar); // 'default bar'
 console.log(namedBar); // 'bar'
 ```
@@ -219,20 +221,21 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-var bar_1 = __importDefault(require("./bar"));
+const bar_1 = __importDefault(require("./bar"));
+const bar_2 = require("./bar");
 console.log(bar_1.default); // 'default bar'
-console.log(bar_1.bar); // 'bar'
+console.log(bar_2.bar); // 'bar'
 
 ```
 
-TypeScript compiler 定義了一個輔助函數 `__importDefault`，其作用是幫助處理模組的預設匯入。它會檢查傳入的模組物件 **mod** 是否有 `__esModule` 屬性，且該屬性為 **true**。如果有，則視其為從 **ESM** 轉譯過來的模組，直接返回該模組；否則，視其為 **CJS** 模組並返回一個包含 **default** 屬性的物件，其值為整個模組物件。
+`__importDefault` 檢查傳入的模組值 `mod`。如果 `mod.__esModule` 是 truthy，就直接回傳 `mod`。否則，把整個匯出值包在 `{ default: mod }` 裡。
 
 在這裡，`__importDefault` 函數確保了即使在 **CJS** 環境中，我們依然能夠使用 `import bar from './bar'` 的 **ESM** 語法來正確地匯入 bar 的**預設匯出**。
 
-總結來說，`__esModule` 標誌和 `__importDefault` 輔助函數使得 TypeScript 能夠在將 **ESM** 模組轉譯為 **CJS** 模組時，正確地處理**預設匯出**和**命名匯出**，從而實現 **ESM** 和 **CJS** 之間的相容性。
+在這個例子中，預設匯入會讀取輔助函式回傳值的 `.default`，具名匯入則直接讀取 `require()` 結果的 `.bar`。
 
 :::info
-如果不在 **tsconfig.json** 開啟 `esModuleInterop` 編譯選項，則不能使用默認匯入，必須用 `import * bar mod from './bar'` 才能通過編譯。
+關掉 `esModuleInterop` 後，TypeScript 仍可使用預設匯入語法。這個例子中的 `bar.ts` 本來就有預設匯出，編譯成 CJS 也有 `exports.default`。差別在於匯入端會直接讀取 `require('./bar').default`。若其他 CJS 模組把值直接放在 `module.exports` 上，匯入時就得考慮這項差異。
 :::
 
 
@@ -241,6 +244,10 @@ TypeScript compiler 定義了一個輔助函數 `__importDefault`，其作用是
 
 ## **Reference**
 
+- [Node.js：CommonJS 與 ESM 互通](https://nodejs.org/api/esm.html#interoperability-with-commonjs)
+- [Babel：CommonJS 模組轉譯](https://babeljs.io/docs/babel-plugin-transform-modules-commonjs#importinterop)
+- [Webpack 4：MainTemplate](https://github.com/webpack/webpack/blob/v4.46.0/lib/MainTemplate.js)
+- [TypeScript：`esModuleInterop`](https://www.typescriptlang.org/tsconfig/esModuleInterop.html)
 - **[深入聊一聊__esModule](https://juejin.cn/post/7063002055308214302)**
 - **[__esModule 的作用](https://toyobayashi.github.io/2020/06/29/ESModule/)**
 - **[What's the purpose of `Object.defineProperty(exports, "__esModule", { value: !0 })`?](https://stackoverflow.com/questions/50943704/whats-the-purpose-of-object-definepropertyexports-esmodule-value-0)**

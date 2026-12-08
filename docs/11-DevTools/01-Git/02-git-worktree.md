@@ -37,8 +37,8 @@ Aborting
 
 這時候我們通常有兩種選擇：
 
-1. 先在目前的分支 `git stash`，切換到目標分支完成要做的事情後再切回原本的分支 `git pop`。
-2. 先在目前的分支提交一個暫時 `commit`，切換到目標分支完成要做的事情後再切回原本的分支用 `git reset -soft <commit>` 拆掉剛剛的 `commit`。
+1. 先在目前的分支 `git stash`，切換到目標分支完成要做的事情後再切回原本的分支 `git stash pop`。
+2. 先在目前的分支提交一個暫時 `commit`，切換到目標分支完成要做的事情後再切回原本的分支用 `git reset --soft HEAD~1` 撤銷仍在分支頂端的暫時 commit，並保留已暫存的變更。
 
 這兩種方法都可以還原本來在這個分支上的更動，但都有危險之處。假設我同時收到兩個修改 feature-1 與 feature-2 分支的任務需求，而且這兩個修改任務可能都需要花費我足夠長的時間，我可能修完 feature-1 與 feature-2 後已經忘記之前在哪個 branch 上曾經 `git stash` 過或提交過暫時 `commit`，這種狀況就滿危險的。其次，有可能我在修改 feature-1 與 feature-2 時是需要交互切換確認資訊的，那麽在 feature-1 與 feature-2 的切換過程中，就有可能再遇到上面提到的 git 衝突警告訊息。
 
@@ -76,10 +76,10 @@ git worktree add -b branchC ../branchCFolder main
 git worktree remove ~/Desktop/Experiments/branchCFolder
 ```
 
-- 第二種則是手動刪除 branchCFolder 資料夾，再下 `prune` 指令
+- 如果已手動刪除 `branchCFolder`，可用 `prune` 清理殘留紀錄。以下指令會立即清理所有符合條件的殘留紀錄。
 
 ```
-git worktree prune
+git worktree prune --expire now
 ```
 
 如果只有手動刪除 `branchCFolder` 資料夾，那麼 `~/Desktop/Experiments/Git-Experiment` 底下的 .git 仍然會有 `branchCFolder` 的 worktree 引用紀錄，當我之後想再用`branchCFolder`為工作目錄路徑在建立一個 worktree 就會報錯。
@@ -106,7 +106,7 @@ gitdir: /Users/boshkuo/Desktop/Experiments/Git-Experiment/.git/worktrees/branchC
 /Users/boshkuo/Desktop/Experiments/branchCFolder/.git
 ```
 
-該 gitdir 檔案是一個符號連結（symlink），它指向與工作樹關聯的.git 目錄。它告訴 Git 在哪個位置可以找到工作樹相關的儲存庫。
+`gitdir` 是純文字檔，內容是該 worktree 的 `.git` 檔案路徑。兩邊的檔案互相指向，讓 Git 找得到工作目錄及其專屬資料。
 
 - **HEAD**:
 
@@ -134,7 +134,7 @@ git worktree add --detach <工作目錄路徑> <特定提交的哈希值>
 # 創建新工作目錄的同時創建一個新分支，新分支以 <基礎分支> 為基底起點
 git worktree add -b <新分支名> <工作目錄路徑> <基礎分支>
 
-# 強制創建工作目錄，即使存在相同名稱的目錄。
+# 強制建立 worktree，例如允許使用已在其他 worktree 簽出的分支。
 git worktree add -f <工作目錄路徑> <分支或提交的名稱>
 ```
 
@@ -161,10 +161,10 @@ git worktree prune
 ### **鎖定和解鎖工作目錄**：
 
 ```bash
-# 鎖定工作目錄，防止在其中進行修改
+# 鎖定工作目錄，防止 Git 清理、移動或移除它
 git worktree lock /path/to/worktree
 
-# 解鎖工作目錄，允許在其中進行修改
+# 解除工作目錄的鎖定
 git worktree unlock /path/to/worktree
 ```
 

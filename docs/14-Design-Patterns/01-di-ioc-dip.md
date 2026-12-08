@@ -41,7 +41,7 @@ S.O.L.I.D 軟體架構中的 D 所代表的就是**依賴反轉原則 (Dependenc
     
     接著看**控制反轉**，想像如果你是一個廚師，傳統上你可能自己去菜市場選購食材，然後每天回來準備料理。但控制反轉的概念告訴你，讓“供應商”替你負責這件事。他們知道你每天需要什麼，會自動送來。這樣，你的控制權不再在你手中，而是交給了外部的供應商，讓他們負責供應流程。你只需要專心做菜。
     
-    > IoC 是一種 DIP 的具體實踐方式，它的核心在於，將控制物件的創建和依賴的管理交給外部容器或框架，讓框架來管理這些過程，讓程式模組更專注於各自的功能。
+    > IoC 是把某項控制責任交給外部的設計概念。在這個例子裡，交出去的是物件的建立與依賴的組裝。應用程式的組裝程式碼可以自行處理，也可以使用容器或框架。
     > 
 - **DI - Dependency Injection (依賴注入)**
     
@@ -150,7 +150,7 @@ classDiagram
     **實作**是指具體提供方法或行為的細節，它是抽象的具體化。當你定義了一個抽象或介面後，具體的實作會告訴程式如何實現這些行為。
     
     ```tsx
-    // CoffeeMachine 實作了 CoffeeMaker 介面
+    // EspressoMachine 實作了 CoffeeMaker 介面
     class EspressoMachine implements CoffeeMaker {
       makeCoffee(): string {
         return 'Espresso is ready!';
@@ -180,7 +180,7 @@ classDiagram
 
 ### **什麼是依賴反轉原則(DIP)？**
 
-大致理解這些 OOP 中常見的術語後，現在我們來談談什麼是依賴反轉原則 (DIP)吧，它是 OOP 中一個非常重要的設計思維。[SOLID Principles of Object-Oriented Design and Architecture](https://www.udemy.com/course/solid-principles-object-oriented-design-architecture) 這本書提到，DIP 有兩個關鍵原則：
+大致理解這些 OOP 中常見的術語後，現在我們來談談什麼是依賴反轉原則 (DIP)吧，它是 OOP 中一個非常重要的設計思維。[SOLID Principles of Object-Oriented Design and Architecture](https://www.udemy.com/course/solid-principles-object-oriented-design-architecture) 這門課提到，DIP 有兩個關鍵原則：
 
 1. **高階模組不應依賴於低階模組，兩者都應依賴抽象。**
 2. **抽象不應依賴於細節，細節應依賴於抽象。**
@@ -223,12 +223,12 @@ orderService.placeOrder(100);
 ```mermaid
 classDiagram
     class CreditCardPaymentProcessor {
-      +process(amount: number) void
+      +processPayment(amount: number) void
     }
 
     class OrderService {
       -paymentProcessor: CreditCardPaymentProcessor
-      +processOrder(amount: number) void
+      +placeOrder(amount: number) void
     }
 
     OrderService ..> CreditCardPaymentProcessor
@@ -305,12 +305,13 @@ classDiagram
     PaymentProcessor <|.. CreditCardPaymentProcessor
     PaymentProcessor <|.. PayPalPaymentProcessor
     OrderService ..> PaymentProcessor
+    OrderService ..> CreditCardPaymentProcessor : 建立實例
 
 ```
 
 **從依賴低階模組的實作轉向依賴於抽象的改善**
 
-- OrderService 現在依賴於抽象的 PaymentProcessor 介面，而不是具體的支付實作。這樣一來，如果你想使用 PayPal 支付方式，只需要在 **PayPalPaymentProcessor(低階模組)** 中實作 **PaymentProcessor(介面)**，而不需要改動 **OrderService(高階模組)** 使用支付方式的邏輯。
+- OrderService 的付款邏輯現在透過抽象的 PaymentProcessor 介面呼叫付款方式。這樣一來，如果你想使用 PayPal 支付方式，只需要在 **PayPalPaymentProcessor(低階模組)** 中實作 **PaymentProcessor(介面)**，而不需要改動 **OrderService(高階模組)** 使用支付方式的邏輯。
 
 **還存在什麼問題？**
 
@@ -322,14 +323,14 @@ classDiagram
 
 ## **控制反轉(Inversion of Control, IoC)**
 
-在前一節，我們提到 OrderService 雖然已經依賴於抽象的 PaymentProcessor 介面，而不再緊密依賴具體的支付方式，但問題在於，我們依然需要在 OrderService 內部手動決定使用哪一種支付方式。這裡出現的關鍵問題就是——誰應該負責創建具體的支付實例？
+在前一節，我們讓 OrderService 透過抽象的 PaymentProcessor 介面呼叫付款方式，但仍得在 OrderService 的建構函式裡決定並建立具體的付款方式。這裡出現的關鍵問題就是——誰應該負責創建具體的支付實例？
 
 > 這時候，我們需要引入 **控制反轉 (Inversion of Control, IoC)**。
 > 
 
 ### **什麼是控制反轉 (IoC)？**
 
-**控制反轉（Inversion of Control, IoC）** 是一種設計模式，核心思想是將模組的控制權（例如，具體實作的生成）從模組本身轉移到外部的框架或容器中。這樣，高階模組不需要關心如何創建和管理它依賴的低階模組。其最大的作用就是幫助高階模組**解耦(Decouple)**。
+**控制反轉（Inversion of Control, IoC）** 是將原本由程式內部負責的某項控制權交給外部的設計概念。在這裡，我們把選擇及建立付款處理器的責任移到外部，讓高階模組只需專注於訂單流程。
 
 在我們的例子中，OrderService 不再需要自己決定使用哪個 PaymentProcessor，這個責任將交給 IoC 容器來處理。
 
@@ -339,23 +340,27 @@ classDiagram
 
 IoC 容器是一個負責管理和注入依賴的工具。當高階模組需要某個具體的實作時，IoC 容器會負責創建這個實作並將它注入到高階模組中，而高階模組不需要自己去 new 出來。
 
-使用 IoC 容器後，我們的 OrderService 可以不再直接決定使用哪種支付處理器，IoC 容器會自動將我們需要的具體實作注入進來。
+以下的簡化容器會呼叫已註冊的函式來建立付款處理器，再由組裝程式碼將容器傳回的實例傳入 OrderService。
 
 ### **使用 IoC 重構**
 
 ```tsx
 // 模擬 IoC 容器
 class IoCContainer {
-  private services: Map<string, any> = new Map();
+  private factories = new Map<string, () => PaymentProcessor>();
 
-  // 註冊服務
-  register(serviceName: string, service: any) {
-    this.services.set(serviceName, service);
+  // 註冊建立服務的函式
+  register(serviceName: string, factory: () => PaymentProcessor): void {
+    this.factories.set(serviceName, factory);
   }
 
-  // 取得服務
-  resolve(serviceName: string) {
-    return this.services.get(serviceName);
+  // 呼叫已註冊的函式來取得服務實例
+  resolve(serviceName: string): PaymentProcessor {
+    const factory = this.factories.get(serviceName);
+    if (!factory) {
+      throw new Error(`未註冊服務：${serviceName}`);
+    }
+    return factory();
   }
 }
 
@@ -392,9 +397,9 @@ class OrderService {
 
 // 註冊依賴到 IoC 容器中
 const container = new IoCContainer();
-container.register('PaymentProcessor', PayPalPaymentProcessor); // 可以更換為 CreditCardPaymentProcessor
+container.register('PaymentProcessor', () => new PayPalPaymentProcessor()); // 也可以建立 CreditCardPaymentProcessor
 
-// 從容器中解決依賴
+// 從容器取得依賴，再傳入 OrderService
 const paymentProcessor = container.resolve('PaymentProcessor');
 const orderService = new OrderService(paymentProcessor);
 orderService.processOrder(100);
@@ -423,18 +428,20 @@ classDiagram
 
 ```
 
-- 使用 IoC 重構後， IoC Container 在**執行的期間(Runtime)** 註冊所需要的模組，再將高階模組需要的依賴**注入**高階模組。
+- 重構後，組裝程式碼向容器註冊付款處理器的建立函式，再向容器取得實例，並將實例**注入**高階模組。
 
 ```mermaid
 classDiagram
     class 高階模組
+    class 組裝程式碼
     class IoCContainer
     class 低階模組1
     class 低階模組2
-    
-    高階模組 <-- IoCContainer : 依賴注入
-    IoCContainer --> 低階模組1 : Register
-    IoCContainer --> 低階模組2 : Register
+
+    組裝程式碼 --> IoCContainer : 註冊函式與取得實例
+    組裝程式碼 --> 高階模組 : 依賴注入
+    IoCContainer --> 低階模組1 : 建立實例
+    IoCContainer --> 低階模組2 : 建立實例
     
 
 ```
@@ -447,9 +454,9 @@ DIP（**依賴反轉原則**）與 IoC（**控制反轉**）是兩個在概念�
     
     DIP 是一種面向抽象的設計原則，它強調**高階模組應依賴於抽象，而不是依賴於低階模組的具體實作**。這意味著，高階模組（如業務邏輯）應該透過抽象介面與低階模組（如資料庫、支付服務等）進行交互，而不是直接耦合具體的實作。
     
-2. **控制反轉（IoC）是實現 DIP 的一種技術**：
-    
-    IoC 是一種技術概念，它提供了具體的實現方式來達成 DIP 的目標。它讓**物件的依賴不再由高階模組自行創建**，而是由外部容器或框架負責提供。常見的 IoC 實現方式是**依賴注入（Dependency Injection, DI）**。
+2. **控制反轉（IoC）關心控制責任由誰負責**：
+
+    在這個例子裡，我們用**依賴注入（Dependency Injection, DI）** 把建立依賴的責任移到外部。搭配抽象介面，這樣的組裝方式有助於遵循 DIP。
 
 
 <br/>
@@ -463,13 +470,13 @@ DIP（**依賴反轉原則**）與 IoC（**控制反轉**）是兩個在概念�
 
 **依賴注入（DI）** 是一種設計模式，它的核心思想是將物件的依賴（如具體的實作）**由外部注入**到物件，而不是在物件內部自行創建。換句話說，物件的依賴（例如 PaymentProcessor）並不是由高階模組自己去決定和創建，而是由外部（通常是 IoC 容器）負責生成並注入到高階模組中。
 
-DI 幫助我們進一步實現依賴反轉原則（DIP），因為高階模組不再依賴具體的低階模組，而是依賴抽象（例如接口），並且這些抽象的具體實作是由外部注入的。
+DI 可以搭配抽象介面來遵循依賴反轉原則（DIP），例如讓 OrderService 接受 PaymentProcessor 介面，由外部傳入具體的實作。如果注入的參數仍是具體類別，DI 本身不會移除對該類別的依賴。
 
 ### **依賴注入與 IoC 的關係**
 
 依賴注入是控制反轉（IoC）的具體實現方式之一。透過依賴注入，我們實現了 IoC 的核心概念——**將對依賴的控制權從高階模組轉移到外部。**
 
-IoC 是一個更廣義的概念，描述的是將系統的控制流程由內部轉移到外部，而 DI 是實現這一目標的具體技術。透過依賴注入，我們可以讓高階模組完全依賴抽象，並且由 IoC 容器負責將合適的實作注入到這些高階模組中。
+IoC 是一個更廣義的概念，描述的是將系統的控制流程由內部轉移到外部，而 DI 是實現這一目標的具體技術。外部的組裝程式碼可以手動注入依賴，也可以使用 IoC 容器來組裝。
 
 ### **常見的依賴注入方式**
 
@@ -501,21 +508,24 @@ class OrderService {
 
 **2. 屬性注入（Property Injection）**
 
-屬性注入是透過設定類別的屬性來進行依賴注入。通常這些屬性是 public 或 protected，並在物件創建後由 IoC 容器進行注入。
+屬性注入是在物件建立後，透過設定屬性傳入依賴。這個範例由外部程式碼設定公開屬性，並在使用前檢查是否已設定。
 
 ```tsx
 class OrderService {
   // 使用屬性注入依賴
-  public paymentProcessor: PaymentProcessor;
+  public paymentProcessor?: PaymentProcessor;
 
   processOrder(amount: number): void {
+    if (!this.paymentProcessor) {
+      throw new Error("尚未設定付款處理器");
+    }
     this.paymentProcessor.process(amount);
   }
 }
 
-// 在 IoC 容器中設定屬性
+// 由外部組裝程式碼設定屬性
 const orderService = new OrderService();
-orderService.paymentProcessor = new PayPalPaymentProcessor(); // IoC 容器負責注入
+orderService.paymentProcessor = new PayPalPaymentProcessor();
 ```
 
 **優點：**
@@ -533,7 +543,7 @@ orderService.paymentProcessor = new PayPalPaymentProcessor(); // IoC 容器負�
 
 ```tsx
 class OrderService {
-  private paymentProcessor: PaymentProcessor;
+  private paymentProcessor?: PaymentProcessor;
 
   // 使用方法來注入依賴
   setPaymentProcessor(paymentProcessor: PaymentProcessor): void {
@@ -541,6 +551,9 @@ class OrderService {
   }
 
   processOrder(amount: number): void {
+    if (!this.paymentProcessor) {
+      throw new Error("尚未設定付款處理器");
+    }
     this.paymentProcessor.process(amount);
   }
 }

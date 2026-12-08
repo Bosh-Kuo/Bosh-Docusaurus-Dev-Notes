@@ -88,7 +88,7 @@ $$
 
 ![線性獨立的幾何意義](./assets/linear-independence-concept.svg)
 
-上圖展示了線性獨立的情況：向量 $\mathbf{v}$ 指向平面外，無法被 $\mathbf{u}_1$ 和 $\mathbf{u}_2$ 線性組合出來。因此 $\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{v}\}$ 是線性獨立的——三個向量張成了三維空間。
+上圖展示了線性獨立的情況：向量 $\mathbf{v}$ 指向平面外，無法被 $\mathbf{u}_1$ 和 $\mathbf{u}_2$ 線性組合出來。由於 $\mathbf{u}_1$ 與 $\mathbf{u}_2$ 張成一個平面，因此 $\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{v}\}$ 是線性獨立的——三個向量張成了三維空間。
 
 <br/>
 
@@ -122,10 +122,10 @@ $$
 :::
 
 :::info Property: Condition for Linear Dependence
-設 $A = [\mathbf{u}_1 \; \mathbf{u}_2 \; \cdots \; \mathbf{u}_k]$ 是 $m \times n$ 矩陣（$n$ 個向量，每個向量有 $m$ 個分量）。則：
+設 $A = [\mathbf{u}_1 \; \mathbf{u}_2 \; \cdots \; \mathbf{u}_k]$ 是 $m \times k$ 矩陣（$k$ 個向量，每個向量有 $m$ 個分量）。若討論的是矩陣的 columns，重複出現的向量也要分別算作一個 column。則：
 
 $$
-\boxed{\{\mathbf{u}_1, \mathbf{u}_2, \ldots, \mathbf{u}_k\} \text{ 線性相關} \Leftrightarrow A\mathbf{x} = \mathbf{0} \text{ 有非零解}}
+\boxed{A \text{ 的 columns 線性相關} \Leftrightarrow A\mathbf{x} = \mathbf{0} \text{ 有非零解}}
 $$
 
 :::
@@ -190,8 +190,10 @@ $$
 
 - **(a) ⇔ (f)**：根據 L.I. 的定義
 - **(b) ⇔ (f)**：若 $\mathbf{u}, \mathbf{v}$ 都是 $A\mathbf{x} = \mathbf{b}$ 的解，則 $A(\mathbf{u} - \mathbf{v}) = \mathbf{0}$。若 (f) 成立，則 $\mathbf{u} - \mathbf{v} = \mathbf{0}$，即 $\mathbf{u} = \mathbf{v}$
+- 反過來，若 (b) 成立，取 $\mathbf{b} = \mathbf{0}$，齊次方程已知有零解，因此不會再有別的解，得到 (f)
 - **(c) ⇔ (d)**：$\text{rank}(A) + \text{nullity}(A) = n$
 - **(d) ⇔ (g)**：rank 等於 pivot 數量
+- **(e) ⇔ (g)**：RREF 中每個 pivot column 都是標準向量，且不同 pivot 位於不同列；若 RREF 的 columns 都是相異的標準向量，每個 column 都有 pivot
 - **(f) ⇔ (g)**：沒有 free variable $\Leftrightarrow$ 每個 column 都有 pivot
 
 ### **Theorem 1.9：線性相關的判定**
@@ -267,7 +269,7 @@ $$
 \{\mathbf{u}_1, \mathbf{u}_2\} \text{ 是 L.D.} \Leftrightarrow \mathbf{u}_1 = \mathbf{0} \text{ 或 } \mathbf{u}_2 \text{ 是 } \mathbf{u}_1 \text{ 的純量倍數}
 $$
 
-等價於說：其中一個向量是另一個的倍數（平行）。
+換句話說，只要有零向量，或兩個非零向量平行，就會線性相關。
 :::
 
 ### **Property 4：向量數超過維度必定 L.D.**
@@ -342,8 +344,8 @@ $$
 
 **生活例子**：
 
-- ✓ **學號 → 學生**：每個學號只對應一個學生，這是 One-to-One
-- ✗ **生日 → 學生**：多個學生可能同一天生日，這不是 One-to-One
+- ✓ **學生 → 學號**：每個學生都分配到不同的學號，這是 One-to-One
+- ✗ **學生 → 生日**：若有多個學生在同一天生日，這個對應就不是 One-to-One
 
 在線性代數中，我們關心的是矩陣 $A$ 定義的線性變換 $T(\mathbf{x}) = A\mathbf{x}$ 是否為 One-to-One。
 :::
@@ -364,7 +366,7 @@ $$
 
 上圖對比了兩種情況：
 
-- **左側（L.I.）**：每個輸入 $\mathbf{x}$ 對應唯一的輸出 $\mathbf{b}$，這是 One-to-One 映射
+- **左側（L.I.）**：不同的輸入 $\mathbf{x}$ 對應不同的輸出 $\mathbf{b}$，這是 One-to-One 映射
 - **右側（L.D.）**：多個不同的輸入可能對應同一個輸出，這不是 One-to-One 映射
 
 ### **為什麼這兩者等價？**
@@ -411,8 +413,8 @@ $$
 |           條件           | $A\mathbf{x} = \mathbf{b}$ 的解 |               $A$ 的 columns                |       RREF 特徵        |
 | :----------------------: | :-----------------------------: | :-----------------------------------------: | :--------------------: |
 |   $\text{rank}(A) = m$   | 對任意 $\mathbf{b}$ 至少有一解  |  $\text{Span}(\mathcal{S}) = \mathbb{R}^m$  |  每個 row 都有 pivot   |
-|   $\text{rank}(A) = n$   | 對任意 $\mathbf{b}$ 至多有一解  |            $\mathcal{S}$ 是 L.I.            | 每個 column 都有 pivot |
-| $\text{rank}(A) = m = n$ |  對任意 $\mathbf{b}$ 恰有一解   | $\mathcal{S}$ 是 L.I. 且生成 $\mathbb{R}^m$ |       $R = I_n$        |
+|   $\text{rank}(A) = n$   | 對任意 $\mathbf{b}$ 至多有一解  |            columns 是 L.I.                       | 每個 column 都有 pivot |
+| $\text{rank}(A) = m = n$ |  對任意 $\mathbf{b}$ 恰有一解   | columns 是 L.I. 且生成 $\mathbb{R}^m$ |       $R = I_n$        |
 
 :::
 

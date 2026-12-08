@@ -22,7 +22,7 @@ docker history my-app:latest
 ```
 
 - `--no-trunc`：顯示完整的指令內容，不截斷輸出。
-- `-q, --quiet`：只顯示映像的 Layer ID。
+- `-q, --quiet`：只顯示歷史紀錄中的映像 ID，部分項目可能顯示為 `<missing>`。
 - `-H, --human`：以人類可讀的格式顯示大小與日期（預設為 `true`）。
 
 > 詳細 Options 說明可參閱 [**@docker image history**](https://docs.docker.com/reference/cli/docker/image/history/)
@@ -33,7 +33,7 @@ docker history my-app:latest
 | 說明     | 以 JSON 格式顯示一個或多個映像的詳細配置資訊      |
 | -------- | ------------------------------------------------- |
 | 使用方式 | `docker image inspect [OPTIONS] IMAGE [IMAGE...]` |
-| 別名     | `docker inspect`                                  |
+| 相關指令 | `docker inspect` 也能檢查其他 Docker 物件           |
 
 ```bash
 docker image inspect nginx:latest
@@ -50,7 +50,7 @@ docker image inspect --format '{{ .Os }}' nginx:latest
 
 ### **`load`: 從 tar 檔案載入映像**
 
-| 說明     | 從 tar 壓縮檔（支援 gzip、bzip2、xz、zstd）載入映像或倉庫，同時還原映像與標籤 |
+| 說明     | 從 tar 封存檔載入映像並還原標籤，也支援 gzip、bzip2、xz、zstd 壓縮的封存檔 |
 | -------- | ----------------------------------------------------------------------------- |
 | 使用方式 | `docker image load [OPTIONS]`                                                 |
 | 別名     | `docker load`                                                                 |
@@ -62,7 +62,7 @@ docker load -i my-app.tar
 - `-i, --input`：指定要載入的 tar 檔案路徑，若不指定則從標準輸入（STDIN）讀取。
 - `-q, --quiet`：抑制載入過程的詳細輸出。
 
-也可透過管道從標準輸入載入：
+也可用重新導向從標準輸入載入：
 
 ```bash
 docker load < my-app.tar.gz
@@ -82,7 +82,7 @@ docker load < my-app.tar.gz
 docker images
 ```
 
-- `-a, --all`：列出所有映像，包含中間層（intermediate）與懸空映像（dangling images）。
+- `-a, --all`：一併顯示中間映像。若只想列出懸空映像，可用下方的篩選器。
 - `-q, --quiet`：只顯示映像 ID，適合在腳本中使用。
 - `-f, --filter`：根據條件過濾映像，例如只顯示懸空映像：
 
@@ -114,7 +114,7 @@ docker image prune -a --filter "until=24h"
 ```
 
 :::tip
-**懸空映像（dangling images）** 是指沒有任何標籤（tag）且沒有被其他映像引用的孤立 layer，通常是在重新執行 `docker build` 時產生的舊中間層。可以放心刪除以釋放磁碟空間。
+就清理而言，**懸空映像（dangling images）** 是沒有標籤，也沒有被任何容器引用的映像。例如用同一個標籤重新建構後，標籤可能移到新映像，讓舊映像成為懸空映像。
 :::
 
 > 詳細 Options 說明可參閱 [**@docker image prune**](https://docs.docker.com/reference/cli/docker/image/prune/)
@@ -124,7 +124,7 @@ docker image prune -a --filter "until=24h"
 
 | 說明     | 從 Docker Hub 或其他 Registry 下載映像到本地 |
 | -------- | -------------------------------------------- |
-| 使用方式 | `docker image pull [OPTIONS] NAME[:TAG       | @DIGEST]` |
+| 使用方式 | `docker image pull [OPTIONS] NAME[:TAG\|@DIGEST]` |
 | 別名     | `docker pull`                                |
 
 ```bash
@@ -140,7 +140,7 @@ docker pull nginx:latest
 docker pull myregistry.example.com/my-app:1.0
 ```
 
-或透過 digest（SHA256）來精確拉取特定版本，確保映像不會因標籤指向變動而改變：
+或透過 digest（SHA256）來精確拉取特定版本，即使標籤改指到別的映像，也能使用同一個映像參照。請把範例中的縮寫替換成實際的 SHA-256 digest：
 
 ```bash
 docker pull nginx@sha256:abc123...
@@ -171,7 +171,7 @@ docker push myusername/my-app:latest
 
 ### **`rm`: 刪除映像**
 
-| 說明     | 從本地主機移除一個或多個映像（同時移除對應標籤） |
+| 說明     | 移除本機映像或取消標籤 |
 | -------- | ------------------------------------------------ |
 | 使用方式 | `docker image rm [OPTIONS] IMAGE [IMAGE...]`     |
 | 別名     | `docker rmi`                                     |
@@ -180,11 +180,11 @@ docker push myusername/my-app:latest
 docker rmi my-app:latest
 ```
 
-- `-f, --force`：強制刪除映像，即使有容器正在使用它。
+- `-f, --force`：可略過部分移除衝突，例如用映像 ID 指定帶有多個標籤的映像。若仍有其他參照，映像可能無法刪除。
 - `--no-prune`：不自動刪除未被標記的父層映像。
 
 :::caution
-若一個映像有多個標籤（tag），使用標籤名稱執行刪除時，只會移除該標籤，不會真正刪除映像本身。只有當映像上的最後一個標籤被移除時，映像才會被真正刪除。
+若一個映像有多個標籤（tag），使用標籤名稱執行刪除時，只會移除該標籤，不會真正刪除映像本身。移除最後一個標籤時，若沒有其他參照讓映像保留，才會移除本機映像。
 :::
 
 > 詳細 Options 說明可參閱 [**@docker image rm**](https://docs.docker.com/reference/cli/docker/image/rm/)
@@ -192,7 +192,7 @@ docker rmi my-app:latest
 
 ### **`save`: 將映像匯出為 tar 檔案**
 
-| 說明     | 將一個或多個映像匯出成 tar 壓縮包，包含所有父層及標籤資訊，可透過 `docker load` 還原 |
+| 說明     | 將映像、其父層及選定的標籤匯出為 tar 封存檔，可用 `docker load` 還原 |
 | -------- | ------------------------------------------------------------------------------------ |
 | 使用方式 | `docker image save [OPTIONS] IMAGE [IMAGE...]`                                       |
 | 別名     | `docker save`                                                                        |
@@ -223,7 +223,7 @@ docker save my-app:latest | gzip > my-app.tar.gz
 docker tag my-app:latest myusername/my-app:1.0
 ```
 
-Docker 映像的完整參照格式為：
+Docker 映像的標籤參照格式為：
 
 ```
 [HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]

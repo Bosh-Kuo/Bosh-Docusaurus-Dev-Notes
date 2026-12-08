@@ -114,7 +114,7 @@ console.log(genObj.next()); // { value: 'World', done: false }
 console.log(genObj.next()); // { value: undefined, done: true }
 ```
 
-可以看到，`genObj` 自帶 `next()` 方法，每次執行都回傳 `{ value, done }`，說明這個物件同時是「可迭代」的。
+可以看到，`genObj` 自帶 `next()` 方法，每次呼叫都回傳 `{ value, done }`，所以它是迭代器。它也提供 `Symbol.iterator`，會回傳自己，因此可以用 `for...of` 迭代。
 
 :::note
 如果想更深入了解迭代器（Iterator）的規範與用法，建議可參考 [MDN: Iterator](https://developer.mozilla.org/zh-TW/docs/Web/JavaScript/Guide/Iterators_and_Generators#iterators) 進行進一步閱讀。
@@ -127,7 +127,7 @@ console.log(genObj.next()); // { value: undefined, done: true }
 **`yield` 的功能與特性：單向與雙向通信**
 
 - _單向_：你可以在 `yield` 後面寫一個值，例如 `yield "Hello"`，呼叫 `next()` 時，這個值會被「拋出」給外部。
-- _雙向_：如果外部在 `next()` 裏面傳入參數，例如 `genObj.next("some data")`，那麼該次執行的 `yield` 也能「接收」到這個參數。
+- _雙向_：如果外部傳入 `genObj.next("some data")`，這個參數就會成為上一次暫停的 `yield` 運算式的值。第一次呼叫 `next()` 時，生成器還沒暫停在 `yield`，因此傳入的值會被忽略。
 - 範例程式（展示雙向通信）：
   ```jsx
   function* twoWayGenerator() {
@@ -199,7 +199,7 @@ console.log(genObj.next()); // { value: undefined, done: true }
 **1. 什麼是 `yield*`？**
 
 - **用於委派給其他生成器或可迭代對象：**  
-   當我們有兩個生成器，A 與 B，如果想要在 A 的某個階段，直接把控制權交給 B，讓 B 幫我們一口氣產出多個值，就能使用 `yield* B`。
+   假設有兩個生成器函式 `A` 和 `B`。如果要讓 `A` 暫時把產值的工作交給 `B`，可以在 `A` 裡寫 `yield* B()`，逐一轉送 `B()` 產出的值。
 - **示例：遞迴結構（如樹狀結構的展開）：**  
    當你的資料結構是一顆樹，或是巢狀很深的結構，你想把所有值「攤平」來遍歷，就可以在程式裡碰到「子節點」時，使用 `yield*` 把子節點展開。
 
@@ -639,7 +639,7 @@ async function* asyncFetchDataFlow() {
 })();
 ```
 
-- `for await...of` 能幫我們自動「等每次 `yield` 出來的 Promise 結果」，每次等到後再進迴圈下一輪；
+- `for await...of` 會等待 AsyncGenerator 的下一筆迭代結果。這個範例是在生成器裡先 `await` 請求，再把資料 `yield` 給迴圈；
 - 如果任何一次 `await` 出現 `reject`，就直接被 `try...catch` 捕捉到，結束整個流程；
 - 不再需要像「同步 Generator + runner」那樣手動推動流程。
 
@@ -779,7 +779,7 @@ async function* fileDownloadFlowAsync(fileSize, chunkSize = 1024) {
 ```
 
 - **`for await...of`**：能幫我們一次次地「等到」AsyncGenerator `yield` 出的值（`chunkInfo`），每拿到一塊就印出進度。
-- 如果下載失敗，可在 `mockFileDownloader` 裡面改成 `reject(new Error(...))`，就能在這裡的 `catch` 進行錯誤處理。
+- 若想模擬下載失敗，可以讓 `mockFileDownloader` 裡的 Promise executor 接收 `reject`，在模擬失敗時呼叫 `reject(new Error(...))`，就會進入這裡的 `catch`。
 
 **4. 實務上的應用與延伸**
 
@@ -822,7 +822,7 @@ async function* fileDownloadFlowAsync(fileSize, chunkSize = 1024) {
 
 1. **Generator 的命名與使用習慣**
    - 若生成器是產生「序列」相關資料，可在函式名稱上加點敘述性字眼，比如 `function* fibonacciGenerator()`、`function* userDataStream()`。
-   - 若是 AsyncGenerator，則通常會在函式名稱前加上 `async`，如 `async function* asyncFibonacciGenerator()`，提示後端程式或其他開發者「這是個非同步生成器」。
+   - 用 `async function*` 宣告非同步生成器。如果也想在名稱上提醒讀者，可以取名為 `asyncFibonacciGenerator`。
    - 依照程式碼風格的慣例，有些人喜歡 `function *myGen()`、有些人喜歡 `function* myGen()`, 看團隊一致性即可。
 2. **搭配 `for...of` 與解構賦值**
    - 只要你的生成器實作了預設的可迭代介面（也就是所有使用 `function*` 建立的生成器都自帶），就能直接用 `for...of` 迭代它。這個寫法在處理「一批資料」時特別自然，就像遍歷陣列一樣。：

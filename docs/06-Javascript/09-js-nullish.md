@@ -84,7 +84,7 @@ greet();  // undefined
 // typeof 回傳 'undefined'
 console.log(typeof undefined);  // 'undefined'
 
-// undefined 是一個全域變數（但不建議重新賦值）
+// undefined 是全域物件上的唯讀屬性
 console.log(window.undefined);  // undefined（瀏覽器環境）
 
 // undefined 在布林轉換時為 false
@@ -207,7 +207,7 @@ function findUserById(id) {
 typeof null  // 'object'
 ```
 
-這不是你的錯覺，也不是你對 JavaScript 理解有誤——這確實是一個從 1995 年就存在至今的 bug。
+這個令人困惑的結果可以追溯到 `typeof` 剛加入 JavaScript 1.1 的時候。
 
 ### **Bug 的技術成因**
 
@@ -231,7 +231,7 @@ typeof null  // 'object'
 
 ### **為什麼至今仍未修復？**
 
-這個 bug 在 JavaScript 誕生後不久就被發現了。2006 年，曾有人向 ECMAScript 委員會（TC39）提出修復提案，將 `typeof null` 改為回傳 `'null'`。
+ECMAScript 委員會（TC39）曾經考慮修正這個問題。2011 年的 Harmony 提案清單中，就有一項要修正 `typeof null` 的回傳值。
 
 然而，這個提案最終被否決了。原因很簡單：**向後相容性（backward compatibility）**。
 
@@ -256,7 +256,7 @@ const value = null;
 // 方法一：使用嚴格相等（最常用、最直觀）
 value === null  // true
 
-// 方法二：使用 Object.prototype.toString（可以精確識別所有型別）
+// 方法二：觀察 Object.prototype.toString 對 null 的預設結果
 Object.prototype.toString.call(null)  // '[object Null]'
 
 // 方法三：同時檢查 null 和 undefined
@@ -292,7 +292,7 @@ console.log(undefined === undefined);  // true
 
 #### null 和 undefined 的寬鬆相等特殊規則
 
-這是一個很容易搞混的地方：**`null` 和 `undefined` 在寬鬆相等時只會與彼此相等，不會與其他 falsy 值相等**。
+這是一個很容易搞混的地方：**在寬鬆相等比較中，`null` 和 `undefined` 與彼此相等，跟 `0`、`''`、`false` 這類 falsy 值都不相等**。瀏覽器為了相容舊網頁，另外讓 `document.all` 在這類比較中也視為相等。
 
 | 表達式               |  結果   | 理由                         |
 | -------------------- | :-----: | ---------------------------- |
@@ -339,12 +339,11 @@ if (value !== null && value !== undefined) {
 **為什麼這個技巧可行？**
 
 1. `null == undefined` 是 `true`（規範特殊規則）
-2. `null` 和 `undefined` 不與任何其他值寬鬆相等（包括 `0`、`''`、`false`）
+2. 排除瀏覽器的舊式 `document.all` 特例，其他值都不與 `null` 或 `undefined` 寬鬆相等（包括 `0`、`''`、`false`）
 3. 因此 `value != null` 等同於 `value !== null && value !== undefined`
 
 **優點：**
 - **簡潔**：比寫兩個嚴格不等的檢查更短
-- **高效**：這是一個非常常見且被引擎最佳化的模式
 - **語義明確**：當你不在乎值是 `null` 還是 `undefined`，只想確認它「確實存在且有值」時
 
 **使用時機：**
@@ -530,7 +529,7 @@ ES2020 引入了兩個專門針對 `null` 和 `undefined` 設計的運算子：*
 在理解 `??` 之前，我們必須先搞清楚一個常見的混淆點：**Falsy 值和 Nullish 值涵蓋的範圍是不一樣的**。
 
 - **Nullish**：只有 `null` 和 `undefined` 兩個值
-- **Falsy**：在布林轉換時會變成 `false` 的值，共有 8 個
+- **Falsy**：在布林轉換時會變成 `false`。下表與圖示列出八個 falsy 原始值，瀏覽器中的舊式 `document.all` 也會轉為 `false`
 
 ![Falsy vs Nullish 關係圖](./assets/falsy-vs-nullish.svg)
 
@@ -624,7 +623,7 @@ const city = user ? (user.address ? user.address.city : undefined) : undefined;
 
 #### `?.` 的優雅解法
 
-Optional Chaining 讓我們可以安全地存取可能不存在的屬性，如果中間任何一層是 `null` 或 `undefined`，整個表達式會直接回傳 `undefined`，而不會拋出錯誤：
+Optional Chaining 讓我們可以安全地存取可能不存在的屬性。如果 `?.` 左側的值是 `null` 或 `undefined`，這段 optional chain 就會停止並回傳 `undefined`：
 
 ```javascript
 const user = {
@@ -725,4 +724,6 @@ A: `||` 在左側為任何 falsy 值（`false`、`0`、`''`、`null`、`undefine
 - **[MDN - Nullish coalescing operator (??)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing)**
 - **[MDN - Optional chaining (?.)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining)**
 - **[The history of "typeof null" - 2ality](https://2ality.com/2013/10/typeof-null.html)**
+- [Allen Wirfs-Brock、Brendan Eich：JavaScript 的前 20 年](https://www.wirfs-brock.com/allen/jshopl.pdf)
+- [ECMAScript：`document.all` 的相容行為](https://tc39.es/ecma262/multipage/additional-ecmascript-features-for-web-browsers.html#sec-IsHTMLDDA-internal-slot)
 - **[MDN - Falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy)**

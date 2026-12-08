@@ -1,9 +1,18 @@
 <svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 860 280"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- Background -->
   <rect width="860" height="280" fill="#ffffff" rx="8"/>
 
   <!-- Title -->
-  <text x="430" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">IPv4 地址結構（32 位元 / 4 個 Octet）</text>
+  <text class="notes-label-zh" x="430" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">IPv4 地址結構（32 位元 / 4 個 Octet）</text>
+  <text class="notes-label-en" x="430" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">IPv4 address structure (32 bits, 4 octets)</text>
 
   <!-- Top annotation bracket: IPv4 Address label -->
   <text x="430" y="58" text-anchor="middle" font-size="13" font-weight="bold" fill="#16a34a">IPv4 Address: 192.168.1.100</text>
@@ -153,5 +162,7 @@
 
   <!-- Bottom total label -->
   <rect x="50" y="225" width="760" height="38" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" rx="6"/>
-  <text x="430" y="249" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">32 位元 = 4 × 8 位元（每個 Octet 範圍：0 ~ 255）｜總計約 43 億個地址（2³²）</text>
+  <text class="notes-label-zh" x="430" y="249" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">32 位元 = 4 × 8 位元（每個 Octet 範圍：0 ~ 255）｜總計約 43 億個地址（2³²）</text>
+  <text class="notes-label-en" x="430" y="249" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">32 bits = 4 × 8 bits · Each octet: 0–255 · 2³² addresses, about 4.3 billion</text>
+  </g>
 </svg>

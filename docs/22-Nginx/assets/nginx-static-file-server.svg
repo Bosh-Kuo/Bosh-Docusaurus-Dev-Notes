@@ -10,8 +10,17 @@
       <path d="M0,0 L0,6 L8,3 z" fill="#d97706"/>
     </marker>
   </defs>
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 430"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect width="920" height="430" fill="#ffffff"/>
-  <text x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">靜態檔案伺服器：Nginx 直接回傳前端 build 產物</text>
+  <text class="notes-label-zh" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">靜態檔案伺服器：Nginx 直接回傳前端 build 產物</text>
+  <text class="notes-label-en" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Static File Server: Serve Frontend Build Assets Directly</text>
 
   <rect x="54" y="164" width="150" height="90" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
   <text x="129" y="200" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Browser</text>
@@ -21,7 +30,8 @@
   <rect x="366" y="152" width="148" height="48" rx="10" fill="#3b82f6"/>
   <text x="440" y="182" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Nginx</text>
   <text x="440" y="225" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">root /var/www/site</text>
-  <text x="440" y="248" font-size="11" fill="#64748b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">不進入後端應用程式</text>
+  <text class="notes-label-zh" x="440" y="248" font-size="11" fill="#64748b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">不進入後端應用程式</text>
+  <text class="notes-label-en" x="440" y="248" font-size="11" fill="#64748b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">No app server involved</text>
 
   <rect x="688" y="88" width="172" height="246" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#shadow)"/>
   <text x="774" y="119" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Static Files</text>
@@ -37,5 +47,7 @@
   <line x1="204" y1="209" x2="318" y2="209" stroke="#3b82f6" stroke-width="3" marker-end="url(#arrowBlue)"/>
   <line x1="550" y1="209" x2="676" y2="209" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
   <path d="M330 270 C250 330 140 324 104 258" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="6" marker-end="url(#arrowBlue)"/>
-  <text x="210" y="332" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">直接回傳檔案 response</text>
+  <text class="notes-label-zh" x="210" y="332" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">直接回傳檔案 response</text>
+  <text class="notes-label-en" x="210" y="332" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Return the file directly</text>
+  </g>
 </svg>

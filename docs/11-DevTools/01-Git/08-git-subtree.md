@@ -340,7 +340,8 @@ learning-projects/  (公開 repo)
 **1. 初始設定：將私有練習專案加入展示 repo**
 
 ```bash
-# 進入展示 repocd learning-projects
+# 進入展示 repo
+cd ~/projects/learning-projects
 
 # 使用 --squash 壓縮雜亂的 commit 歷史
 git subtree add --prefix=frontend/react-hooks-practice \
@@ -358,10 +359,17 @@ git subtree add --prefix=backend/express-api-practice \
 **2. 在私有 repo 中持續開發**
 
 ```bash
-# 在私有專案中正常開發cd ~/projects/react-hooks-practice-private
+# 在私有專案中正常開發
+cd ~/projects/react-hooks-practice-private
 git add .
-git commit -m "try new approach"# 隨意的 commit 訊息沒關係
+git commit -m "try new approach" # 隨意的 commit 訊息沒關係
+
+# 再修改檔案並提交
+git add .
 git commit -m "fix"
+
+# 測試後再提交新的變更
+git add .
 git commit -m "test again"
 git push origin main
 ```
@@ -369,7 +377,8 @@ git push origin main
 **3. 定期同步到展示 repo**
 
 ```bash
-# 回到展示 repocd ~/projects/learning-projects
+# 回到展示 repo
+cd ~/projects/learning-projects
 
 # 使用 pull 同步更新（--squash 壓縮所有新 commit）
 git subtree pull --prefix=frontend/react-hooks-practice \

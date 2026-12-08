@@ -1,4 +1,12 @@
 <svg width="600" height="300" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 600 300"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- Border box -->
   <rect x="60" y="60" width="480" height="180" fill="none" stroke="#f59e0b" stroke-width="10" />
   
@@ -16,7 +24,8 @@
   <text x="290" y="155" text-anchor="middle" font-size="16" fill="#1e40af" font-weight="bold">Content</text>
   
   <!-- Border label -->
-  <text x="65" y="45" font-size="12" fill="#f59e0b" font-weight="bold">Border (計入 offsetWidth)</text>
+  <text class="notes-label-zh" x="65" y="45" font-size="12" fill="#f59e0b" font-weight="bold">Border (計入 offsetWidth)</text>
+<text class="notes-label-en" x="65" y="45" font-size="12" fill="#f59e0b" font-weight="bold">Border (included in offsetWidth)</text>
   
   <!-- Padding label -->
   <text x="75" y="90" font-size="12" fill="#1e40af">Padding</text>
@@ -36,4 +45,5 @@
   
   <line x1="60" y1="260" x2="540" y2="260" stroke="#10b981" stroke-width="2" marker-start="url(#arrowGreenLeft)" marker-end="url(#arrowGreenRight)" />
   <text x="300" y="285" text-anchor="middle" font-size="14" fill="#10b981" font-weight="bold">offsetWidth = content + padding + border + scrollbar</text>
+  </g>
 </svg>

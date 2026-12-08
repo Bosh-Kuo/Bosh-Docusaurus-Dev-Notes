@@ -1201,7 +1201,7 @@ console.log(message);
 
 ### **mapRoot**
 
-`mapRoot` 選項用於指定生成的 Source Map 文件的根目錄。這個選項特別適用於將編譯後的文件放置在不同於源文件的位置時，可以確保 Source Map 文件的路徑正確。
+`mapRoot` 指定除錯工具到哪裡載入 Source Map。TypeScript 會把這個位置寫入 JavaScript 的 `sourceMappingURL` 註解。映射檔本身仍會和 JavaScript 一起輸出。
 
 **說明範例：**
 
@@ -1212,18 +1212,18 @@ src/
   index.ts
 dist/
   js/
-  maps/
 tsconfig.json
 ```
 
-在 `tsconfig.json` 中配置 `mapRoot` 為 `"./maps"`，這樣編譯後的 Source Map 文件將被放置在 `maps` 目錄中，而 JavaScript 文件將被放置在 `js` 目錄中。
+假設部署時會把映射檔放在 `https://example.com/maps/`，可以在 `tsconfig.json` 裡指定這個網址。
 
 ```json
 {
   "compilerOptions": {
+    "rootDir": "./src",
     "outDir": "./dist/js",
     "sourceMap": true,
-    "mapRoot": "./maps"
+    "mapRoot": "https://example.com/maps/"
   }
 }
 ```
@@ -1234,10 +1234,10 @@ tsconfig.json
 dist/
   js/
     index.js
-    index.js.map // Source map 會指向 mapRoot 中的對應位置
-  maps/
     index.js.map
 ```
+
+`index.js` 的最後一行是 `//# sourceMappingURL=https://example.com/maps/index.js.map`。該網址對應的映射檔需在部署時另外發布。
 
 ### **newLine**
 
@@ -1245,8 +1245,8 @@ dist/
 
 可選值：
 
-- `crlf`：Enter 分行符號，適用於 Windows。
-- `lf`：分行符號，適用於 Unix/Linux 和 macOS。
+- `crlf`：使用 CR 加 LF 換行，常見於 Windows。
+- `lf`：使用 LF 換行，常見於 Unix/Linux 和 macOS。
 
 **說明範例：**
 
@@ -1258,18 +1258,18 @@ const message = "Hello, World!";
 console.log(message);
 ```
 
-如果 `newLine` 設定為 `lf`，編譯後的 `index.js` 文件將使用 LF 作為行結尾符：
+以下用 `␍` 和 `␊` 標示 CR 和 LF。這些符號只是為了讓行尾看得見，字串內容不會改變。`newLine: "lf"` 的輸出片段如下：
 
-```jsx
-const message = "Hello, World!\n";
-console.log(message);
+```text
+const message = "Hello, World!";␊
+console.log(message);␊
 ```
 
-如果 `newLine` 設定為 `crlf`，編譯後的 `index.js` 文件將使用 CRLF 作為行結尾符：
+`newLine: "crlf"` 的輸出片段如下：
 
-```jsx
-const message = "Hello, World!\r\n";
-console.log(message);
+```text
+const message = "Hello, World!";␍␊
+console.log(message);␍␊
 ```
 
 ### **noEmit**
@@ -2272,7 +2272,7 @@ const demo = new Demo();
 
 ### **experimentalDecorators**
 
-`experimentalDecorators` 選項允許在 TypeScript 中使用裝飾器語法。裝飾器是一種特殊的語法，用於修改類、方法、屬性或參數的行為。目前這個特性還處於實驗階段，因為裝飾器的標準尚未最終確定。
+`experimentalDecorators` 啟用 TypeScript 在新版 decorator 語法之前就已支援的 legacy decorators，可用來裝飾類別、方法、屬性或參數。TypeScript 5.0 起也支援較新的 decorator 語法，不必開啟此選項。新版語法不支援參數裝飾器，也不能搭配 `emitDecoratorMetadata`。
 
 **說明**
 

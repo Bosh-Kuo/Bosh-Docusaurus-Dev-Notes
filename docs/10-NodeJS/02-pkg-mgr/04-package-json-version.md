@@ -61,7 +61,7 @@ SemVer 的版本號格式是 `MAJOR.MINOR.PATCH`，例如 `2.4.1`：
 這種寫法表示：**只接受 `4.17.21` 這個版本，不多不少**。
 
 :::warning 注意
-完全鎖定雖然最安全，但也代表**無法自動獲得 Bug 修復和安全性更新**。如果大量套件都用完全鎖定，維護成本會很高。
+完全鎖定可避免版本意外變動，但也代表**無法自動獲得 Bug 修復和安全性更新**。如果大量套件都用完全鎖定，維護成本會很高。
 :::
 
 ### **X-Range（萬用字元）**
@@ -73,16 +73,16 @@ SemVer 的版本號格式是 `MAJOR.MINOR.PATCH`，例如 `2.4.1`：
 | `"7"`         | `7.x.x`             | `>=7.0.0` 且 `<8.0.0` |
 | `"7.1"`       | `7.1.x`             | `>=7.1.0` 且 `<7.2.0` |
 | `"7.1.0"`     | `7.1.0`（完全鎖定） | 只允許 `7.1.0`        |
-| `"*"` 或 `""` | 任意版本            | 沒有限制              |
+| `"*"` 或 `""` | 任意穩定版本        | 預設不包含預發版本    |
 
 舉例來說：
 
-```json title="package.json"
+```jsonc title="package.json"
 {
   "dependencies": {
     // highlight-start
-    "foo": "7", // 等於 7.x.x，允許 7.0.0 ~ 7.999.999
-    "bar": "7.1", // 等於 7.1.x，允許 7.1.0 ~ 7.1.999
+    "foo": "7", // 等於 7.x.x，允許 >=7.0.0 且 <8.0.0
+    "bar": "7.1", // 等於 7.1.x，允許 >=7.1.0 且 <7.2.0
     "baz": "7.1.0" // 完全鎖定，只能是 7.1.0
     // highlight-end
   }
@@ -103,7 +103,7 @@ SemVer 的版本號格式是 `MAJOR.MINOR.PATCH`，例如 `2.4.1`：
 
 Caret 的規則是：**允許不改變最左邊非零數字的更新**。對於 `1.0.0` 以上的版本（大部分情況），這代表允許 Minor 和 Patch 更新：
 
-```json title="package.json"
+```jsonc title="package.json"
 {
   "dependencies": {
     // highlight-next-line
@@ -130,9 +130,9 @@ Caret 的規則是：**允許不改變最左邊非零數字的更新**。對於 
 
 ### **Tilde (~)**
 
-**Tilde (`~`) 比 Caret 更保守**，它只允許 Patch 版本的更新：
+**Tilde (`~`) 比 Caret 更保守**。指定 Minor 時，它只允許 Patch 更新。只指定 Major 時，該 Major 內的 Minor 更新也在範圍內：
 
-```json title="package.json"
+```jsonc title="package.json"
 {
   "dependencies": {
     // highlight-next-line
@@ -165,7 +165,7 @@ Caret 的規則是：**允許不改變最左邊非零數字的更新**。對於 
 
 除了 `^` 和 `~`，npm 還支援更靈活的版本範圍語法，不過實務上比較少用到：
 
-```json title="package.json"
+```jsonc title="package.json"
 {
   "dependencies": {
     "foo": ">=1.0.0", // 1.0.0 以上的任何版本
@@ -187,14 +187,14 @@ OR 條件這種語法常見於某個版本區間有已知問題，需要跳過�
 :::tip Lock 檔的作用
 `package.json` 中的版本符號定義的是「可接受的版本範圍」，而 **lock 檔記錄的是「實際安裝的確切版本」**。
 
-舉例來說，`package.json` 寫 `"react": "^18.2.0"`，但 lock 檔可能記錄 `react@18.3.1`。當團隊成員或 CI/CD 執行 `npm install` 時，會依照 lock 檔安裝 `18.3.1`，而不是重新解析版本範圍。這確保了所有環境安裝的版本一致。
+舉例來說，`package.json` 寫 `"react": "^18.2.0"`，但 lock 檔可能記錄 `react@18.3.1`。只要 lock 檔符合目前的版本範圍，`npm install` 就會依照 lock 檔安裝 `18.3.1`。這樣團隊成員和 CI 就會裝到同一個版本。
 
 **記得把 lock 檔加入版本控制！** 這是確保團隊開發環境一致的關鍵。
 :::
 
 ### **升級指令行為**
 
-以下以 npm 為例說明升級指令的行為（yarn、pnpm 的行為類似）：
+以下以 npm 預設設定為例說明升級指令的行為：
 
 | 指令                       | `package.json` | lock 檔 | 說明                          |
 | :------------------------- | :------------- | :------ | :---------------------------- |
@@ -203,7 +203,7 @@ OR 條件這種語法常見於某個版本區間有已知問題，需要跳過�
 
 **舉例來說：**
 
-假設 `package.json` 寫的是 `"react": "^18.2.0"`，目前 lock 檔鎖定在 `18.2.0`，而 React 最新版是 `19.1.0`。
+假設 `package.json` 寫的是 `"react": "^18.2.0"`，目前 lock 檔鎖定在 `18.2.0`，而 npm 的 `latest` 標籤指向 React `19.1.0`。
 
 - 執行 `npm update react`：lock 檔更新為 `18.3.1`（範圍內最新版），`package.json` 維持 `^18.2.0`
 - 執行 `npm install react@latest`：lock 檔更新為 `19.1.0`，`package.json` 更新為 `^19.1.0`

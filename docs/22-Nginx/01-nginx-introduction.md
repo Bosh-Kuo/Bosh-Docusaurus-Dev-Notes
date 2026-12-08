@@ -59,11 +59,11 @@ tags: [Nginx]
 
 回到部署服務的情境：如果我只是想把網站放到 VPS 上，為什麼不直接讓後端程式對外開 port 就好？例如 Node.js 可以 listen `3000`，Go 可以 listen `8080`，Python 也可以自己起一個 HTTP server，表面上看起來 Nginx 好像不是必需品。
 
-但在自主掌控伺服器（Self-Hosting）的實務部署中，很快就會撞到網路世界的底層物理限制：**在同一個 IP 地址上，同一個 Port（連接埠）在同一時間只能被一個應用程式綁定（Bind）**。
+但在自主掌控伺服器（Self-Hosting）的實務部署中，很快就會撞到網路世界的底層物理限制：**獨立的應用程式通常無法同時監聽同一個 TCP IP 位址與連接埠**。
 
 這會帶來兩個問題：
 
-1. **預設通道被獨佔**：外部使用者瀏覽網站時，預設走的是 HTTP（port 80）或 HTTPS（port 443）。如果我讓 Node.js 獨佔了 port 80，那麼跑在同台 VPS 上的 Go 服務或靜態網站，就再也無法使用 port 80 對外服務了。
+1. **預設通道被獨佔**：外部使用者瀏覽網站時，預設走的是 HTTP（port 80）或 HTTPS（port 443）。如果 Node.js 已經在 VPS 的公開 IP 上監聽 port 80，另一個 Go 服務或靜態檔案伺服器通常就無法同時監聽同一組 IP 與連接埠。
 2. **雜亂的公開入口**：為了讓其他服務也能對外，也是可以強迫它們監聽不同的 port（如 `8080`、`4000`）。但外部使用者不應該記得一堆連接埠（例如 `example.com:3000`、`example.com:8080`），比較合理的入口應該是同一個 domain，搭配不同的乾淨路徑，比方說：`https://example.com/`、`https://example.com/blog`、`https://example.com/api`。
 
 
@@ -72,7 +72,7 @@ tags: [Nginx]
 除此之外，如果沒有 Nginx，每個服務可能都要自己處理 HTTPS、壓縮、CORS、log、錯誤頁、流量限制、舊網址轉址。小專案一開始可能還能接受，但服務一多，規則就會散落到不同程式裡，維護起來很痛苦。而 Nginx 的好處是把這些共通問題集中在入口層。後端服務只要專心處理商業邏輯；Nginx 負責在流量進門前先做必要整理。這也是為什麼會把 Nginx 想像成 VPS 上的網站入口管理員，而不是單純的「另一個 server」。
 
 :::tip
-這也是為什麼在現代 Serverless/PaaS 平台（如 Vercel）盛行的時代，當我們需要自己租用 VPS 掌控一切時，仍然需要學習 Nginx，因為那些平台只是在底層幫我們封裝了類似 Nginx 的入口代理，而自託管時，這個入口需要我們自己來搭。
+像 Vercel 這類代管平台會替我們處理公開入口。自己租 VPS 部署時，則要決定如何架設這一層，這時候就能用上 Nginx。
 :::
 
 <br/>
@@ -106,7 +106,7 @@ Nginx 很適合做這件事。它可以把 VPS 上某個目錄指定成網站根
 
 「反向代理」這個名字一開始有點抽象，我的理解方式是**看它服務哪一端**，用生活中的角色來比喻的話：
 
-* **正向代理（Forward Proxy）**：就像 **「海外代購（或家長幫小孩買東西）」**。我想買某個國外網站的商品（Client 想存取某個網站），但因為某些限制無法直接買，於是我請代購去幫我買（Client 透過代理去拿資料）。對商家（Server）來說，它只知道把貨賣給了代購，並不知道背後真正的買家是誰。我們日常用的 VPN 翻牆就是典型的正向代理。
+* **正向代理（Forward Proxy）**：就像 **「海外代購（或家長幫小孩買東西）」**。我想買某個國外網站的商品（Client 想存取某個網站），但因為某些限制無法直接買，於是我請代購去幫我買（Client 透過代理去拿資料）。對商家（Server）來說，它只知道把貨賣給了代購，並不知道背後真正的買家是誰。常見的例子是瀏覽器透過公司設定的 HTTP Proxy 連到外部網站，由代理替用戶端送出請求。
 * **反向代理（Reverse Proxy）**：就像 **「公司的總機（或客服熱線 0800）」**。當客戶（Client）撥打電話進來時，只會撥同一個公開的號碼，總機（Nginx）接起後，再根據客戶的需求把電話轉接給內部的銷售部、技術部或客服部（內部的伺服器群，在 Nginx 的術語中被稱為 **上游 Upstream**）。對客戶來說，他不需要、也沒辦法知道內部員工的私人分機號碼。
 
 Nginx 在網站部署中扮演的正是「公司總機」的角色。
@@ -127,6 +127,8 @@ Nginx 在網站部署中扮演的正是「公司總機」的角色。
 server {
     listen 443 ssl;
     server_name example.com;
+    ssl_certificate /etc/nginx/certs/example.com.crt;
+    ssl_certificate_key /etc/nginx/certs/example.com.key;
 
     location / {
         root /var/www/frontend;
@@ -138,7 +140,7 @@ server {
 }
 ```
 
-由於本篇不會介紹 Nginx 的詳細語法，這裡的 `server` 可以先理解成「某個 domain 的入口規則」，`location` 則是「某段路徑要怎麼處理」。先不用急著把所有語法細節一次記完，初學時只要先抓住概念：Nginx 會根據請求的 host 與 path，決定要回檔案，還是轉給某個內部服務。
+由於本篇不會介紹 Nginx 的詳細語法，這裡的 `server` 可以先理解成「某個 domain 的入口規則」，`location` 則是「某段路徑要怎麼處理」。先不用急著把所有語法細節一次記完，初學時只要先抓住概念：Nginx 會根據請求的 host 與 path，決定要回檔案，還是轉給某個內部服務。要試跑這個範例，請換成自己的憑證和私鑰路徑，並確認 Nginx 所在的主機或容器能解析 `api`。
 
 
 ### **SSL/TLS 終結 (SSL/TLS Termination)**
@@ -149,11 +151,11 @@ HTTPS 背後需要 TLS 憑證、私鑰、加密協定與握手流程。如果每
 
 ![Nginx 集中處理 SSL/TLS 終結](./assets/nginx-ssl-tls-termination.svg)
 
-所謂 TLS 終結，意思是瀏覽器到 Nginx 這段走 HTTPS，加解密在 Nginx 這裡完成。Nginx 解開請求後，再把明文的 request 轉給內部 upstream。
+所謂 TLS 終結，意思是瀏覽器到 Nginx 這段走 HTTPS，加解密在 Nginx 這裡完成。Nginx 解開請求後，會用另一條連線轉發給內部 upstream。這段連線可以使用明文 HTTP，也可以另外走 HTTPS。
 
 這時我可能會有個常見的安全疑問：**「內部這段走不加密的 HTTP，難道不會有安全漏洞嗎？」**
 
-答案是：在單機部署（Nginx 與後端服務跑在同一台 VPS 內，透過 `127.0.0.1` 通訊）或受保護的 VPC 私有子網（Private Subnet）中，外部網路是完全接觸不到這段內部流量的。因此，將昂貴的「加解密運算」統一在最外層的 Nginx 終結，後端服務就能用極快、不耗費額外 CPU 的 HTTP 來溝通，這是一個非常高效且成熟的設計模式。當然，若內部服務跨越了不同的實體機器或雲端環境，內部這段通常還是需要繼續走 HTTPS 來確保安全性。
+在單機部署中，Nginx 可以透過 `127.0.0.1` 和後端通訊。在已評估風險的私有網路裡，也可能選擇使用 HTTP，省去後端處理這段 TLS 的成本。私有子網能縮小流量的暴露範圍，但本身不會加密流量。如果請求要跨越可能遭到攔截的主機、網路或信任邊界，可以用 HTTPS 連到 upstream，並設定 Nginx 驗證 upstream 的憑證。
 
 這樣做的價值是集中管理。憑證放在 Nginx，HTTP 轉 HTTPS 放在 Nginx，TLS protocol 與 cipher suite 也放在 Nginx。後端服務就不用每個都重複處理同一批 HTTPS 邊界問題。
 
@@ -173,7 +175,7 @@ HTTP cache 的想法很直覺：第一次請求某個資源時，如果 Nginx �
 
 ### **內容壓縮 (Compression)**
 
-除了快取之外，另一個常見的效能手段是壓縮。瀏覽器和伺服器之間傳輸的資料越小，網路下載時間通常越短。Nginx 可以在回傳 response 前，把適合壓縮的內容用 `gzip` 或 `brotli` 壓縮後再送出去。
+除了快取之外，另一個常見的效能手段是壓縮。瀏覽器和伺服器之間傳輸的資料越小，網路下載時間通常越短。Nginx 可以在回傳 response 前，用 `gzip` 壓縮適合的內容。如果有安裝或編入 Brotli 模組，也可以使用 Brotli。
 
 ![Nginx 內容壓縮流程](./assets/nginx-compression.svg)
 
@@ -187,7 +189,7 @@ HTTP cache 的想法很直覺：第一次請求某個資源時，如果 Nginx �
 
 ![Nginx 負載平衡策略](./assets/nginx-load-balancing-strategies.svg)
 
-最簡單的策略是 round-robin，也就是輪流分配。第一個 request 給 app1，第二個給 app2，第三個給 app3，接著再回到 app1。這適合後端機器規格差不多、每個 request 成本也差不多的情境。
+最簡單的策略是 round-robin。當後端權重相同時，請求會輪流分配。第一個 request 給 app1，第二個給 app2，第三個給 app3，接著再回到 app1。這適合後端機器規格差不多、每個 request 成本也差不多的情境。
 
 如果不同 request 的處理時間差很多，就可能使用 least connections，讓新請求優先送到目前連線數較少的後端。若希望同一個 Client IP 盡量固定到同一台後端，可以使用 IP hash。這在某些依賴 session affinity（對特定伺服器的黏性）的系統中會比較方便，但也可能帶來分配不均的缺點：**例如同一個公司或學校宿舍裡的所有電腦，對外上網時通常共享同一個公開 IP（在網路術語中稱為站在同一個 NAT 後面）**，這會導致這群使用者的請求全部被擠到同一台後端伺服器上。
 
@@ -204,13 +206,13 @@ API Gateway 這個詞很容易被講得很大。以這篇的範圍來說，我�
 
 ### **CORS**
 
-當前端和 API 不在同一個 origin 時，瀏覽器會套用 CORS（Cross-Origin Resource Sharing）規則。Origin 可以先理解成「協定 + 網域 + port」的組合。例如 `https://app.example.com` 和 `https://api.example.com` 是不同 origin，即使它們都屬於同一個主網域。
+當前端和 API 不在同一個 origin 時，瀏覽器會套用 CORS（Cross-Origin Resource Sharing）規則。Origin 可以先理解成「協定 + 主機 + port」的組合。例如 `https://app.example.com` 和 `https://api.example.com` 是不同 origin，即使它們都屬於同一個主網域。
 
 ![Nginx 統一處理 CORS Header](./assets/nginx-cors-headers.svg)
 
-CORS 不是 Nginx 發明的安全機制，而是瀏覽器用來限制跨來源請求的規則。伺服器必須明確告訴瀏覽器：哪些 origin 可以存取、哪些 method 可以使用、哪些 header 可以被送出。這些資訊會放在 `Access-Control-Allow-*` 相關 response headers 裡。
+CORS 由瀏覽器執行，用來判斷某個來源的程式碼能否讀取另一個來源的回應。伺服器透過 `Access-Control-Allow-*` 回應標頭告知允許的來源，也可以在預檢回應中列出允許的請求方法與標頭。
 
-Nginx 可以在入口層統一補上 CORS headers，避免每個 API 服務都重複寫一次。不過這不代表可以無腦設成 `*`。如果 API 會帶 cookie、Authorization header，或涉及私人資料，就應該精準限制允許的 origin，否則會讓瀏覽器端安全邊界變得過於寬鬆。
+Nginx 可以在入口層統一補上 CORS headers，避免每個 API 服務都重複寫一次。不過這不代表可以無腦設成 `*`。如果跨來源請求帶有 Cookie，瀏覽器會要求指定允許的來源，並回傳 `Access-Control-Allow-Credentials: true`。如果請求帶有 `Authorization` 標頭，應明確允許這個標頭。涉及私人資料時，應限制在信任的來源，並在應用程式中檢查存取權限。
 
 :::info 延伸閱讀：CORS 的完整背景
 這裡只站在 Nginx 的角度看 CORS：Nginx 可以幫忙統一補 header，但真正決定瀏覽器為什麼要擋跨來源請求、simple request 與 preflight request 差在哪裡，屬於瀏覽器安全模型的問題。我已經在 [不可不知的網路基石：同源政策（SOP）與跨來源資源共享（CORS）](../13-Software-Engineering/02-Security/01-sop-and-cors.md) 另外整理過，閱讀這段時可以搭配那篇一起看。
@@ -222,7 +224,7 @@ Nginx 可以在入口層統一補上 CORS headers，避免每個 API 服務都�
 
 ![Nginx 流量限制保護後端](./assets/nginx-rate-limiting.svg)
 
-Rate limiting 可以先理解成入口層的節流閥。正常速度的請求可以通過；短時間內超過限制的請求，Nginx 可以延遲處理或直接回應 `429 Too Many Requests`。這樣後端服務就不需要承擔所有異常流量。
+Rate limiting 可以先理解成入口層的節流閥。正常速度的請求可以通過。短時間內超過限制的請求，Nginx 可依設定延遲處理或拒絕。拒絕時預設回傳 `503 Service Unavailable`，可用 `limit_req_status 429;` 改為 `429 Too Many Requests`。這樣後端服務就不需要承擔所有異常流量。
 
 Rate limiting 不能取代完整資安防護，也不能取代應用程式內的權限檢查，但它很適合做第一層保護。尤其是登入、簡訊驗證、寄信、搜尋、報表查詢這類昂貴或敏感 API，通常都值得在入口層先加上基本限制。
 
@@ -232,9 +234,9 @@ Rate limiting 不能取代完整資安防護，也不能取代應用程式內的
 
 ![Nginx Rewrite 與 Redirect 差異](./assets/nginx-rewrite-redirect.svg)
 
-rewrite 和 redirect 的差異在於：rewrite 偏向 Nginx 內部改寫請求路徑，瀏覽器網址列不一定會變；redirect 則是伺服器明確回應 301 或 302，告訴瀏覽器改去另一個 URL，所以瀏覽器網址列會變。
+內部 rewrite 會改寫 Nginx 用來處理請求的 URI，瀏覽器網址列維持原樣。Redirect 則會回傳像是 301 或 302 的狀態碼和新的 URL，讓瀏覽器改去新網址。`rewrite` 指令本身可以做內部改寫，也可以依寫法發出 redirect。
 
-這些規則看起來小，但在正式網站很重要。HTTP 轉 HTTPS 影響安全性；舊網址轉新網址影響 **SEO（搜尋引擎最佳化）** 和既有連結（若沒有將 www 與 non-www 網址統一，搜尋引擎會把它們視為兩個重複內容的獨立網站，因而分散並降低搜尋排名權重）；把這些入口規則放在 Nginx，比散落在前端或後端程式裡更清楚。
+這些規則看起來小，但在正式網站很重要。HTTP 轉 HTTPS 影響安全性；舊網址轉新網址影響 **SEO（搜尋引擎最佳化）** 和既有連結。選定一個主要主機名稱，也有助於搜尋引擎整合同一份內容在不同 URL 的訊號。把這些入口規則放在 Nginx，比散落在前端或後端程式裡更清楚。
 
 ### **A/B 測試與灰度發布 (Canary Release)**
 
@@ -242,7 +244,7 @@ rewrite 和 redirect 的差異在於：rewrite 偏向 Nginx 內部改寫請求�
 
 ![Nginx Canary Release 灰度發布](./assets/nginx-canary-release.svg)
 
-這種做法稱為灰度發布或 Canary Release。Nginx 可以依照權重、cookie、header、IP hash 等方式做基本分流。例如 90% 流量仍然送到穩定版 v1，10% 流量送到新版本 v2。若觀察結果正常，再逐步提高 v2 的比例。
+這種做法稱為灰度發布或 Canary Release。A/B 測試也會分流，目的是比較不同版本的表現。Nginx 可以依 upstream 權重分流，也可以用 Cookie、標頭或用戶端 IP 等資訊將用戶分到固定群組。例如 90% 流量仍然送到穩定版 v1，10% 流量送到新版本 v2。若觀察結果正常，再逐步提高 v2 的比例。
 
 灰度發布的重點不只是分流，而是分流後要能觀察與回滾。如果沒有監控，流量雖然被導到新版本，卻沒有人知道新版本是否變慢或出錯；如果沒有 rollback 計畫，發現問題後也無法快速切回穩定版。因此這個功能雖然可以由 Nginx 協助，但仍然需要搭配部署流程與監控系統。
 
@@ -253,7 +255,7 @@ rewrite 和 redirect 的差異在於：rewrite 偏向 Nginx 內部改寫請求�
 
 ### **Nginx 與 Apache**
 
-Apache HTTP Server 是非常老牌、成熟、功能完整的 Web Server。它的特色之一是模組生態與 `.htaccess`，也就是可以在特定目錄底下放設定檔，讓不同目錄擁有不同規則。這對早期共享主機很方便，因為同一台機器可能放了很多網站，站點擁有者未必能改整台 Web Server 的主設定檔，但可以改自己目錄裡的 `.htaccess`。
+Apache HTTP Server 是非常老牌、成熟、功能完整的 Web Server。它的特色之一是模組生態與 `.htaccess`，啟用後，可以在特定目錄底下放設定檔，讓不同目錄擁有不同規則。這對早期共享主機很方便，因為同一台機器可能放了很多網站，站點擁有者未必能改整台 Web Server 的主設定檔，但可以改自己目錄裡的 `.htaccess`。
 
 Nginx 的思路比較不一樣。Nginx 通常把設定集中在主設定檔或站台設定檔裡，由入口層統一管理規則。這種方式一開始看起來比較不彈性，但在 VPS、容器、反向代理、負載平衡這類部署情境下，反而比較乾淨：所有入口規則都集中在同一個地方，靜態檔案、TLS、proxy、cache、rate limit 都可以被一起整理。
 
@@ -263,7 +265,7 @@ Nginx 的思路比較不一樣。Nginx 通常把設定集中在主設定檔或�
 
 我特別把 Node.js server 放進來比較，是因為 Node.js 是我平常工作會用到的 runtime。嚴格來說，這裡也可以換成 Python、Go、Java 或其他後端服務；真正要比較的不是語言本身，而是「Application Server 已經能處理 HTTP request，為什麼前面還常常多放一層 Nginx？」
 
-Node.js 的確可以直接建立 HTTP server，也可以直接 listen `80` 或 `443` 對外服務。問題是，能做到不代表適合把所有入口責任都放在它身上。當網站開始需要 HTTPS 憑證、自動續期、靜態檔案快取、壓縮、舊網址轉址、同 domain 多服務路由、流量限制時，這些事情如果都塞進 Node.js，應用程式會慢慢混入很多和產品邏輯無關的基礎設施規則。
+Node.js 的確可以直接建立 HTTP 或 HTTPS server，並監聽 `80` 或 `443` 對外服務。問題是，能做到不代表適合把所有入口責任都放在它身上。當網站開始需要 HTTPS 憑證、自動續期、靜態檔案快取、壓縮、舊網址轉址、同 domain 多服務路由、流量限制時，這些事情如果都塞進 Node.js，應用程式會慢慢混入很多和產品邏輯無關的基礎設施規則。
 
 比較乾淨的分工是：Nginx 負責 public internet 入口，先處理網路邊界與傳輸層面的共通問題；Node.js server 負責應用程式真正關心的事情，例如登入、權限、訂單、付款、資料庫存取。這樣做不是因為 Node.js 比較弱，而是因為入口治理和商業邏輯原本就屬於不同層次。把它們分開，部署時比較好維護，未來要把單一 Node.js process 換成多個 instance、甚至換成別的語言服務，也比較不會牽動外部入口。
 
@@ -280,3 +282,8 @@ Node.js 的確可以直接建立 HTTP server，也可以直接 listen `80` 或 `
 - **[NGINX Content Caching](https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/)**
 - **[Apache HTTP Server Multi-Processing Modules](https://httpd.apache.org/docs/current/en/mpm.html)**
 - **[Node.js: Don't Block the Event Loop](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop)**
+- **[NGINX HTTPS 設定](https://nginx.org/en/docs/http/configuring_https_servers.html)**
+- **[NGINX 請求限流](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html#limit_req_status)**
+- **[NGINX Brotli 模組](https://github.com/google/ngx_brotli)**
+- **[Fetch Standard：CORS 與認證資訊](https://fetch.spec.whatwg.org/#cors-protocol-and-credentials)**
+- **[Google 搜尋中心：標準網址](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)**

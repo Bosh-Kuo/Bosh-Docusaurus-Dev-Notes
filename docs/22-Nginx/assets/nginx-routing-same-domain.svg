@@ -7,8 +7,17 @@
       <path d="M0,0 L0,6 L8,3 z" fill="#16a34a"/>
     </marker>
   </defs>
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 460"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect width="920" height="460" fill="#ffffff"/>
-  <text x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">同一個 Domain 下掛載多個應用</text>
+  <text class="notes-label-zh" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">同一個 Domain 下掛載多個應用</text>
+  <text class="notes-label-en" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Route Multiple Apps Under One Domain</text>
 
   <rect x="50" y="178" width="140" height="78" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
   <text x="120" y="211" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Client</text>
@@ -39,4 +48,5 @@
   <line x1="530" y1="207" x2="658" y2="191" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrowBlue)"/>
   <line x1="530" y1="243" x2="658" y2="283" stroke="#d97706" stroke-width="2" marker-end="url(#arrowGreen)"/>
   <line x1="530" y1="276" x2="658" y2="375" stroke="#64748b" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  </g>
 </svg>

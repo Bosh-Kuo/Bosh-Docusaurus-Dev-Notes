@@ -19,7 +19,7 @@
   <!-- Timeline Labels - positioned above timeline -->
   <text x="150" y="35" text-anchor="middle" fill="#718096" font-family="Arial, sans-serif" font-size="11">App Start</text>
   <text x="480" y="35" text-anchor="middle" fill="#718096" font-family="Arial, sans-serif" font-size="11">DI Container Ready</text>
-  <text x="810" y="35" text-anchor="middle" fill="#718096" font-family="Arial, sans-serif" font-size="11">Running</text>
+  <text x="810" y="35" text-anchor="middle" fill="#718096" font-family="Arial, sans-serif" font-size="11">HTTP Server Listening</text>
   
   <!-- Timeline base -->
   <line x1="150" y1="55" x2="810" y2="55" stroke="#4a5568" stroke-width="2"/>
@@ -56,16 +56,12 @@
   <!-- Row 3: bufferLogs - Best of both -->
   <text x="110" y="275" text-anchor="end" fill="#faf089" font-family="monospace" font-size="13" font-weight="bold">bufferLogs</text>
   
-  <!-- Buffered section -->
-  <rect x="150" y="260" width="330" height="30" rx="6" fill="#744210" opacity="0.6" stroke="#faf089" stroke-width="2" stroke-dasharray="5,3"/>
-  <text x="315" y="280" text-anchor="middle" fill="#faf089" font-family="monospace" font-size="11">Buffered</text>
-  
-  <!-- Winston after flush -->
-  <rect x="480" y="260" width="330" height="30" rx="6" fill="url(#winstonGrad)" opacity="0.8"/>
-  <text x="645" y="280" text-anchor="middle" fill="#fff" font-family="monospace" font-size="11">Winston ✓</text>
-  
-  <!-- Arrow showing flush -->
-  <path d="M430,275 Q455,275 475,275" fill="none" stroke="#faf089" stroke-width="2" marker-end="url(#arrow4)"/>
+  <!-- HTTP applications flush the buffer when the server starts listening -->
+  <rect x="150" y="260" width="660" height="30" rx="6" fill="#744210" opacity="0.6" stroke="#faf089" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="480" y="280" text-anchor="middle" fill="#faf089" font-family="monospace" font-size="11">Buffered</text>
+  <text x="796" y="250" text-anchor="end" fill="#faf089" font-family="Arial, sans-serif" font-size="11">Flush through Winston</text>
+  <path d="M762,275 L802,275" fill="none" stroke="#faf089" stroke-width="2" marker-end="url(#arrow4)"/>
+  <circle cx="810" cy="275" r="6" fill="#68d391"/>
   
   <!-- Icons: Best of both -->
   <text x="835" y="280" fill="#68d391" font-family="Arial, sans-serif" font-size="18">✓</text>

@@ -9,7 +9,7 @@ tags: [Docker]
 ---
 
 
-Docker 容器的設計初衷是隔離應用程序，在建構映像時便包含運行所需的所有依賴項，使其運行不受宿主機的環境影響。然而，有時候我們可能想要同步本地程式碼至容器內部，或將敏感資料如 API 密鑰以安全方式提供給容器。此時，Docker 的隔離性卻讓它無法直接存取宿主機的檔案資料，因此 Docker 提供了「掛載」功能，讓我們能在容器中方便地存取本地資料。
+Docker 容器的設計初衷是隔離應用程序，在建構映像時便包含運行所需的所有依賴項，使其運行不受宿主機的環境影響。然而，有時候我們可能想要同步本地程式碼至容器內部，或將本機設定檔提供給容器。此時，Docker 的隔離性卻讓它無法直接存取宿主機的檔案資料，因此 Docker 提供了「掛載」功能，讓我們能在容器中方便地存取本地資料。
 
 ## **兩種 Docker 檔案掛載方式：Volume 和 Bind Mount**
 
@@ -17,13 +17,13 @@ Docker 提供了兩種主要的掛載方式來實現本地與容器之間的資�
 
 ### **Docker Volume（資料卷）**
     
-Volume 是 Docker 針對「資料持久化」提供的解決方案，尤其適合需要長期保存的資料，像是資料庫檔案、應用程式設定等。當容器被刪除時，Volume 中的資料仍會保留，讓資料的管理更安全與穩定。
+Volume 是 Docker 針對「資料持久化」提供的解決方案，尤其適合需要長期保存的資料，像是資料庫檔案、應用程式設定等。刪除容器時，具名 Volume 中的資料仍會保留，除非另外刪除該 Volume。
 
 使用 Volume 有以下幾個好處：
 
-1. **自動管理**：Docker 會自動選擇存儲路徑，並進行優化，無需開發人員指定路徑。
+1. **自動管理**：Docker 會管理儲存位置，無需開發人員指定主機路徑。
 2. **跨容器共享**：同一個 Volume 可以被多個容器掛載，適合用於需要共享資料的情境，例如多個服務共用一組資料。
-3. **安全隔離**：Volume 的資料與主機系統隔離，即使資料意外刪除也不會直接影響到主機的檔案。
+3. **儲存位置獨立**：使用預設驅動程式時，Docker 會將資料放在專用的目錄，不必直接掛載主機上既有的應用程式目錄。
 
 以下為 Volume 的使用範例：
 
@@ -59,15 +59,15 @@ docker run -d -v /path/to/local/folder:/app/folder my_image
 | ------------ | -------------------- | -------------------- |
 | **管理方式** | 由 Docker 自動管理   | 需手動指定宿主機路徑 |
 | **適用環境** | 生產環境、資料持久化 | 開發環境、即時同步   |
-| **安全性**   | 更高的隔離性         | 依賴於宿主機檔案系統 |
+| **檔案位置** | 由 Docker 選定 | 由你指定主機上要提供給容器的檔案或目錄 |
 
-綜合來說，如果你的應用程式需要穩定的資料存取，且不需頻繁更新，**Volume** 是更好的選擇；而在開發和測試階段，當需要即時同步時，**Bind Mount** 則是更為高效的方法。
+綜合來說，如果資料由容器產生和使用，並且需要在容器重新建立後保留，通常可以選擇 **Volume**。如果需要讓容器與主機直接存取同一份檔案，例如開發和測試時共用原始碼，則可以使用 **Bind Mount**。
 
 ## **如何在 Docker 中實作 Bind Mount 掛載？**
 
 ### **在 `docker run` 指令中使用 `-v` 或 `--mount` 選項進行 Bind Mount**
 
-在 Docker 中，`-v` 和 `--mount` 都可以用來掛載本地檔案或目錄到容器內部。不過，這兩種方法在語法和使用情境上有些差異：
+在 Docker 中，`-v` 和 `--mount` 都可以用來掛載本地檔案或目錄到容器內部。來源路徑是以 Docker daemon 所在的主機為準。如果連線到遠端 daemon，不能透過 Bind Mount 存取 CLI 所在電腦的檔案。這兩種選項的語法和行為也不同：
 
 - **`-v` 簡便用法**：
     
@@ -83,7 +83,7 @@ docker run -d -v /path/to/local/folder:/app/folder my_image
     
 - **`--mount` 詳細控制**：
     
-    這種語法稍微複雜，但功能更強大，適合需要精細掛載控制的場景。值得注意的是，如果指定的路徑不存在，Docker 不會自動建立該目錄，這可以避免意外錯誤。
+    這種語法稍微複雜，但功能更強大，適合需要精細掛載控制的場景。值得注意的是，預設情況下，如果來源路徑不存在，Docker 會回報錯誤。若確實需要自動建立來源目錄，可以使用 `bind-create-src`。
     
     範例：
     
@@ -92,7 +92,7 @@ docker run -d -v /path/to/local/folder:/app/folder my_image
     ```
     
 
-> 建議：Docker 官方建議使用 `--mount`，因為它可以避免目錄不存在的情況，並且在掛載控制上更靈活、穩定，特別是適合生產環境中需要高度穩定的場景。
+> Docker 官方建議優先使用 `--mount`。它能明確寫出掛載類型、來源及目的地，且支援更多選項。預設遇到不存在的來源路徑就會報錯，有助於及早發現路徑寫錯的問題。
 > 
 
 ### **設定掛載檔案的權限：只讀與讀寫模式**
@@ -102,9 +102,9 @@ docker run -d -v /path/to/local/folder:/app/folder my_image
 如果希望容器內部的應用程式只能讀取檔案而無法修改，可以設置只讀模式（`ro`）。例如，掛載靜態資源或配置檔案時，使用只讀模式可避免誤操作。
 
 ```bash
-docker run -v ~/mycode:/app:ro my-image
+docker run -v "$HOME/mycode:/app:ro" my-image
 # 或者
-docker run --mount type=bind,source=~/mycode,target=/app,readonly my-image
+docker run --mount "type=bind,source=$HOME/mycode,target=/app,readonly" my-image
 ```
 
 在這種情況下，容器中的應用可以讀取 `/app` 內的檔案，但無法進行修改，適合用於需保護檔案不被更動的場景。
@@ -114,9 +114,9 @@ docker run --mount type=bind,source=~/mycode,target=/app,readonly my-image
 如果開發需求中允許容器修改本地資料夾，則可以設置讀寫模式（`rw`），這也是 Docker 預設的權限配置。讀寫模式在測試和開發中非常有用，能夠讓容器內的應用程式直接影響本地檔案。
 
 ```bash
-docker run -v ~/mycode:/app:rw my-image
+docker run -v "$HOME/mycode:/app:rw" my-image
 # 或者
-docker run --mount type=bind,source=~/mycode,target=/app rw my-image
+docker run --mount "type=bind,source=$HOME/mycode,target=/app" my-image
 ```
 
 這樣一來，本地的資料夾和容器之間可以雙向同步修改。這種模式非常適合需要不斷修改、測試的開發環境。
@@ -127,14 +127,14 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
 
 - **基本語法**
     
-    在 Docker Compose 中，掛載 Bind Mount 的基本語法如下：
+    在 Docker Compose 中，可以在服務的 `volumes` 欄位使用短語法。以本機的容器環境為例，相對的來源路徑以 Compose 檔案所在的目錄為準：
     
     ```yaml
     services:
-      [服務名稱]:
-        image: [image-name]
+      service-name:
+        image: image-name
         volumes:
-          - [本地路徑]:[容器內路徑]:[權限]
+          - "./host-path:/container-path:ro"
     ```
     
 - **例子 1：基本掛載範例**
@@ -142,7 +142,6 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
     假設我們有一個前端應用程式，程式碼放在本地的 `./frontend` 資料夾，開發過程中希望代碼變更能即時同步到容器。可以這樣配置：
     
     ```yaml
-    version: "3"
     services:
       frontend:
         image: node:latest
@@ -152,14 +151,13 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
         command: ["npm", "start"]
     ```
     
-    這樣的設定會將本地 `frontend` 資料夾掛載至容器內的 `/app` 路徑，容器中 Web 服務將會自動同步本地程式碼變更，非常適合開發環境的使用。
+    這樣的設定會將本地 `frontend` 資料夾掛載至容器內的 `/app` 路徑，主機端的程式碼變更會立即反映在容器的檔案系統。這個範例假設專案已備妥執行 `npm start` 所需的相依套件。網頁是否會自動重新載入，則取決於應用程式本身的監看設定。
     
 - **例子 2：多容器共享單一資料夾**
     
     如果有多個容器需要同時存取同一組靜態資原始檔（例如 `static-files`），可以設定如下：
     
     ```yaml
-    version: "3"
     services:
       frontend:
         image: nginx:latest
@@ -180,12 +178,11 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
     
     1. 將 `config` 資料夾掛載到容器的 `/app/config` 路徑，以讀取配置文件。
     2. 將 `logs` 資料夾掛載到 `/app/logs` 路徑，且允許容器記錄日誌。
-    3. 將 `.env` 文件掛載到 `/app/.env`，作為環境變量的來源。
+    3. 將 `.env` 文件掛載到 `/app/.env`，供應用程式自行讀取。掛載檔案本身不會設定容器的環境變數。
     
     在這種情況下，`docker-compose.yml` 配置可以這樣寫：
     
     ```yaml
-    version: "3"
     services:
       app:
         image: my-application-image
@@ -245,7 +242,7 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
 
 ### **使用 Docker Compose 挂載本地檔案**
 
-接下來，我們使用 Docker Compose 來實現相同的掛載效果。
+接下來，我們使用 Docker Compose 來實現相同的掛載效果。如果上一個範例的容器還在執行，請先用 `docker stop my-nginx` 停止它，以釋放主機的 `8080` 連接埠。
 
 1. **準備本地資料夾與檔案(同上)**
 2. 準備 Docker Compose 文件
@@ -253,7 +250,6 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
     接著，創建一個 `docker-compose.yml` 文件並填入以下內容：
     
     ```yaml
-    version: "3"
     services:
       web:
         image: nginx
@@ -267,7 +263,7 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
     
     - `services.web.image: nginx`：我們使用 Nginx 作為服務容器的基礎映像。
     - `services.web.ports: "8080:80"`：將本地的 8080 連接埠對應到容器的 80 連接埠。
-    - `services.web.volumes: ~/myapp:/usr/share/nginx/html:ro`：將當前目錄中的 `myapp` 資料夾掛載到容器的 `/usr/share/nginx/html` 路徑，並設為唯讀。
+    - `services.web.volumes: ~/myapp:/usr/share/nginx/html:ro`：將家目錄中的 `myapp` 資料夾掛載到容器的 `/usr/share/nginx/html` 路徑，並設為唯讀。
 3. **啟動 Docker Compose**
     
     在終端中執行以下指令來啟動服務：
@@ -280,7 +276,7 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
     
 4. **測試掛載效果**
     
-    和前面的 CLI 範例一樣，現在打開瀏覽器訪問 `http://localhost:8080`，應該會顯示 `index.html` 的內容「Hello, Docker」。這表明我們已經成功將本地資料夾掛載到容器中。
+    和前面的 CLI 範例一樣，現在打開瀏覽器訪問 `http://localhost:8080`，應該會顯示 `index.html` 最後儲存的內容。這表明我們已經成功將本地資料夾掛載到容器中。
     
 5. **修改本地檔案並檢查同步效果**
     
@@ -305,27 +301,28 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
 
 **解決方法：**
 
-- **調整主機文件夾的權限**：可以使用 `chmod` 命令來修改本地文件夾的權限，確保它可供容器讀取或寫入。例如：
+- **調整主機文件夾的權限**：可以用 `chmod` 調整主機端的檔案權限。以前面的公開網頁範例為例，Nginx 需要能進入目錄並讀取 `index.html`：
     
     ```bash
-    chmod -R 755 myapp
+    chmod a+rx "$HOME/myapp"
+    chmod a+r "$HOME/myapp/index.html"
     ```
     
-- **使用 `-user` 選項**：在啟動容器時，使用 `-user` 指定容器的使用者 ID 與主機一致，以避免權限衝突。這樣容器中的應用程式可以以正確的身份讀取和寫入掛載目錄。例如：
+- **使用 `--user` 選項**：如果映像支援以指定的 UID 和 GID 執行，可以用 `--user` 讓容器內的程序以與主機目前使用者相同的數值 ID 執行。實際可讀寫的範圍仍由主機檔案權限和掛載模式決定。例如：
     
     ```bash
-    docker run --user $(id -u):$(id -g) -v ~/myapp:/app my-image
+    docker run --user "$(id -u):$(id -g)" -v "$HOME/myapp:/app" my-image
     ```
     
 
 ### **2. 性能考量**
 
-在 Windows 和 MacOS 上，Docker 是透過虛擬機器（VM）來運行的，這會導致 Bind Mount 的文件存取速度比在 Linux 系統中慢。對於頻繁的文件讀寫，這種性能瓶頸可能會導致容器中的操作顯得遲緩。
+在 macOS 或 Windows 上以 Docker Desktop 執行 Linux 容器時，Docker daemon 在 Linux 虛擬機器（VM）中執行。若應用程式頻繁讀寫掛載的主機檔案，跨越主機與 VM 的存取成本可能比在 Linux 主機上更高。
 
 **最佳化建議：**
 
 - **使用同步文件共享**：在 Docker Desktop 中，有些版本提供了同步文件共享選項，可以加速虛擬機器中的文件讀寫，適合需要快速同步的場景。
-- **使用 Volume**：如果掛載的資料在使用過程中不需頻繁修改，建議使用 Docker Volume 代替 Bind Mount。Volume 在性能上更優，特別適合生產環境中的持久性資料儲存。
+- **使用 Volume**：如果資料不需要直接從主機檔案系統存取，可以考慮使用 Docker Volume。在 Docker Desktop 上，將資料留在 Linux VM 內可避免主機與 VM 之間的檔案共享開銷，尤其適合資料庫等頻繁讀寫的持久資料。
 - **減少掛載文件數量**：僅掛載開發過程中需要的特定文件或資料夾，避免不必要的文件掛載，能有效提高性能。
 
 ### **3. 問題排查**
@@ -339,6 +336,8 @@ docker run --mount type=bind,source=~/mycode,target=/app rw my-image
 - **Permission denied**：若看到此錯誤，請檢查掛載的文件或資料夾的讀寫權限，確保容器具備存取該路徑的權限。
 
 **掛載問題的 Debug 技巧：**
+
+以下指令使用前面的 `my-nginx` 容器。如果切換到 Compose 時已停止它，請先執行 `docker compose down` 釋放連接埠，再用 `docker start my-nginx` 啟動它。
 
 - **檢查容器內的掛載點內容**：使用以下指令進入容器並檢查掛載的目錄，以確保文件已正確掛載：
     

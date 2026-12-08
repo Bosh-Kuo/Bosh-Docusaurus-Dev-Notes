@@ -84,22 +84,22 @@ console.log(person.name); // Alice
 
 在 JavaScript 中，創建物件的方式有多種，其中最常見的是使用**物件字面量**和**建構函式**。**物件字面量**是一種簡單直觀的創建物件方式。通過直接定義物件的屬性和值，可以快速創建一個新的物件，如上面的範例所示。
 
-不過，其實在 JavaScript 內部，物件字面量仍然是通過內建的 `Object` 建構函式來創建物件的。換句話說，當你使用物件字面量創建物件時，JavaScript 引擎會在背後自動使用 `Object` 建構函式來完成這個過程。
+這個例子用物件字面量或 `new Object()` 都可以得到相同的屬性。兩種寫法建立的普通物件都繼承自 `Object.prototype`，但字面量本身不會呼叫 `Object` 建構函式。
 
 ```jsx
 const person = { name: 'Alice', age: 30 };
-// 相當於
-const person = new Object();
-person.name = 'Alice';
-person.age = 30;
+// 另一種寫法
+const anotherPerson = new Object();
+anotherPerson.name = 'Alice';
+anotherPerson.age = 30;
 ```
 
-類似於**物件字面量**，**陣列字面量**也是創建陣列的一種簡化方法。通過直接定義陣列的元素，可以快速創建一個新的陣列。同樣地，儘管陣列字面量是一種簡單的創建方式，但在 JavaScript 內部，實際上是使用了內建的 `Array` 建構函式來創建陣列。
+**陣列字面量**同樣可以直接列出元素來建立陣列。下面兩種寫法都會建立繼承自 `Array.prototype`、包含相同元素的陣列。字面量不會呼叫 `Array` 建構函式。
 
 ```jsx
 const numbers = [1, 2, 3];
-// 相當於
-const numbers = new Array(1, 2, 3);
+// 另一種寫法
+const anotherArray = new Array(1, 2, 3);
 ```
 
 ### **靜態成員與實例成員的差異**
@@ -155,9 +155,9 @@ bob.greet(); // "Hello, my name is Bob."
 
 ### **什麼是 F.prototype？**
 
-在 JavaScript 中，`F.prototype` 是一個特殊的屬性，通常被稱為「原型屬性」，他實際上是提供**共享方法和屬性**的物件，所有由 `new F()` 創建的新物件都會自動繼承 `F.prototype` 上的所有屬性和方法。
+在一般的建構函式 `F` 上，`F.prototype` 預設是一個提供**共享方法和屬性**的物件。當 `F.prototype` 是物件時，`new F()` 建立的新物件就會從它繼承屬性和方法。
 
-> 簡單來說，假設 object 是由 `new F()` 創建的物件實例，那麼 `object.__proto__` 即為`F.prototype`
+> 簡單來說，`new F()` 建立的物件，其 `Object.getPrototypeOf(object)` 會指向當時的 `F.prototype`。
 > 
 
 ```mermaid
@@ -215,7 +215,7 @@ console.log(alice.greet === bob.greet); // false
 
 alice.sayHi(); // "Hi, my name is Alice."
 bob.sayHi();   // "Hi, my name is Bob."
-console.log(alice.greet === bob.sayHi); // true
+console.log(alice.sayHi === bob.sayHi); // true
 ```
 
 ### **F.prototype 的預設值**
@@ -226,8 +226,7 @@ console.log(alice.greet === bob.sayHi); // true
 function F() {}
 
 // 檢查預設的 F.prototype 內容
-console.log(F.prototype); 
-// 輸出：{ constructor: F }
+console.log(F.prototype.constructor === F); // true
 ```
 
 由於`constructor` 屬性默認指向創建該物件的建構函式，因此我們可以透過以下方法來檢查或追蹤物件的來源建構函式
@@ -245,7 +244,7 @@ console.log(john.constructor);
 // 輸出：function Person(name) { this.name = name; }
 ```
 
-除此之外，我們還可以用 `constructor` 屬性來驗證先前提到的內容：當使用**物件字面量**和**陣列字面量**來創建物件和陣列時，JavaScript 內部確實是通過建構函式來完成這個過程。
+除此之外，也可以觀察**物件字面量**和**陣列字面量**從各自的原型繼承哪個 `constructor`。這個屬性反映的是原型上的值。
 
 ```jsx
 // 使用物件、陣列字面量來宣告變數
@@ -260,9 +259,9 @@ console.log(b.__proto__.constructor === Object); // true
 
 ### **修改 F.prototype**
 
-當我們修改 `F.prototype` 時，所有新創建的物件實例將會繼承新的原型屬性和方法。這使得我們可以在建構函式創建之後，動態地添加或修改方法和屬性。然而，這些修改不會影響到已經創建的物件實例，已創建的實例仍然會保留它們在創建時所繼承的原型屬性和方法。
+直接更改 `F.prototype` 上的屬性時，已建立的實例也會看到變更，因為它們仍指向同一個原型物件。
 
-修改 F.prototype 會導致新創建的物件實例與已創建的物件實例之間的原型鏈不同。新創建的實例將繼承**修改後的 F.prototype**，而已創建的實例仍然繼承**原始的 F.prototype**。這意味著新實例可以訪問修改後的屬性和方法，但已創建的實例無法訪問這些新添加或修改的屬性和方法。
+若把 `F.prototype` **換成另一個物件**，之後建立的實例就會用新物件作為原型，先前的實例仍沿用原先的原型。
 
 以下舉一個修改 F.prototype 範例來輔助理解：
 
@@ -281,7 +280,7 @@ Person.prototype.greet = function() {
 let alice = new Person('Alice');
 alice.greet(); // "Hello, my name is Alice."
 
-// 修改原型
+// 修改原型上的方法
 Person.prototype.greet = function() {
   console.log(`Hi, I'm ${this.name}.`);
 };
@@ -329,8 +328,7 @@ function Person(name) {
   this.name = name;
 }
 
-console.log(Person.prototype); 
-// 輸出：{ constructor: Person }
+console.log(Person.prototype.constructor === Person); // true
 ```
 
 ### **物件實例與 F.prototype 的關係**
@@ -381,7 +379,7 @@ console.log(alice instanceof Array);  // false
 
 ### **使用 F.prototype 模擬實現 instanceof**
 
-`instanceof` 知道原理之後，我們也可以來簡單模擬一下 instnaceof 在做的事，這樣可以讓我們更好地理解 `instanceof` 的內部工作原理：
+知道原理之後，我們也可以自己走一遍原型鏈，模擬一般建構函式的預設 `instanceof` 檢查：
 
 ```jsx
 function Person(name) {
@@ -392,13 +390,12 @@ let alice = new Person('Alice');
 
 // 模擬 instanceof 運作機制
 function myInstanceof(instance, constructor) {
-  let proto = instance.__proto__;
-  
-  // 已經找到達 prototype chain 的頂端(null)
-  if (!instance) return false;
-  
-  // 沒找到的話，繼續往上找
-  return instance.__proto__ === constructor.prototype ? true : myInstanceof(instance.__proto__, constructor);
+  if (Object(instance) !== instance) return false;
+
+  for (let proto = Object.getPrototypeOf(instance); proto !== null; proto = Object.getPrototypeOf(proto)) {
+    if (proto === constructor.prototype) return true;
+  }
+  return false;
 }
 
 console.log(myInstanceof(alice, Person)); // true
@@ -430,11 +427,11 @@ console.log(myInstanceof(alice, Array));  // false
 當使用 `new` 關鍵字調用建構函式時，JavaScript 會自動執行以下操作：
 
 1. 創建一個新的空物件。
-2. 將這個新物件的 `__proto__` 屬性設置為建構函式的 `prototype` 屬性。
+2. 將新物件的 `[[Prototype]]` 設為建構函式的 `prototype`。若後者不是物件，一般建構函式會使用 `Object.prototype`。
 3. 執行建構函式中的程式碼，並將 `this` 綁定到這個新物件上。
 4. 如果建構函式沒有顯示地返回其他物件，則自動返回這個新物件 (`this`)。
 
-知道 `new` 的原理後，我們可以自己寫一個 newObj function 來模擬 `new` 做的工作：
+知道原理後，我們可以寫一個 `newObj` 模擬一般建構函式的 `new`。這個例子用 `.apply()` 呼叫函式，所以適用於像 `Person` 這種可直接呼叫的函式。`class` 建構函式和 `new.target` 需要真正的建構呼叫。
 
 ```jsx
 function Person(name, age) {
@@ -446,20 +443,14 @@ Person.prototype.greet = function() {
 	console.log(`Hello, my name is ${this.name} and I am ${this.age} years old.`);
 }
 
-function newObj(Constructor, arguments) {
-  var o = new Object();
-  
-  // 讓 o 繼承原型鍊
-  o.__proto__ = Constructor.prototype;
-  
-  // 執行建構函式
-  Constructor.apply(o, arguments);
-  
-  // 回傳建立好的物件
-  return o;
+function newObj(Constructor, args) {
+  const prototype = Constructor.prototype;
+  const instance = Object.create(Object(prototype) === prototype ? prototype : Object.prototype);
+  const result = Constructor.apply(instance, args);
+  return Object(result) === result ? result : instance;
 }
 
-let alice = newObject(Person,['Alice', 30]);
+let alice = newObj(Person, ['Alice', 30]);
 alice.greet(); // "Hello, my name is Alice and I am 30 years old."
 
 ```
@@ -508,6 +499,8 @@ alice.greet(); // "Hello, my name is Alice and I am 30 years old."
 
 ## **Reference**
 
+- [ECMAScript：Object Initializer](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-object-initializer)
+- [ECMAScript：OrdinaryCreateFromConstructor](https://tc39.es/ecma262/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ordinarycreatefromconstructor)
 - [**@Javascript.info - F.prototype**](https://javascript.info/function-prototype)
 - [**[教學] JavaScript Prototype (原型) 的用法**](https://www.shubo.io/javascript-prototype/)
 - [**[教學] JavaScript new 運算子及建構函式的用法**](https://www.shubo.io/javascript-new/)

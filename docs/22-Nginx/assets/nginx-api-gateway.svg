@@ -10,8 +10,17 @@
       <path d="M0,0 L0,6 L8,3 z" fill="#16a34a"/>
     </marker>
   </defs>
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 470"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect width="920" height="470" fill="#ffffff"/>
-  <text x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">API Gateway：在入口層統一路徑與共通規則</text>
+  <text class="notes-label-zh" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">API Gateway：在入口層統一路徑與共通規則</text>
+  <text class="notes-label-en" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">API Gateway: Route Requests and Apply Shared Rules at the Edge</text>
 
   <rect x="50" y="190" width="140" height="76" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
   <text x="120" y="220" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Client</text>
@@ -43,4 +52,5 @@
   <line x1="564" y1="172" x2="692" y2="108" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
   <line x1="564" y1="228" x2="692" y2="214" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
   <line x1="564" y1="284" x2="692" y2="320" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+  </g>
 </svg>

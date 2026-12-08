@@ -40,7 +40,7 @@ tags: [開發工具, Git]
 Conventional Commit 的格式其實很簡單，看起來像這樣：
 
 ```
-<type>[optional scope]: <description>
+<type>[optional scope][!]: <description>
 
 [optional body]
 
@@ -193,11 +193,11 @@ Conventional Commit 和 [**Semantic Versioning**](https://semver.org/)（語意�
     
 3. **大小寫規範**
     
-    Commit Message 的 `type` 和 `scope` 建議使用小寫字母，以保持格式的一致性。唯有 `BREAKING CHANGE` 必須大寫，且後需接分號與空格。
+    Commit Message 的 `type` 和 `scope` 建議使用小寫字母，以保持格式的一致性。若使用 `BREAKING CHANGE` 頁腳，這個標記必須大寫，後面接冒號與空格。
     
 4. **`BREAKING CHANGE` 的規範**
     
-    當變更中包含破壞性更新（例如影響向後相容性），必須在頁腳中明確標註 `BREAKING CHANGE`，並描述破壞性改動的原因及影響。例如：
+    破壞性更新可在標題的冒號前加上 `!`，例如 `feat(api)!: require OAuth tokens`，也可在頁腳用 `BREAKING CHANGE:` 說明影響，或兩種方式並用。若只用 `!`，請在標題的描述中交代破壞性改動。頁腳範例如下：
     
     ```
     BREAKING CHANGE: user authentication now requires OAuth tokens

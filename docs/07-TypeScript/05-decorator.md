@@ -169,7 +169,7 @@ TypeScript 提供了五種 Decorator，分別可以裝飾不同的目標：
 
 ### **必要的 tsconfig.json 配置**
 
-由於 Decorator 是 TypeScript 的**實驗性功能**，預設是關閉的。我們必須在  `tsconfig.json`  中啟用它:
+本文的範例使用 TypeScript 早期實作的 **legacy decorators**。要使用這套語法，請在 `tsconfig.json` 中啟用 `experimentalDecorators`：
 
 ```json
 {
@@ -181,12 +181,12 @@ TypeScript 提供了五種 Decorator，分別可以裝飾不同的目標：
 }
 ```
 
-> 由於 Decorator 目前還在 TC39(JavaScript 標準委員會)的提案階段。TypeScript 提前實現了這個功能,但語法可能會隨著標準演進而改變。不過也不用擔心，主流框架(Angular、NestJS、TypeORM)都在使用，並且已經相當穩定。
+> TypeScript 5.0 起也支援較新的 decorator 語法，不必開啟 `experimentalDecorators`。兩套語法的型別檢查和編譯輸出不同，採用 legacy decorators 的 Angular、NestJS 或 TypeORM 範例仍需使用對應的舊版設定。
 
 :::warning[重要提醒]
 
-- 如果沒有啟用 `experimentalDecorators`,使用 Decorator 語法會報錯
-- 對於 Parameter Decorator,還需要安裝 `reflect-metadata` 套件(稍後會詳細說明)
+- 本文的 parameter decorator 使用 legacy 模式。新版 decorator 語法不支援裝飾參數，也不能搭配 `emitDecoratorMetadata`。
+- 後面的驗證範例會用 `reflect-metadata` 儲存驗證規則。Parameter decorator 本身不需要這個套件。
 
 :::
 
@@ -207,7 +207,7 @@ function ClassDecorator(constructor: Function) {
 ```mermaid
 graph LR
     A[定義 Class Decorator] --> B["使用 @Decorator 裝飾類別"]
-    B --> C[TypeScript 編譯時呼叫 Decorator]
+    B --> C[JavaScript 執行到類別定義時呼叫 Decorator]
     C --> D[Decorator 接收建構函數]
     D --> E[可以修改或替換類別]
 ```
@@ -234,8 +234,8 @@ class User {
 
 :::tip
 
-- Decorator 是在**類別定義時**執行，不是在創建實例時
-- 這意味著上面的  `console.log`  會在程式編譯時就執行，而不是  `new User()`  時
+- Decorator 會在 JavaScript **執行到類別定義時**呼叫。
+- 即使程式從未呼叫 `new User()`，執行到這個類別的定義時也會印出上面的訊息。
 
 :::
 

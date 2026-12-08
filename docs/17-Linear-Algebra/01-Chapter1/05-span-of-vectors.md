@@ -75,7 +75,7 @@ $$
 
 ### **兩個非平行向量的 Span：平面**
 
-如果 $\mathcal{S}$ 包含兩個**非平行**（non-parallel）的向量 $\mathbf{u}_1$ 和 $\mathbf{u}_2$，那麼：
+如果 $\mathcal{S}$ 由兩個**非零且非平行**（non-parallel）的向量 $\mathbf{u}_1$ 和 $\mathbf{u}_2$ 組成，那麼：
 
 $$
 \text{Span}\{\mathbf{u}_1, \mathbf{u}_2\} = \{c_1\mathbf{u}_1 + c_2\mathbf{u}_2 : c_1, c_2 \in \mathbb{R}\}
@@ -111,7 +111,7 @@ $$
 
 ### **平行向量的 Span：仍是直線**
 
-如果兩個向量是**平行**的（即其中一個是另一個的純量倍數），那麼它們的 Span 仍然只是一條直線。
+如果兩個向量是**平行**的，且至少有一個非零向量，那麼它們的 Span 仍然只是一條直線。兩個都是零向量時，Span 只包含零向量。
 
 **範例**：設 $\mathcal{S}_1 = \left\{\begin{bmatrix} 1 \\ -1 \end{bmatrix}\right\}$ 和 $\mathcal{S}_2 = \left\{\begin{bmatrix} 1 \\ -1 \end{bmatrix}, \begin{bmatrix} -2 \\ 2 \end{bmatrix}\right\}$
 
@@ -240,7 +240,7 @@ $$
 
 **分析**：$\mathcal{S}$ generates $\mathbb{R}^3$ $\Leftrightarrow$ 對於**任意** $\mathbf{v} \in \mathbb{R}^3$，$A\mathbf{x} = \mathbf{v}$ 都有解。
 
-設 $A = \begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & -2 \\ 0 & 0 & 1 & 1 \end{bmatrix}$，對任意 $\mathbf{v} \in \mathbb{R}^3$，求 $[A \mid \mathbf{v}]$ 的 RREF：
+設 $A = \begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & -2 \\ 0 & 0 & 1 & 1 \end{bmatrix}$。先把係數矩陣 $A$ 化成 RREF：
 
 $$
 R = \begin{bmatrix} 1 & 0 & 0 & 3 \\ 0 & 1 & 0 & -3 \\ 0 & 0 & 1 & 1 \end{bmatrix}
@@ -295,7 +295,7 @@ $$
 
 - **(a) ⇔ (b)**：根據 Span 的定義，$\mathbf{b} \in \text{Span}(\text{columns of } A)$ 等價於 $A\mathbf{x} = \mathbf{b}$ 有解
 - **(c) ⇔ (d)**：根據 rank 的定義
-- **(b) ⇒ (c)**：若 (b) 成立但 $\text{rank}(A) < m$，則 RREF 有全零列，取 $\mathbf{b} = \mathbf{e}_m$（第 $m$ 個標準基底向量）會導致矛盾
+- **(b) ⇒ (c)**：若 (b) 成立但 $\text{rank}(A) < m$，則 RREF 有全零列。取 $\mathbf{b}$ 使它在相同的可逆列運算後變成 $\mathbf{e}_m$（第 $m$ 個標準基底向量），則增廣矩陣的最後一列代表 $0=1$，與 (b) 矛盾
 - **(c) ⇒ (b)**：若 $\text{rank}(A) = m$，則 RREF 沒有全零列，所以不會出現 $[0 \; 0 \; \cdots \; 0 \mid d]$ 的矛盾列
 - **(d) ⇔ (e)**：根據 pivot position 的定義
 

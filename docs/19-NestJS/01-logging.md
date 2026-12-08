@@ -9,7 +9,7 @@ tags: [NestJS]
 ---
 
 :::note[版本資訊]
-本文內容基於 **NestJS v10** 撰寫，並適用於目前最新版本的 NestJS。Logger 的核心 API 在近期版本中保持穩定。
+本文範例以 **NestJS v10 與 v11** 共用的 Logger API 為主。`ConsoleLogger` 的前綴範例使用 v11。Winston 範例使用支援這兩個版本的 [`nest-winston` 1.10.2](https://github.com/gremo/nest-winston/tree/v1.10.2)。
 :::
 
 日誌（Logging）是後端開發中不可或缺的一環。無論是除錯、監控還是追蹤問題，一個設計良好的日誌系統都能讓開發事半功倍。NestJS 內建了一套簡潔的日誌機制，同時也提供了高度彈性讓開發者整合第三方日誌套件。
@@ -23,7 +23,7 @@ tags: [NestJS]
 
 ## **NestJS 內建 Logger**
 
-NestJS 內建的 `Logger` 類別位於 `@nestjs/common`，開箱即用，不需要額外安裝任何套件。它提供了五種日誌等級，並會在終端機以不同顏色呈現。對於大多數的開發場景來說，內建 Logger 已經足夠使用；只有當需要更進階的功能（如寫入檔案、傳送到遠端服務）時，才需要考慮第三方套件。
+NestJS 內建的 `Logger` 類別位於 `@nestjs/common`，開箱即用，不需要額外安裝任何套件。它提供了六種日誌等級，並會在終端機以不同顏色呈現。對於大多數的開發場景來說，內建 Logger 已經足夠使用；只有當需要更進階的功能（如寫入檔案、傳送到遠端服務）時，才需要考慮第三方套件。
 
 ### **基本使用方式**
 
@@ -69,10 +69,11 @@ export class UsersService {
 
 ### **日誌等級說明**
 
-NestJS 內建 Logger 提供五種日誌等級，從最嚴重到最詳細依序為：
+NestJS 內建 Logger 提供六種日誌等級，從最嚴重到最詳細依序為：
 
 | 等級      | 方法               | 用途說明                       |
 | :-------- | :----------------- | :----------------------------- |
+| `fatal`   | `logger.fatal()`   | 嚴重故障，例如應用程式無法繼續運作 |
 | `error`   | `logger.error()`   | 錯誤訊息，程式出現問題時使用   |
 | `warn`    | `logger.warn()`    | 警告訊息，潛在問題但不影響運作 |
 | `log`     | `logger.log()`     | 一般資訊，重要的業務流程紀錄   |
@@ -93,11 +94,11 @@ try {
   await this.dangerousOperation();
 } catch (error) {
   // highlight-next-line
-  this.logger.error('操作失敗', error.stack);
+  this.logger.error('操作失敗', error instanceof Error ? error.stack : undefined);
 }
 ```
 
-輸出結果會包含完整的 stack trace，方便追蹤問題：
+如果捕捉到的是含有 stack trace 的 `Error`，輸出會包含該 stack trace，方便追蹤問題：
 
 ```bash
 [Nest] 12345  - 12/24/2024, 2:30:01 PM   ERROR [UsersService] 操作失敗
@@ -125,7 +126,7 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     // highlight-start
-    // 只顯示 error, warn, log 等級的日誌
+    // 顯示 log、warn、error 與 fatal 等級的日誌
     logger: ['error', 'warn', 'log'],
     // highlight-end
   });
@@ -140,13 +141,13 @@ bootstrap();
 const app = await NestFactory.create(AppModule, {
   logger:
     process.env.NODE_ENV === 'production'
-      ? ['error', 'warn', 'log']              // 正式環境：只顯示重要訊息
-      : ['error', 'warn', 'log', 'debug', 'verbose'], // 開發環境：顯示全部
+      ? ['error', 'warn', 'log']              // 正式環境：顯示 log 和更嚴重的等級
+      : ['fatal', 'error', 'warn', 'log', 'debug', 'verbose'], // 開發環境：顯示全部
 });
 ```
 
 :::note[日誌等級的過濾邏輯]
-傳入的陣列代表「要顯示哪些等級」，而不是「最低等級」。舉例來說，如果只傳入 `['error']`，那就只會看到 error 等級的日誌，其他全部被過濾掉。這與 Winston 的 `level` 設定邏輯不同，需要特別注意。
+NestJS 會顯示陣列中列出的等級，以及比其中最嚴重的等級更嚴重的日誌。例如，`['error']` 會顯示 `error` 和 `fatal`。如果傳入 `['debug', 'error']`，沒有列出的 `log` 和 `warn` 仍會被過濾掉。Winston 的 `level` 則是設定單一門檻。
 :::
 
 ### **完全停用 Logger**
@@ -161,7 +162,7 @@ const app = await NestFactory.create(AppModule, {
 
 ### **自定義 ConsoleLogger 選項**
 
-NestJS 也提供了 `ConsoleLogger` 類別，可以透過建構子設定更細緻的選項。以下是幾個常用的設定：
+NestJS 也提供了 `ConsoleLogger` 類別，可以透過建構子設定更細緻的選項。例如，NestJS v11 可以自訂前綴：
 
 ```typescript title="src/main.ts"
 import { NestFactory } from '@nestjs/core';
@@ -173,7 +174,7 @@ async function bootstrap() {
     logger: new ConsoleLogger({
       // highlight-start
       prefix: 'MyApp',     // 自訂前綴，預設是 "Nest"
-      timestamp: true,     // 啟用時間戳記
+      timestamp: true,     // 顯示距上一條日誌的時間差
       logLevels: ['error', 'warn', 'log'],
       // highlight-end
     }),
@@ -183,7 +184,7 @@ async function bootstrap() {
 bootstrap();
 ```
 
-設定 `prefix: 'MyApp'` 後，日誌輸出會變成：
+設定 `prefix: 'MyApp'` 後，日誌開頭會改變。以下省略末尾的時間差：
 
 ```bash
 # 設定前（預設）
@@ -195,25 +196,31 @@ bootstrap();
 
 ### **啟用單條日誌的時間戳記**
 
-如果想在個別的 Logger 實體上啟用時間戳記，可以在建構子的第二個參數傳入 `{ timestamp: true }`。啟用後，每條日誌會顯示**與上一條日誌的時間差**：
+如果想在個別的 Logger 實體上啟用時間戳記，可以在建構子的第二個參數傳入 `{ timestamp: true }`。啟用後，每條文字日誌會顯示**與同一個行程中上一條 ConsoleLogger 文字日誌的時間差**，上一條日誌也可能來自另一個 Logger 實體：
 
 ```typescript
-private readonly logger = new Logger(MyService.name, { timestamp: true });
+import { Logger } from '@nestjs/common';
 
-// 使用方式
-this.logger.log('步驟一開始');
-// ... 一些耗時操作
-this.logger.log('步驟一完成');
+class MyService {
+  private readonly logger = new Logger(MyService.name, { timestamp: true });
+
+  runStep() {
+    // 使用方式
+    this.logger.log('步驟一開始');
+    // ... 一些耗時操作
+    this.logger.log('步驟一完成');
+  }
+}
 ```
 
-輸出結果會像這樣，注意最後的 `+125ms` 就是時間差：
+如果這兩條是最先輸出的日誌，結果會像這樣。第二行末尾的 `+125ms` 就是兩條日誌的時間差：
 
 ```bash
-[Nest] 12345  - 12/24/2024, 2:30:00 PM     LOG [MyService] 步驟一開始 +0ms
+[Nest] 12345  - 12/24/2024, 2:30:00 PM     LOG [MyService] 步驟一開始
 [Nest] 12345  - 12/24/2024, 2:30:00 PM     LOG [MyService] 步驟一完成 +125ms
 ```
 
-這個功能在分析效能瓶頸時特別有用，可以快速看出每個步驟花了多少時間，找出拖慢整體效能的環節。
+這個功能在分析效能瓶頸時特別有用，當相關的日誌連續出現時，可以快速看出哪個步驟花的時間最長。
 
 <br/>
 
@@ -243,6 +250,7 @@ export class MyCustomLogger implements LoggerService {
   // 選填的方法
   debug?(message: any, context?: string) { /* ... */ }
   verbose?(message: any, context?: string) { /* ... */ }
+  fatal?(message: any, context?: string) { /* ... */ }
   // highlight-end
 }
 ```
@@ -325,7 +333,7 @@ silly:   6  (最不嚴重)
 當設定 `level: 'info'` 時，代表 `info`（2）以及更嚴重的等級（`warn`=1、`error`=0）會被處理，而比 `info` 更不嚴重的等級（`http`=3、`debug`=5 等）會被過濾掉。
 
 :::info[與 NestJS Logger 的等級對應]
-NestJS 的 `log` 方法對應到 Winston 的 `info` 等級，`verbose` 對應到 Winston 的 `verbose`。這個對應關係在使用 `nest-winston` 時會自動處理，開發者不需要擔心。
+NestJS 的 `log` 方法對應到 Winston 的 `info` 等級，`verbose` 對應到 Winston 的 `verbose`。`nest-winston` 會自動處理這些對應。它也會轉發 `fatal`，但 Winston 預設的 npm 等級沒有 `fatal`。如果程式會呼叫 `logger.fatal()`，請使用包含 `fatal` 的等級設定。
 :::
 
 ### **Format：日誌要長什麼樣子**
@@ -386,7 +394,7 @@ const prodFormat = winston.format.combine(
 ### **安裝套件**
 
 ```bash
-npm install nest-winston winston
+npm install nest-winston@1.10.2 winston
 
 # 如果需要日誌檔案每日輪替功能
 npm install winston-daily-rotate-file
@@ -394,7 +402,7 @@ npm install winston-daily-rotate-file
 
 ### **使用 nestLike 格式**
 
-`nest-winston` 提供了一個非常實用的 `utilities.format.nestLike()` 函數，可以讓 Winston 的輸出格式**看起來跟 NestJS 內建 Logger 一模一樣**——包括彩色的日誌等級、中括號包住的 context、時間戳記等。
+`nest-winston` 提供了一個非常實用的 `utilities.format.nestLike()` 函數，可以讓 Winston 的輸出格式**維持 NestJS 內建 Logger 熟悉的風格**，包括彩色的日誌等級、中括號包住的 context 和時間戳記。
 
 ```typescript title="src/main.ts"
 import { NestFactory } from '@nestjs/core';
@@ -411,7 +419,7 @@ async function bootstrap() {
           format: winston.format.combine(
             winston.format.timestamp(),
             nestWinstonModuleUtilities.format.nestLike('MyApp', {
-              prettyPrint: true,   // 格式化 JSON 物件
+              prettyPrint: true,   // 讓結構化 metadata 更容易閱讀
               colors: true,        // 啟用彩色輸出
             }),
           ),
@@ -426,23 +434,24 @@ async function bootstrap() {
 bootstrap();
 ```
 
-使用 `nestLike` 後，輸出會長得像這樣，跟 NestJS 內建 Logger 的風格一致：
+使用 `nestLike` 後，輸出會長得像這樣。格式化時，Winston 的 `info` 會顯示為 NestJS 習慣的 `LOG`：
 
 ```bash
-[MyApp] 12345  - 12/29/2024, 4:30:00 PM     LOG [UsersService] 查詢所有使用者
-[MyApp] 12345  - 12/29/2024, 4:30:01 PM   ERROR [UsersService] 資料庫連線失敗
+[MyApp] 12345  12/29/2024, 4:30:00 PM     LOG [UsersService] 查詢所有使用者
+[MyApp] 12345  12/29/2024, 4:30:01 PM   ERROR [UsersService] 資料庫連線失敗
 ```
 
 `nestLike` 的第一個參數是 **App Name**（對應原本 `[Nest]` 的位置），第二個參數是選項物件：
 
 | 選項          | 說明                             | 預設值  |
 | :------------ | :------------------------------- | :------ |
-| `colors`      | 是否啟用彩色輸出                 | `true`  |
-| `prettyPrint` | 是否格式化 JSON 物件（多行顯示） | `false` |
+| `colors`      | 是否啟用彩色輸出                 | 未設定 `NO_COLOR` 時啟用 |
+| `prettyPrint` | 用 `util.inspect()` 格式化結構化 metadata | `true` |
 | `processId`   | 是否顯示 Process ID              | `true`  |
+| `appName`     | 是否顯示應用程式名稱             | `true` |
 
 :::tip[什麼時候該用 nestLike？]
-如果團隊已經習慣 NestJS 內建 Logger 的輸出格式，使用 `nestLike` 可以讓過渡到 Winston 時更加無痛——日誌格式看起來一樣，但底層已經是功能更強大的 Winston。
+如果團隊已經習慣 NestJS 內建 Logger 的輸出格式，使用 `nestLike` 可以讓過渡到 Winston 時更加無痛——輸出仍然維持熟悉的風格，底層則使用 Winston。
 :::
 
 ### **兩種註冊方式的差異**
@@ -453,13 +462,13 @@ bootstrap();
 
 從上圖可以看到三種策略的時間軸差異：
 
-1. **main.ts 註冊**：從 App 啟動開始就使用 Winston，可以捕獲所有日誌，但無法使用 DI
+1. **main.ts 註冊**：從 App 啟動開始就透過 Winston 處理 NestJS 日誌，但建立 Logger 時無法使用 DI
 2. **AppModule 註冊**：在 DI 容器準備好後才使用 Winston，但是啟動階段的日誌會用 NestJS 預設的 Logger
-3. **bufferLogs**：結合兩者優點，啟動時先暫存日誌，DI 準備好後再用 Winston 輸出
+3. **bufferLogs**：啟動時先暫存日誌，從 DI 取得 Winston 並掛載後，等 HTTP 伺服器開始監聽時再透過 Winston 補印
 
 ### **方式一：在 main.ts 註冊**
 
-這種方式可以捕獲到 **NestJS 啟動階段的所有日誌**，包括模組載入、依賴注入等訊息。
+這種方式可以捕獲到 **NestJS 啟動階段透過 `Logger` 發出的日誌**，包括模組載入、依賴注入等訊息。
 
 ```typescript title="src/main.ts"
 import { NestFactory } from '@nestjs/core';
@@ -489,7 +498,7 @@ async function bootstrap() {
 bootstrap();
 ```
 
-- **優點：** 可捕獲啟動階段的所有日誌，全域統一的日誌格式
+- **優點：** 可捕獲 NestJS 啟動階段的日誌，全域統一的日誌格式
 - **缺點：** 無法使用依賴注入（DI），無法使用 `ConfigService` 讀取環境變數
 
 ### **方式二：在 AppModule 註冊**
@@ -557,9 +566,9 @@ bootstrap();
 
 ### **最佳實踐：AppModule 註冊 + bufferLogs**
 
-方式二有一個小缺點：在 DI 容器初始化完成之前，NestJS 啟動階段的日誌（如模組載入、依賴注入過程）會使用預設的 ConsoleLogger 輸出，格式會與後續的 Winston 日誌不一致。
+方式二有一個小缺點：如果沒有暫存日誌，在掛載 Winston 之前，NestJS 啟動階段的日誌（如模組載入、依賴注入過程）會由預設的 `ConsoleLogger` 輸出，格式會與後續的 Winston 日誌不一致。
 
-如果**既想要使用 DI 功能**（如讀取 `ConfigService`），**又想要讓所有日誌都走 Winston**，可以加上 `bufferLogs: true`：
+如果**既想要使用 DI 功能**（如讀取 `ConfigService`），**又想要讓 NestJS 啟動階段的日誌走 Winston**，可以加上 `bufferLogs: true`：
 
 ```typescript title="src/main.ts"
 import { NestFactory } from '@nestjs/core';
@@ -572,7 +581,7 @@ async function bootstrap() {
     bufferLogs: true, // 暫存啟動階段的日誌
   });
 
-  // 掛載 Winston 為全域 Logger，暫存的日誌會一次補印出來
+  // 先掛載 Winston 為全域 Logger，供啟動日誌補印時使用
   // highlight-next-line
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
 
@@ -585,12 +594,12 @@ bootstrap();
 
 1. **`bufferLogs: true`**：告訴 NestJS 先把啟動時的日誌**暫存在記憶體**，不要輸出
 2. **`app.get(WINSTON_MODULE_NEST_PROVIDER)`**：從已經初始化完成的 DI 容器中取出 Winston 實體
-3. **`app.useLogger(...)`**：正式掛載為全域 Logger，這時剛剛暫存的日誌會**一次補印出來**，而且格式會與後續日誌一致
+3. **`app.useLogger(...)`**：正式掛載為全域 Logger。使用預設的自動補印設定時，`app.listen(...)` 會在 HTTP 伺服器開始監聽時透過 Winston 補印暫存日誌，格式會與後續日誌一致
 
 :::tip[為什麼可以直接用 new Logger()？]
 設定完 `app.useLogger()` 之後，在任何地方使用 `new Logger()` 都會自動走 Winston。這是因為 NestJS 內建的 `Logger` 類別其實是一個**代理（Proxy）**：
 
-- 沒有執行 `app.useLogger()` → 訊息傳給預設的 ConsoleLogger
+- 未設定自訂 Logger 時使用預設的 `ConsoleLogger`。若啟用了 `bufferLogs: true`，啟動階段的訊息會先暫存，等補印時再輸出
 - 執行了 `app.useLogger(winstonLogger)` → 訊息轉發給 Winston
 
 這個設計讓開發者可以在任何地方使用熟悉的 `new Logger()` 語法，不需要每次都注入 Logger。
@@ -625,14 +634,14 @@ export class UsersService {
 雖然程式碼看起來和使用內建 Logger 一模一樣，但因為已經設定了全域 Logger，這些日誌會自動走 Winston，這也是我個人比較偏好的方式。輸出結果會根據 Winston 的 format 設定而變化：
 
 ```bash
-# 假設使用開發環境的 format
+# 使用開發環境的 format，並開啟 debug 等級
 14:30:00 info [UsersService] 查詢所有使用者
 14:30:00 debug [UsersService] 取得 25 筆資料
 ```
 
 ### **方式二：注入 Winston 原生實體**
 
-如果需要使用 Winston 的原生 API（例如傳入額外的 metadata），可以直接注入 Winston 實體：
+如果需要使用 Winston 的原生 API（例如傳入額外的 metadata），可以直接注入 Winston 實體。先用 `forRoot()` 或 `forRootAsync()` 註冊 `WinstonModule`，才能使用這個注入 token：
 
 ```typescript title="src/users/users.service.ts"
 import { Injectable, Inject } from '@nestjs/common';
@@ -699,10 +708,9 @@ export const createWinstonConfig = (
 
   return {
     level: logLevel,
+    format: isDev ? devFormat : prodFormat,
     transports: [
-      new winston.transports.Console({
-        format: isDev ? devFormat : prodFormat,
-      }),
+      new winston.transports.Console(),
 
       // highlight-start
       // 正式環境才啟用檔案日誌
@@ -726,7 +734,7 @@ export const createWinstonConfig = (
 };
 ```
 
-開發環境的輸出會長這樣（彩色、易讀）：
+以 `logLevel` 設為 `debug` 為例，開發環境的輸出會長這樣（彩色、易讀）：
 
 ```
 14:30:00 info [UsersService] 查詢所有使用者

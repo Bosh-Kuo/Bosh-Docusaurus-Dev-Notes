@@ -322,7 +322,7 @@ Margin collapse 只在以下情況發生:
 
 ### **折疊規則**
 
-當 margin collapse 發生時:
+當兩個非負的 margin 折疊時，間距會取較大值:
 
 ```
 實際間距 = max(margin-bottom, margin-top)
@@ -333,7 +333,7 @@ Margin collapse 只在以下情況發生:
 - 僅在垂直方向(上下)的區塊級元素之間折疊，水平方向不受影響
 - 父元素與第一個/最後一個子元素也可能一起折疊
 - 元素之間只要被 padding、border、內容或 BFC/Flexbox/Grid 分隔就能阻止折疊
-- 折疊後的間距取多個值中的最大值
+- 如果所有 margin 都是非負值，折疊後的間距取其中的最大值
 
 :::
 

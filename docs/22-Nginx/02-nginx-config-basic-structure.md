@@ -109,7 +109,7 @@ http {
 真正的正式環境通常會再加上 `user`、`worker_processes`、`error_log`、`access_log`、`include mime.types`、`sendfile`、`gzip` 等設定。不過那些都可以視為在這個骨架上繼續補細節。初學時最重要的是先知道：Nginx 的 HTTP 規則不是散落在任意位置，而是有固定的層級。
 
 :::warning 常見錯誤：把 directive 放錯 context
-Nginx 對 directive 的位置很嚴格。例如 `server` block 必須放在 `http` block 裡，`location` block 必須放在 `server` block 裡。如果把整段 `server { ... }` 放到最外層，或把 `location { ... }` 直接 include 到 `http` 層，Nginx 會在啟動或 `nginx -t` 時回報類似 `directive is not allowed here` 的錯誤。
+Nginx 對 directive 的位置很嚴格。HTTP 的 `server` block 要放在 `http` 裡，`location` block 則放在 `server` 裡，或在允許巢狀的情況下放進另一個 `location`。如果把整段 `server { ... }` 放到最外層，或把 `location { ... }` 直接 include 到 `http` 層，Nginx 會在啟動或 `nginx -t` 時回報類似 `directive is not allowed here` 的錯誤。
 :::
 
 
@@ -146,7 +146,7 @@ events {
 }
 ```
 
-`worker_connections` 可以先理解成每個 worker process 可以同時處理的連線數上限。Nginx 之所以常被稱為高效能 Web Server，很大一部分和它的事件驅動模型有關。不過這篇的目標不是深入 Nginx event loop 或作業系統 I/O 模型，因此目前我們只需要記住一件事：**`events` 是連線處理層，不是網站路由層**。
+`worker_connections` 可以先理解成每個 worker process 可以同時開啟的連線數上限，包含用戶端連線與反向代理連到上游服務的連線。Nginx 之所以常被稱為高效能 Web Server，很大一部分和它的事件驅動模型有關。這篇先不深入 Nginx event loop 或作業系統 I/O 模型，記得 `events` 負責連線處理，網站路由則在 `http` 裡。
 
 也因為它不是網站路由層，所以一般部署靜態網站或反向代理時，很少需要一開始就修改 `events`。大多數情況下，保留預設值或只設定 `worker_connections` 就已經足夠。
 
@@ -201,7 +201,7 @@ server {
 
 這段設定不是在建立一台新的實體 server，也不是在建立一個新的 process。它是在告訴 Nginx：如果有 request 進到 port 80，且 Host header 對應 `example.com` 或 `www.example.com`，就使用這一組規則處理。
 
-因此，一個 server block 可以對應一個 domain，也可以對應一個 port，或作為某個 port 的預設網站。當同一台 VPS 上有多個網站時，通常會在同一個 `http` block 裡放多個 `server` block，讓 Nginx 根據 request 的入口資訊決定要套用哪一組。
+一個 server block 可以對應多個 domain、監聽多個 port，也可以作為特定 IP/port 的預設網站。當同一台 VPS 上有多個網站時，通常會在同一個 `http` block 裡放多個 `server` block，讓 Nginx 根據 request 的入口資訊決定要套用哪一組。
 
 ### **listen：先看請求進到哪個 IP 與 Port**
 
@@ -216,16 +216,18 @@ server {
 server {
     listen 443 ssl;
     server_name example.com;
+    ssl_certificate /etc/nginx/certs/example.com.crt;
+    ssl_certificate_key /etc/nginx/certs/example.com.key;
 }
 ```
 
-`listen 80` 表示這個 server block 參與 port 80 的 HTTP 流量處理。`listen 443 ssl` 則表示這個 server block 參與 port 443 的 HTTPS 流量處理，並且會啟用 SSL/TLS 相關處理。
+`listen 80` 表示第一個 server block 處理 port 80 的 HTTP 流量，`listen 443 ssl` 則在第二個 server block 的 port 443 啟用 TLS。要執行 HTTPS 範例，請把憑證和私鑰的路徑改成伺服器上實際存在的檔案。
 
 這裡有一個重要的順序：Nginx 不是先看 domain，再看 port。網路連線本身一定是先打到某個 IP 與 port，因此 Nginx 會先找到符合這個 listen socket 的候選 server blocks，再繼續看 `server_name`。
 
 ### **server_name：再看 Host Header 對應哪個 Domain**
 
-找到同一個 IP/port 的候選 server blocks 後，Nginx 會根據 request 裡的 `Host` header 選擇 `server_name` 相符的 server block。
+以一般 HTTP 請求為例，找到同一個 IP/port 的候選 server blocks 後，Nginx 會根據 request 裡的 `Host` header 選擇 `server_name` 相符的 server block。
 
 例如瀏覽器請求：
 
@@ -256,7 +258,7 @@ Nginx 會選到 `server_name blog.example.com;` 的那個 server block。
 
 ### **沒有匹配到 server_name 時會怎樣**
 
-如果同一個 port 底下沒有任何 `server_name` 匹配，Nginx 不會因此不知道怎麼辦，而是會把 request 交給該 IP/port 的 **default server**。
+以一般 HTTP 請求為例，如果對應 IP/port 的候選 server blocks 裡沒有任何 `server_name` 匹配，Nginx 會把 request 交給該 IP/port 的 **default server**。
 
 可以明確指定 default server：
 
@@ -268,9 +270,9 @@ server {
 }
 ```
 
-如果沒有使用 `default_server` 明確指定，Nginx 通常會使用同一個 listen address/port 中第一個出現的 server block 作為預設值。這也是為什麼實務上常常會刻意寫一個明確的 default server，避免陌生 Host header 意外落到正式網站。
+如果沒有使用 `default_server` 明確指定，Nginx 會使用同一個 listen address/port 中第一個出現的 server block 作為預設值。這也是為什麼實務上常常會刻意寫一個明確的 default server，避免陌生 Host header 意外落到正式網站。
 
-:::warning default server 是以 listen port 為單位
+:::warning[各個 listen address/port 都有自己的 default server]
 `default_server` 不是整台 Nginx 只有一個，而是跟特定 `listen` address/port 綁在一起。`listen 80 default_server;` 只處理 port 80 的預設流量，port 443 仍然需要自己的 default server 規則。
 :::
 
@@ -286,7 +288,7 @@ server {
 }
 ```
 
-我一開始以為 `_` 是 Nginx 的萬用字元，後來才發現這是個很常見的誤解。`server_name _;` 本身沒有特殊魔法，它只是放了一個正常情況下不會被真實 domain 使用的名稱，用來表達「這不是給任何正式 domain 用的 server block」。真正讓這個 server block 接住未匹配請求的，是 `listen 80 default_server;`，不是 `_`。
+我一開始以為 `_` 是 Nginx 的萬用字元，後來才發現這是個很常見的誤解。`server_name _;` 本身沒有特殊魔法，它只是放了一個正常情況下不會被真實 domain 使用的名稱，用來表達「這不是給任何正式 domain 用的 server block」。真正讓這個 server block 接住未匹配請求的，是 `listen 80 default_server;`。這裡的 `return 444` 會直接關閉連線，省略 HTTP 回應。
 
 
 ### **多 Domain 範例：同一台 Nginx 管多個網站**
@@ -356,7 +358,7 @@ server {
 當 request 是 `/assets/app.js`，可能由 `location /` 處理並回傳靜態檔案。當 request 是 `/api/users`，則會命中 `/api/`，並被轉發到後端服務。
 
 :::note
-location 的匹配對象是 URI path。`/api/users?page=1` 在做 location 選擇時，主要看的是 `/api/users`，query string 不會拿來決定 location。
+Nginx 會用正規化後的 URI path 選擇 location。以 `/api/users?page=1` 為例，location 匹配使用的是 `/api/users`，query string 不會參與。
 :::
 
 ### **Prefix Location：最常見的路徑前綴匹配**
@@ -399,11 +401,13 @@ location = / {
 
 ### **Regex Location：用正規表示式匹配一類路徑**
 
-Regex location 用 `~` 或 `~*` 表示：
+Regex location 用 `~` 或 `~*` 表示。以下 PHP 範例假設 port 9000 有 FastCGI 後端，server 層已設定網站根目錄，且有 Nginx 提供的 `fastcgi_params` 檔案：
 
 ```nginx
 location ~ \.php$ {
     fastcgi_pass 127.0.0.1:9000;
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
 }
 
 location ~* \.(jpg|jpeg|png|gif|webp)$ {
@@ -413,7 +417,7 @@ location ~* \.(jpg|jpeg|png|gif|webp)$ {
 
 `~` 是大小寫敏感的 regex match，`~*` 是大小寫不敏感的 regex match。Regex location 適合用來描述「一類路徑」，例如所有圖片副檔名、所有 `.php` 檔案、某些符合模式的 API path。
 
-不過 regex location 有一個需要特別記住的特性：**多個 regex location 會依照設定檔出現順序檢查，第一個匹配者勝出**。這和 prefix location 的「最長前綴勝出」不同，因此 regex 規則越多，越需要注意排列順序。
+不過 regex location 有一個需要特別記住的特性：**同一層的 regex location 會依照設定檔出現順序檢查，第一個匹配者勝出**。這和 prefix location 的「最長前綴勝出」不同，因此 regex 規則越多，越需要注意排列順序。
 
 ### **^~：保留 Prefix 結果並跳過 Regex**
 
@@ -429,7 +433,7 @@ location ~* \.(jpg|jpeg|png|gif)$ {
 }
 ```
 
-它的意思是：若 prefix location 被找到，Nginx 就會直接使用這個 prefix location，不再繼續檢查 regex location。
+在這些沒有巢狀 location 的範例裡，當**最長的匹配前綴**帶有 `^~` 時，Nginx 會直接使用這個 prefix location，跳過 regex 檢查。
 
 與一般 prefix location 的差別是：**一般 prefix location 被找到時，Nginx 不一定會立刻使用它，而是先把它暫存起來，接著還會繼續檢查 regex location**。如果後面的 regex 也命中，regex 可能會覆蓋剛剛找到的 prefix 結果。
 
@@ -463,7 +467,7 @@ location ~* \.png$ {
 
 ### **Location 優先順序整理**
 
-把前面的規則合在一起，Nginx 選 location 的順序可以整理成：
+把前面的規則合在一起，沒有巢狀 location，且只使用本文介紹的 exact、prefix 與 regex location 時，匹配順序可以整理成：
 
 | 順序 | 判斷階段           | 範例                                      | 行為                                                          |
 | ---- | ------------------ | ----------------------------------------- | ------------------------------------------------------------- |
@@ -500,22 +504,22 @@ https://example.com/api/users
 
 連線到達 Nginx 後，Nginx 才開始用設定檔判斷這個 request 應該交給哪一組規則。這也呼應前面提到的順序：網路層先決定 IP/port，HTTP 層才有 Host 與 path 可以用來分流。
 
-如果是 HTTPS，TLS handshake 階段還會牽涉 SNI（Server Name Indication），讓 Nginx 在加密連線建立時就知道 client 想連哪個 hostname，進而選擇合適憑證。未來有時間會再針對 Nginx 的 HTTPS 設定與觀念做詳細的筆記，關於 HTTPS 與 TLS 的細節，可以參考之前的 [HTTPS / TLS 原理筆記](../20-Networks/01-https-tls-principles.md)。
+如果是 HTTPS，HTTP request 之前會先進行 TLS handshake。用戶端可以透過 SNI（Server Name Indication）提供想連線的 hostname，讓 Nginx 選擇對應的憑證。TLS 建立後，Nginx 讀取 HTTP request 時仍可根據請求內的主機名稱選擇 server block。未來有時間會再針對 Nginx 的 HTTPS 設定與觀念做詳細的筆記，關於 HTTPS 與 TLS 的細節，可以參考之前的 [HTTPS / TLS 原理筆記](../20-Networks/01-https-tls-principles.md)。
 
 ### **Nginx 先選 Server Block，再選 Location Block**
 
-當 request 進到 Nginx 後，粗略流程可以想成：
+以接下來的一般 HTTP 範例來說，處理流程大致如下：
 
 ```text
-連到哪個 IP/port
+在本機的某個 IP/port 接收連線
     ↓
-找符合 listen 的 server blocks
+找到符合 listen 的 IP/port，先採用該 listener 的 default server
     ↓
-用 Host header / SNI 對 server_name
+用 Host header 比對 server_name
     ↓
-找不到就使用該 port 的 default server
+若沒有名稱匹配，沿用該 listener 的 default server
     ↓
-在選中的 server block 內，用 URI path 選 location
+若處理繼續到 location 匹配，則用 URI path 在選中的 server block 裡選 location
 ```
 
 以這份設定為例：
@@ -542,19 +546,19 @@ server {
 }
 ```
 
-若 request 是 `http://example.com/api/users`，Nginx 會先因為 port 80 找到這組候選 server blocks，再因為 Host 是 `example.com` 選中第二個 server block。接著在這個 server block 裡，`/api/users` 會比 `/` 更具體，因此選中 `location /api/`，最後轉發到 `127.0.0.1:3000`。
+若 request 是 `http://example.com/api/users`，Nginx 會先因為 port 80 找到這組候選 server blocks，再因為 Host 是 `example.com` 選中第二個 server block。接著在這個 server block 裡，`/api/` 是比 `/` 更長的匹配前綴，因此選中 `location /api/`，最後轉發到 `127.0.0.1:3000`。
 
 若 request 是 `http://unknown.example/api/users`，但 DNS 或某些網路設定仍讓流量打到這台 Nginx，Host header 不匹配 `example.com`，就會落到 port 80 的 default server，最後直接回 404。這就是 default server 常被用來擋掉陌生 Host 的原因。
 
 ### **選到 Location 之後會發生什麼**
 
-選到 location 之後，Nginx 才會執行該 location 裡的處理規則。常見結果可以分成幾類：
+Server 層的規則可能先執行。例如 default server 裡的 `return 404` 會直接結束請求，無須選擇 location。若有選到 location，常見的處理結果可以分成幾類：
 
 | 類型     | 常見 directive                        | 意義                     |
 | -------- | ------------------------------------- | ------------------------ |
 | 靜態檔案 | `root`、`index`、`try_files`          | 從檔案系統找檔案並回傳   |
 | 反向代理 | `proxy_pass`                          | 把 request 轉給後端服務  |
-| 重導     | `return 301`、`return 302`、`rewrite` | 告訴瀏覽器改去另一個 URL |
+| 重導     | `return 301`、`return 302`、用於重導的 `rewrite` | 告訴瀏覽器改去另一個 URL |
 | 錯誤處理 | `return 404`、`error_page`            | 回傳錯誤狀態或自訂錯誤頁 |
 
 由於本篇重點是理解「哪一段設定會被選到」。至於 `root` 和 `alias` 差在哪裡、`try_files` 如何支援 SPA routing、`proxy_pass` 的 URI 拼接規則、rewrite 和 redirect 的差異，這些未來如果有時間的話都值得再另外展開討論。
@@ -618,7 +622,7 @@ server {
 /host/nginx.conf -> /etc/nginx/nginx.conf
 ```
 
-這種做法彈性最大，因為 main、events、http 都能完全控制。但風險也比較高，因為一旦漏掉官方 image 原本需要的 `events {}`、`http {}`、`include /etc/nginx/conf.d/*.conf;` 或其他基本設定，容器可能啟動失敗，或某些預期中的設定不再被載入。
+這種做法彈性最大，因為 main、events、http 都能完全控制，也要自行提供完整設定。如果漏掉 `events {}`，Nginx 無法啟動；如果少了 `http {}` 或 `include /etc/nginx/conf.d/*.conf;`，原先預期的 HTTP 設定或站台檔案可能就不會被載入。
 
 第二種是只掛載站台設定：
 
@@ -645,7 +649,7 @@ flowchart LR
     A["主設定檔<br/>nginx.conf"] --> B["確認外層骨架<br/>main / events / http"]
     B --> C["追蹤 include<br/>conf.d / sites-enabled"]
     C --> D["找到 server block<br/>listen + server_name"]
-    D --> E["判斷入口是否命中<br/>port + Host"]
+    D --> E["判斷入口是否命中<br/>IP + port + Host"]
     E --> F["進入 location block<br/>URI path + priority"]
     F --> G["確認實際處理 directive<br/>root / proxy_pass / return / try_files"]
 

@@ -13,8 +13,17 @@
       <path d="M0,0 L0,6 L8,3 z" fill="#d97706"/>
     </marker>
   </defs>
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 470"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect width="920" height="470" fill="#ffffff"/>
-  <text x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Canary Release：少量流量先導到新版本觀察</text>
+  <text class="notes-label-zh" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Canary Release：少量流量先導到新版本觀察</text>
+  <text class="notes-label-en" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Canary Release: Start with a Small Share of Traffic</text>
 
   <rect x="62" y="174" width="150" height="92" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
   <text x="137" y="211" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Users</text>
@@ -39,5 +48,7 @@
   <line x1="566" y1="250" x2="680" y2="299" stroke="#d97706" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
 
   <rect x="188" y="386" width="544" height="42" rx="8" fill="#f1f5f9" stroke="#e2e8f0"/>
-  <text x="460" y="412" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">灰度發布必須搭配監控與 rollback，否則只是把風險分散出去</text>
+  <text class="notes-label-zh" x="460" y="412" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">灰度發布必須搭配監控與 rollback，否則只是把風險分散出去</text>
+  <text class="notes-label-en" x="460" y="412" font-size="11" fill="#475569" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Monitor the new version and be ready to roll back if something goes wrong.</text>
+  </g>
 </svg>

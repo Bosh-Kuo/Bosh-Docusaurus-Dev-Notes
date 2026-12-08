@@ -163,24 +163,24 @@ Zod 內建了許多常見格式的驗證器。在 v4 中，這些格式驗證也
 
 ```typescript
 // 常用格式
-z.string().email();                   // Email 格式
-z.string().url();                     // URL 格式
-z.string().uuid();                    // UUID 格式
-z.string().ip();                      // IPv4 或 IPv6
+z.email();                   // Email 格式
+z.url();                     // URL 格式
+z.uuid();                    // UUID 格式
+z.union([z.ipv4(), z.ipv6()]);                      // IPv4 或 IPv6
 
 // 識別碼格式
-z.string().nanoid();
-z.string().cuid();
-z.string().cuid2();
-z.string().ulid();
+z.nanoid();
+z.cuid();
+z.cuid2();
+z.ulid();
 
 // 日期時間格式
-z.string().datetime();                // ISO 8601 完整格式
-z.string().date();                    // YYYY-MM-DD
-z.string().time();                    // HH:mm:ss
+z.iso.datetime();                // ISO 8601 完整格式
+z.iso.date();                    // YYYY-MM-DD
+z.iso.time();                    // HH:mm:ss
 
 // 編碼格式
-z.string().base64();
+z.base64();
 ```
 
 ### **字串轉換**
@@ -198,9 +198,9 @@ z.string().toUpperCase();             // 轉大寫
 良好的錯誤訊息對使用者體驗至關重要。Zod 允許為每個驗證規則指定自訂訊息。
 
 ```typescript
-z.string().min(5, { message: "至少需要 5 個字元" });
-z.string().email({ message: "無效的 Email 格式" });
-z.string().url({ message: "無效的 URL" });
+z.string().min(5, { error: "至少需要 5 個字元" });
+z.email({ error: "無效的 Email 格式" });
+z.url({ error: "無效的 URL" });
 ```
 
 ---
@@ -232,7 +232,7 @@ z.number().safe();                    // 安全整數範圍
 ### **自訂錯誤訊息**
 
 ```typescript
-z.number().lte(100, { message: "數值不能超過 100" });
+z.number().lte(100, { error: "數值不能超過 100" });
 ```
 
 ---
@@ -259,19 +259,19 @@ type User = z.infer<typeof UserSchema>;
 
 ```typescript
 const UserWithEmail = UserSchema.extend({
-  email: z.string().email(),
+  email: z.email(),
 });
 ```
 
 ### **合併 (merge)**
 
-`.merge()` 用於合併兩個獨立的 object schema。當兩個 schema 有相同的 key 時，第二個 schema 的定義會覆蓋第一個。
+Zod v4 已將 `.merge()` 標為 deprecated。若要把另一個物件的欄位加進來，可以用 `.extend(Other.shape)`。同名欄位會採用傳入的定義，外層物件會保留原本的未知鍵處理方式。
 
 ```typescript
 const BaseUser = z.object({ name: z.string() });
 const WithAge = z.object({ age: z.number() });
 
-const User = BaseUser.merge(WithAge);
+const User = BaseUser.extend(WithAge.shape);
 // => { name: string; age: number }
 ```
 
@@ -310,7 +310,7 @@ const PartialName = UserSchema.partial({ name: true });
 
 ### **深層部分可選 (deepPartial)**
 
-當物件包含巢狀結構時，`.deepPartial()` 會遞迴地將所有層級的屬性都變為可選。
+Zod v4 已移除 `.deepPartial()`。要做巢狀更新，可以在需要的層級明確使用 `.partial()`。下例把 `address` 物件內的屬性和外層屬性都設為可選。
 
 ```typescript
 const user = z.object({
@@ -321,7 +321,9 @@ const user = z.object({
   }),
 });
 
-const deepPartialUser = user.deepPartial();
+const deepPartialUser = user.extend({
+  address: user.shape.address.partial(),
+}).partial();
 /*
 {
   name?: string;
@@ -351,11 +353,11 @@ const user = z.object({ name: z.string() });
 user.parse({ name: "john", extra: "ignored" }); // => { name: "john" }
 
 // 嚴格模式：拒絕未知鍵（適合需要精確控制的場景）
-const strictUser = z.object({ name: z.string() }).strict();
+const strictUser = z.strictObject({ name: z.string() });
 strictUser.parse({ name: "john", extra: "error" }); // throws ZodError
 
 // 保留未知鍵（適合需要透傳資料的場景）
-const looseUser = z.object({ name: z.string() }).passthrough();
+const looseUser = z.looseObject({ name: z.string() });
 looseUser.parse({ name: "john", extra: "kept" }); 
 // => { name: "john", extra: "kept" }
 ```
@@ -371,7 +373,7 @@ Zod 提供兩種等價的語法來定義陣列 schema。選擇哪種主要是風
 ```typescript
 const StringArray = z.array(z.string());
 // 或
-const StringArray = z.string().array();
+const StringArrayViaMethod = z.string().array();
 
 type StringArray = z.infer<typeof StringArray>; // string[]
 ```
@@ -433,7 +435,7 @@ variadicTuple.parse(["hello", 1, 2, 3]); // ✅
 ```typescript
 const stringOrNumber = z.union([z.string(), z.number()]);
 // 或使用更簡潔的語法
-const stringOrNumber = z.string().or(z.number());
+const stringOrNumberViaMethod = z.string().or(z.number());
 
 type StringOrNumber = z.infer<typeof stringOrNumber>; // string | number
 ```
@@ -504,7 +506,7 @@ FishEnum.options; // ["Salmon", "Tuna", "Trout"]
 
 ### **Native Enum**
 
-如果已經有 TypeScript 原生 enum，可以使用 `z.nativeEnum()` 來建立對應的 schema。
+如果已經有 TypeScript 原生 enum，Zod v4 可以直接傳給 `z.enum()`。這取代了舊版的 `z.nativeEnum()`。
 
 ```typescript
 enum Fruits {
@@ -512,7 +514,7 @@ enum Fruits {
   Banana = "banana",
 }
 
-const FruitEnum = z.nativeEnum(Fruits);
+const FruitEnum = z.enum(Fruits);
 type Fruit = z.infer<typeof FruitEnum>; // Fruits
 
 FruitEnum.parse("apple"); // ✅
@@ -607,14 +609,14 @@ schema.parse("hello"); // => 5
 
 ### **轉換中驗證**
 
-Transform 函式可以接收第二個參數 `ctx`（context），這是一個包含 `addIssue()` 方法的物件，可以在轉換過程中新增驗證錯誤。這種模式常用於需要同時驗證和轉換的複雜場景。
+Transform 函式可以接收第二個參數 `ctx`（context），並透過 `ctx.issues.push()` 在轉換時回報驗證錯誤。這種模式常用於需要同時驗證和轉換的複雜場景。
 
 ```typescript
 const numberInString = z.string().transform((val, ctx) => {
-  const parsed = parseInt(val);
+  const parsed = parseInt(val, 10);
   if (isNaN(parsed)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+    ctx.issues.push({
+      code: "custom",
       message: "Not a number",
     });
     return z.NEVER; // 特殊符號，表示提前結束
@@ -647,7 +649,7 @@ castToString.parse(123); // => "123"
 
 ```typescript
 const nonEmptyString = z.string().refine((val) => val.length > 0, {
-  message: "String cannot be empty",
+  error: "String cannot be empty",
 });
 
 // 物件層級驗證：跨欄位驗證
@@ -657,7 +659,7 @@ const passwordForm = z
     confirm: z.string(),
   })
   .refine((data) => data.password === data.confirm, {
-    message: "Passwords don't match",
+    error: "Passwords don't match",
     path: ["confirm"], // 指定錯誤應該顯示在哪個欄位
   });
 ```
@@ -670,9 +672,9 @@ const passwordForm = z
 const uniqueArray = z.array(z.string()).superRefine((val, ctx) => {
   if (val.length > 3) {
     ctx.addIssue({
-      code: z.ZodIssueCode.too_big,
+      code: "too_big",
       maximum: 3,
-      type: "array",
+      origin: "array",
       inclusive: true,
       message: "Too many items",
     });
@@ -680,7 +682,7 @@ const uniqueArray = z.array(z.string()).superRefine((val, ctx) => {
 
   if (val.length !== new Set(val).size) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       message: "No duplicates allowed",
     });
   }
@@ -695,7 +697,7 @@ const uniqueArray = z.array(z.string()).superRefine((val, ctx) => {
 
 ### **ZodError 結構**
 
-`ZodError` 包含一個 `issues` 陣列，每個 issue 都有詳細的錯誤資訊，包括錯誤代碼、預期型別、實際型別、路徑和訊息。
+`ZodError` 包含一個 `issues` 陣列，每個 issue 都有詳細的錯誤資訊，包括錯誤代碼、路徑和訊息。其他欄位依錯誤種類而定，如 `invalid_type` 的預期型別。
 
 ```typescript
 try {
@@ -708,16 +710,14 @@ try {
       {
         code: 'invalid_type',
         expected: 'string',
-        received: 'number',
         path: ['username'],
-        message: 'Expected string, received number'
+        message: 'Invalid input: expected string, received number'
       },
       {
         code: 'invalid_type',
         expected: 'number',
-        received: 'string',
         path: ['age'],
-        message: 'Expected number, received string'
+        message: 'Invalid input: expected number, received string'
       }
     ]
     */
@@ -727,37 +727,40 @@ try {
 
 ### **格式化錯誤 (format)**
 
-`.format()` 將錯誤轉換為巢狀物件結構，方便與 UI 元件整合。每個欄位的錯誤都放在 `_errors` 陣列中。
+`z.treeifyError()` 將錯誤整理成對應 schema 的巢狀物件，方便 UI 顯示。每個節點的訊息放在 `errors` 陣列，可以用 `properties` 或 `items` 繼續往下找。
 
 ```typescript
-const result = UserSchema.safeParse({ username: 42 });
+const result = UserSchema.safeParse({ username: 42, age: 25 });
 
 if (!result.success) {
-  const formatted = result.error.format();
+  const formatted = z.treeifyError(result.error);
   /*
   {
-    username: { _errors: ['Expected string, received number'] }
+    errors: [],
+    properties: {
+      username: { errors: ['Invalid input: expected string, received number'] }
+    }
   }
   */
   
-  formatted.username?._errors; // ['Expected string, received number']
+  formatted.properties?.username?.errors; // ['Invalid input: expected string, received number']
 }
 ```
 
 ### **扁平化錯誤 (flatten)**
 
-`.flatten()` 將錯誤轉換為更簡單的兩層結構，適合表單驗證場景。`formErrors` 包含頂層錯誤，`fieldErrors` 包含各欄位的錯誤。
+ `z.flattenError()` 將錯誤轉換為更簡單的兩層結構，適合表單驗證場景。`formErrors` 包含頂層錯誤，`fieldErrors` 包含各欄位的錯誤。
 
 ```typescript
-const result = UserSchema.safeParse({ username: 42 });
+const result = UserSchema.safeParse({ username: 42, age: 25 });
 
 if (!result.success) {
-  const flattened = result.error.flatten();
+  const flattened = z.flattenError(result.error);
   /*
   {
     formErrors: [],
     fieldErrors: {
-      username: ['Expected string, received number']
+      username: ['Invalid input: expected string, received number']
     }
   }
   */
@@ -773,7 +776,7 @@ Zod 提供多種方式自訂錯誤訊息，從簡單的字串到能夠存取錯�
 z.string().min(5, "至少需要 5 個字元");
 
 // 使用物件
-z.string().min(5, { message: "至少需要 5 個字元" });
+z.string().min(5, { error: "至少需要 5 個字元" });
 
 // 使用函式（可存取錯誤詳情）
 z.string().min(5, {
@@ -785,7 +788,7 @@ z.string().min(5, {
 
 ## **唯讀 (Readonly)**
 
-`.readonly()` 將 schema 的推導型別標記為唯讀，這有助於在編譯期防止意外的資料修改。
+`.readonly()` 將 schema 的推導型別標記為唯讀，這有助於在編譯期防止意外的資料修改。執行時也會對解析結果呼叫 `Object.freeze()`，這是淺層凍結。
 
 ```typescript
 z.object({ name: z.string() }).readonly();
@@ -835,12 +838,14 @@ const mySchema = z.object({
 
 z.toJSONSchema(mySchema);
 // => {
+//   $schema: "https://json-schema.org/draft/2020-12/schema",
 //   type: "object",
 //   properties: {
 //     name: { type: "string" },
 //     age: { type: "number" },
 //   },
 //   required: ["name", "age"],
+//   additionalProperties: false,
 // }
 ```
 
@@ -870,7 +875,7 @@ const User = z.object({
 const ExtendedUser = BaseUser.extend({ email: z.string() });
 
 // ❌ 不推薦
-const ExtendedUser = z.intersection(BaseUser, z.object({ email: z.string() }));
+const IntersectedUser = z.intersection(BaseUser, z.object({ email: z.string() }));
 ```
 
 ### **善用 Discriminated Union**
@@ -885,7 +890,7 @@ const Result = z.discriminatedUnion("type", [
 ]);
 
 // ❌ 效能較差：使用一般 union
-const Result = z.union([
+const ResultWithUnion = z.union([
   z.object({ type: z.literal("success"), data: z.string() }),
   z.object({ type: z.literal("error"), code: z.number() }),
 ]);
@@ -897,9 +902,9 @@ const Result = z.union([
 
 ```typescript
 // 定義基礎 schema
-const EmailSchema = z.string().email();
+const EmailSchema = z.email();
 const PasswordSchema = z.string().min(8);
-const TimestampSchema = z.string().datetime();
+const TimestampSchema = z.iso.datetime();
 
 // 組合使用
 const UserSchema = z.object({
@@ -923,10 +928,10 @@ const ApiResponseSchema = z.object({
   data: z.object({
     users: z.array(
       z.object({
-        id: z.string().uuid(),
+        id: z.uuid(),
         name: z.string().min(1),
-        email: z.string().email(),
-        createdAt: z.string().datetime(),
+        email: z.email(),
+        createdAt: z.iso.datetime(),
       })
     ),
   }),
@@ -944,10 +949,10 @@ const json = await response.json();
 
 const result = ApiResponseSchema.safeParse(json);
 if (result.success) {
-  console.log(result.data.data.users[0].name); // string
+  console.log(result.data.data.users[0]?.name); // string | undefined
   console.log(result.data.meta.total);         // number
 } else {
-  console.log(result.error.flatten());
+  console.log(z.flattenError(result.error));
   // { formErrors: [], fieldErrors: { ... } }
 }
 ```
@@ -958,7 +963,7 @@ if (result.success) {
 
 ```typescript
 const LoginFormSchema = z.object({
-  email: z.string().email("請輸入有效的 Email"),
+  email: z.email("請輸入有效的 Email"),
   password: z.string().min(8, "密碼至少需要 8 個字元"),
   rememberMe: z.boolean().default(false),
 });
@@ -971,19 +976,19 @@ if (result.success) {
   console.log(result.data);
   // { email: "test@example.com", password: "12345678", rememberMe: false }
 } else {
-  console.log(result.error.flatten().fieldErrors);
+  console.log(z.flattenError(result.error).fieldErrors);
   // { email: ["請輸入有效的 Email"], password: ["密碼至少需要 8 個字元"] }
 }
 
 // 跨欄位驗證範例
 const RegisterFormSchema = z
   .object({
-    email: z.string().email(),
+    email: z.email(),
     password: z.string().min(8),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "密碼不一致",
+    error: "密碼不一致",
     path: ["confirmPassword"],
   });
 
@@ -993,7 +998,9 @@ const registerResult = RegisterFormSchema.safeParse({
   confirmPassword: "87654321",
 });
 
-console.log(registerResult.error?.flatten().fieldErrors);
+if (!registerResult.success) {
+  console.log(z.flattenError(registerResult.error).fieldErrors);
+}
 // { confirmPassword: ["密碼不一致"] }
 ```
 
@@ -1005,7 +1012,7 @@ console.log(registerResult.error?.flatten().fieldErrors);
 const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]),
   PORT: z.coerce.number().default(3000),
-  DATABASE_URL: z.string().url(),
+  DATABASE_URL: z.url(),
   API_KEY: z.string().min(1),
 });
 
@@ -1026,7 +1033,7 @@ type Literal = z.infer<typeof literalSchema>;
 type Json = Literal | { [key: string]: Json } | Json[];
 
 const jsonSchema: z.ZodType<Json> = z.lazy(() =>
-  z.union([literalSchema, z.array(jsonSchema), z.record(jsonSchema)])
+  z.union([literalSchema, z.array(jsonSchema), z.record(z.string(), jsonSchema)])
 );
 
 // 使用範例

@@ -7,8 +7,17 @@
       <path d="M0,0 L0,6 L8,3 z" fill="#16a34a"/>
     </marker>
   </defs>
+  <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 920 520"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <rect width="920" height="520" fill="#ffffff"/>
-  <text x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Nginx 負載平衡策略</text>
+  <text class="notes-label-zh" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Nginx 負載平衡策略</text>
+  <text class="notes-label-en" x="460" y="34" font-size="17" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Nginx Load Balancing Strategies</text>
 
   <rect x="52" y="200" width="130" height="72" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
   <text x="117" y="229" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Incoming</text>
@@ -37,12 +46,16 @@
   <g font-family="system-ui, -apple-system, sans-serif">
     <rect x="74" y="405" width="220" height="62" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
     <text x="184" y="430" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">round-robin</text>
-    <text x="184" y="450" font-size="10" fill="#475569" text-anchor="middle">依序輪流分配，預設策略</text>
+    <text class="notes-label-zh" x="184" y="450" font-size="10" fill="#475569" text-anchor="middle">依序輪流分配，預設策略</text>
+    <text class="notes-label-en" x="184" y="450" font-size="10" fill="#475569" text-anchor="middle">Take turns across backends (default)</text>
     <rect x="350" y="405" width="220" height="62" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
     <text x="460" y="430" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">least_conn</text>
-    <text x="460" y="450" font-size="10" fill="#475569" text-anchor="middle">優先交給連線數較少的後端</text>
+    <text class="notes-label-zh" x="460" y="450" font-size="10" fill="#475569" text-anchor="middle">優先交給連線數較少的後端</text>
+    <text class="notes-label-en" x="460" y="450" font-size="10" fill="#475569" text-anchor="middle">Prefer fewer active connections</text>
     <rect x="626" y="405" width="220" height="62" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
     <text x="736" y="430" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">ip_hash</text>
-    <text x="736" y="450" font-size="10" fill="#475569" text-anchor="middle">同一 Client IP 盡量固定後端</text>
+    <text class="notes-label-zh" x="736" y="450" font-size="10" fill="#475569" text-anchor="middle">同一 Client IP 盡量固定後端</text>
+    <text class="notes-label-en" x="736" y="450" font-size="10" fill="#475569" text-anchor="middle">Client IP affinity when possible</text>
+  </g>
   </g>
 </svg>

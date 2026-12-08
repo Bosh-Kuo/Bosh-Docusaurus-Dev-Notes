@@ -44,7 +44,7 @@ tags: [Javascript]
 
 JavaScript 的 `this` 最大的特點在於：
 
-> **`this` 的值並不是在「函式定義時」決定的，而是在「函式執行時」根據呼叫方式動態決定的。**
+> **普通函式的 `this` 取決於呼叫方式。箭頭函式的 `this` 則沿用外層作用域。**
 > 
 
 這種彈性雖然賦予了 JavaScript 很大的自由度，但也讓 `this` 變得複雜且容易出錯。
@@ -89,7 +89,7 @@ console.log(myCar.getName()); // Tesla
 然而，在 JavaScript 中，`this` 並不局限於物件或類別內，它可以出現在任何地方！
 
 - **在函式中**，`this` 可能是全域物件（`window` 或 `global`）。
-- **在事件處理函式中**，`this` 指向觸發事件的元素。
+- **普通函式作為 DOM 事件處理函式時**，`this` 指向目前正在處理事件的元素（`event.currentTarget`）。
 - **在 `setTimeout`、箭頭函式等情境下**，`this` 的行為又不一樣了。
 
 我們來看一個例子：
@@ -129,7 +129,7 @@ hello(); // undefined
 
 ## **`this`的指向規則**
 
-前面我們有提到，在 JavaScript 中，`this` 的值**不是在函式定義時決定的**，而是根據 **「函式執行時的呼叫方式」** 動態決定的，這是理解 `this` 的核心關鍵。在判斷 this 值時，我們需要時刻記住一個核心原則：
+前面提到，普通函式的 `this` 是根據**呼叫方式**決定的。只要先找到呼叫它的地方，就有線索了：
 > **要看 `this`，就看「誰，在哪裡呼叫了這個函式」**
 
 ### **全域環境中的 `this`**
@@ -144,12 +144,12 @@ console.log(this);
 
 **結果：**
 
-1. **瀏覽器環境**：`this` 指向 `window` 物件。
-2. **Node.js 環境**：`this` 指向 `global` 物件（模組作用域則是 `{}`）。
+1. **瀏覽器**：傳統 script 的頂層 `this` 是 `window`，ES module 則是 `undefined`。
+2. **Node.js**：CommonJS 檔案的頂層 `this` 是 `module.exports`（預設是 `{}`），ES module 則是 `undefined`。
 
 ### **一般函式中的 `this`**
 
-當函式**不是物件方法**，而是單獨呼叫時，`this` 的值取決於是否處於「嚴格模式」。
+當我們單獨呼叫普通函式時，`this` 的值取決於函式本身是否使用嚴格模式。
 
 **範例：**
 
@@ -231,7 +231,7 @@ obj.sayName();
 
 ### **setTimeout 中的 `this`**
 
-在 `setTimeout` 中，回呼函式的 `this` 取決於它是**普通函式**還是**箭頭函式**。
+在瀏覽器中，`setTimeout` 會替**普通函式**回呼設定 `this`。**箭頭函式**則沿用外層的 `this`。
 
 **範例：**
 
@@ -240,7 +240,7 @@ const obj = {
   name: 'Alice',
   sayName() {
     setTimeout(function() {
-      console.log(this.name);
+      console.log(this === window); // true
     }, 1000);
   }
 };
@@ -250,7 +250,7 @@ obj.sayName();
 
 **結果：**
 
-- 由於回呼函式是普通函式，`this` 在非嚴格模式下會指向 `window`，輸出 `undefined`。
+- 瀏覽器呼叫這個普通函式時，以 `window` 作為 `this`，所以會印出 `true`。[HTML 規格的計時器章節](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers)
 
 **解決方法：使用箭頭函式**：
 
@@ -264,7 +264,7 @@ setTimeout(() => {
 
 ### **事件處理中的 `this`**
 
-當函式用作 DOM 事件處理時，`this` 指向觸發事件的元素。
+用 `addEventListener` 註冊普通函式時，DOM 會把 `this` 設為 `event.currentTarget`，也就是這個監聽器註冊的元素。[DOM 規格的事件派送章節](https://dom.spec.whatwg.org/#concept-event-listener-invoke)
 
 **範例：**
 
@@ -273,7 +273,7 @@ const button = document.createElement('button');
 button.innerText = 'Click me';
 
 button.addEventListener('click', function() {
-  console.log(this); // 指向觸發事件的元素
+  console.log(this); // 指向註冊監聽器的元素
 });
 
 document.body.appendChild(button);
@@ -291,7 +291,7 @@ button.addEventListener('click', () => {
 });
 ```
 
-- 箭頭函式會繼承定義時的 `this`，在這裡指向全域物件（`window`）。
+- 這個箭頭函式沿用定義處的 `this`。若在瀏覽器的傳統 script 頂層執行，它就會是 `window`。
 
 
 <br/>
@@ -324,13 +324,13 @@ extracted(); // undefined
 這時候我們可以使用 **`call`**、**`apply`** 或 **`bind`** 來手動指定 `this`。
 
 - `call`、`apply`皆回傳 function 執行結果
-- `bind` 方法回傳的則是綁定 this 後的**原函數**
+- `bind` 回傳一個綁定 `this` 的**新函式**
 
 ### **`call()` 方法**
 
 **語法：**
 
-`function.call(this, arg1, arg2..., argn)`
+`fn.call(thisArg, arg1, arg2, ...argN)`
 
 - `thisArg`：指定 `this` 的值。
 - `arg1, arg2, ...`：傳給函式的參數，依序傳遞。
@@ -353,10 +353,10 @@ greet.call(person, 'Hello', '!'); // Hello, Alice!
 
 **語法：**
 
-`function.apply(this, [arg1, arg2..., argn])`
+`fn.apply(thisArg, argsArray)`
 
 - `thisArg`：指定 `this` 的值。
-- `[argsArray]`：參數以**陣列**的形式傳入。
+- `argsArray`：參數以陣列或類陣列物件傳入。
 
 **範例：**
 
@@ -364,13 +364,13 @@ greet.call(person, 'Hello', '!'); // Hello, Alice!
 greet.apply(person, ['Hi', '!']); // Hi, Alice!
 ```
 
-- **差異點**：`apply` 和 `call` 唯一的區別在於參數的傳遞方式。`call` 用逗號分隔，`apply` 則使用陣列。
+- `call` 逐一接收傳入的參數，`apply` 則從一個陣列或類陣列物件取得參數。
 
 ### **`bind()` 方法**
 
 **語法：**
 
-`function.bind(thisArg[, arg1[, arg2[, ...]]])`
+`fn.bind(thisArg[, arg1[, arg2[, ...]]])`
 
 - `thisArg`：指定 `this` 的值。
 - `arg1, arg2, ...`：可以預設一些參數（可選）。
@@ -382,8 +382,8 @@ const boundGreet = greet.bind(person, 'Hey');
 boundGreet('!'); // Hey, Alice!
 ```
 
-- `bind` 創造一個函式物件的**拷貝**，這個拷貝函式的 `this` 會永遠被綁定成 `thisArg`，即使後續我們再用 `call` 或再次 `bind`，也無法改變一開始被綁定的 `this`。
-- `bind` 後面傳入的參數值也會設定為拷貝函式的永久參數值，之後執行拷貝函式時，無論怎麼給予參數都沒有用
+- `bind` 建立一個**新的綁定函式**。一般呼叫時，`this` 會是原先綁定的 `thisArg`，再用 `call` 或 `bind` 也改不了它。若用 `new` 呼叫可建構的綁定函式，`this` 會是新建立的物件。
+- 呼叫綁定函式時，後續傳入的參數會接在預設參數後面，所以 `boundGreet('!')` 仍然能把驚嘆號傳給 `greet`。
 
 ### **其他應用場景**
 
@@ -402,8 +402,8 @@ boundGreet('!'); // Hey, Alice!
     const button = document.createElement('button');
     button.innerText = 'Click me';
     
-    // 事件處理中的 this 會指向觸發事件的元素
-    button.addEventListener('click', obj.showValue); // undefined
+    // this 指向註冊監聽器的 button
+    button.addEventListener('click', obj.showValue); // ''（button.value 的預設值）
     
     // 解決方法：用 bind 綁定 this
     button.addEventListener('click', obj.showValue.bind(obj)); // Hello
@@ -471,7 +471,7 @@ const obj2 = obj.inner;
 const hello = obj.inner.hello;
 
 obj.inner.hello(); // 2, 等價於 obj.inner.hello.call(obj.inner)
-obj2.hello();      // 2, 等價於 obj2.hello().call(obj2)
+obj2.hello();      // 2, 等價於 obj2.hello.call(obj2)
 hello();           // undefined, 等價於 hello.call(undefined)（非嚴格模式下指向 window）
 ```
 

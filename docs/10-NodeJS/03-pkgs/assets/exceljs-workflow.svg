@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+<!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+  <view id="en" viewBox="0 0 800 200"/>
+  <style>
+    .notes-label-en { display: none; }
+    #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+    #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+  </style>
+  <g class="notes-diagram">
   <!-- Background -->
   <rect width="800" height="200" fill="#f9fafb"/>
   
@@ -11,7 +19,8 @@
   
   <!-- Step 1: Create Workbook -->
   <rect x="20" y="60" width="120" height="80" fill="#217346" rx="8"/>
-  <text x="80" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">1. 建立</text>
+  <text class="notes-label-zh" x="80" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">1. 建立</text>
+<text class="notes-label-en" x="80" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">1. Create</text>
   <text x="80" y="115" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">Workbook</text>
   <text x="80" y="155" font-family="Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">new Workbook()</text>
   
@@ -20,7 +29,8 @@
   
   <!-- Step 2: Add Worksheet -->
   <rect x="170" y="60" width="120" height="80" fill="#8b5cf6" rx="8"/>
-  <text x="230" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">2. 新增</text>
+  <text class="notes-label-zh" x="230" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">2. 新增</text>
+<text class="notes-label-en" x="230" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">2. Add</text>
   <text x="230" y="115" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">Worksheet</text>
   <text x="230" y="155" font-family="Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">addWorksheet()</text>
   
@@ -29,7 +39,8 @@
   
   <!-- Step 3: Fill Data -->
   <rect x="320" y="60" width="120" height="80" fill="#3b82f6" rx="8"/>
-  <text x="380" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">3. 填入資料</text>
+  <text class="notes-label-zh" x="380" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">3. 填入資料</text>
+<text class="notes-label-en" x="380" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">3. Add data</text>
   <text x="380" y="115" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">Row / Cell</text>
   <text x="380" y="155" font-family="Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">addRow() / getCell()</text>
   
@@ -38,8 +49,10 @@
   
   <!-- Step 4: Apply Styles -->
   <rect x="470" y="60" width="120" height="80" fill="#f59e0b" rx="8"/>
-  <text x="530" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">4. 套用樣式</text>
-  <text x="530" y="115" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">(可選)</text>
+  <text class="notes-label-zh" x="530" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">4. 套用樣式</text>
+<text class="notes-label-en" x="530" y="95" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">4. Style</text>
+  <text class="notes-label-zh" x="530" y="115" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">(可選)</text>
+<text class="notes-label-en" x="530" y="115" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">(optional)</text>
   <text x="530" y="155" font-family="Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">font / fill / border</text>
   
   <!-- Arrow 4 -->
@@ -47,11 +60,16 @@
   
   <!-- Step 5: Output -->
   <rect x="620" y="60" width="150" height="80" fill="#10b981" rx="8"/>
-  <text x="695" y="90" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">5. 輸出檔案</text>
-  <text x="695" y="110" font-family="Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">writeFile() 或</text>
+  <text class="notes-label-zh" x="695" y="90" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">5. 輸出檔案</text>
+<text class="notes-label-en" x="695" y="90" font-family="Arial, sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">5. Export</text>
+  <text class="notes-label-zh" x="695" y="110" font-family="Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">writeFile() 或</text>
+<text class="notes-label-en" x="695" y="110" font-family="Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">writeFile() or</text>
   <text x="695" y="128" font-family="Arial, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">writeBuffer()</text>
-  <text x="695" y="155" font-family="Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">產生 .xlsx 或 Buffer</text>
+  <text class="notes-label-zh" x="695" y="155" font-family="Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">產生 .xlsx 或 Buffer</text>
+<text class="notes-label-en" x="695" y="155" font-family="Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">Generate .xlsx or Buffer</text>
   
   <!-- Title -->
-  <text x="400" y="30" font-family="Arial, sans-serif" font-size="16" fill="#374151" text-anchor="middle" font-weight="bold">ExcelJS 操作流程</text>
+  <text class="notes-label-zh" x="400" y="30" font-family="Arial, sans-serif" font-size="16" fill="#374151" text-anchor="middle" font-weight="bold">ExcelJS 操作流程</text>
+<text class="notes-label-en" x="400" y="30" font-family="Arial, sans-serif" font-size="16" fill="#374151" text-anchor="middle" font-weight="bold">ExcelJS workflow</text>
+  </g>
 </svg>

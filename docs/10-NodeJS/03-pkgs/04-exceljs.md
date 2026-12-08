@@ -16,9 +16,9 @@ tags: [npm packages]
 
 ### **前情提要**
 
-在 Node.js 生態系中，處理 Excel 檔案的套件主要就是 `xlsx` 和 `exceljs` 這兩個。我過往接觸的專案中大部分是使用 `xlsx`，不過最近公司專案在做弱掃的時候，掃出了 `xlsx`（SheetJS）這個套件有安全漏洞需要修復。查了一下才發現 xlsx 已經四年沒有在 npm 上更新了，一直停留在 0.18 版，而修復漏洞的版本是 0.19 以上，但這個版本只能到 SheetJS 官方的 GitHub 上取得，不再提供 npm 安裝。既然 `xlsx` 已經不再維護 npm 版本，那 `exceljs` 自然就成了首選。實際用下來，發現 `exceljs` 有幾個不錯的地方：
+在 Node.js 專案裡，我過往處理 Excel 檔案主要用的是 `xlsx`（SheetJS）。後來公司專案做弱點掃描，發現我們用的版本有需要修正的漏洞。我查了一下，當時公開 npm registry 上的 `xlsx` 已經好幾年沒更新，停在 0.18.5。修正版本由 [SheetJS 官方 CDN](https://docs.sheetjs.com/docs/getting-started/installation/nodejs/#legacy-endpoints) 提供，可以用套件管理器安裝該來源的封裝檔。考量我們原本直接從 npm registry 安裝的方式，這次我選了 `exceljs`。實際用下來，有幾點我覺得不錯：
 
-- **持續維護**：在 npm 上持續更新，社群也還算活躍
+- **npm 套件**：當時可以直接從 npm registry 取得版本，社群也還算活躍
 - **樣式支援完整**：字型、顏色、邊框、填充、對齊這些樣式設定都有支援，這點比 xlsx 的免費版本好很多
 - **可以插入圖片**：如果報表需要放 logo 或圖表截圖，這個功能就很實用
 - **支援串流處理**：處理大檔案的時候可以用串流 API，不會一次把整個檔案載入記憶體
@@ -100,7 +100,7 @@ Worksheet 就是 Excel 底部那些分頁標籤，每個工作表是獨立的資
 **API 格式：**
 
 ```typescript
-workbook.addWorksheet(name: string, options?: AddWorksheetOptions): Worksheet
+workbook.addWorksheet(name?: string, options?: Partial<AddWorksheetOptions>): Worksheet
 ```
 
 **AddWorksheetOptions：**
@@ -144,7 +144,7 @@ const sheet4 = workbook.addWorksheet('交叉表', {
 **API 格式：**
 
 ```typescript
-workbook.getWorksheet(indexOrName: number | string): Worksheet
+workbook.getWorksheet(indexOrName?: number | string): Worksheet | undefined
 workbook.eachSheet(callback: (worksheet: Worksheet, id: number) => void): void
 ```
 
@@ -155,10 +155,10 @@ workbook.eachSheet(callback: (worksheet: Worksheet, id: number) => void): void
 const worksheet = workbook.getWorksheet('員工資料');
 
 // 用 id 取得（id 從 1 開始，但刪除工作表後 id 可能不連續）
-const worksheet = workbook.getWorksheet(1);
+const worksheetById = workbook.getWorksheet(1);
 
 // 直接用陣列取得（index 從 0 開始）
-const worksheet = workbook.worksheets[0];
+const firstWorksheet = workbook.worksheets[0];
 
 // 遍歷所有工作表
 workbook.eachSheet((worksheet, sheetId) => {
@@ -171,7 +171,7 @@ workbook.eachSheet((worksheet, sheetId) => {
 **API 格式：**
 
 ```typescript
-workbook.removeWorksheet(sheetId: number): void
+workbook.removeWorksheet(indexOrName: number | string): void
 ```
 
 **使用範例：**
@@ -225,7 +225,7 @@ worksheet.addRow({
   name: '王小明', 
   department: '研發部',
   salary: 65000, 
-  hireDate: new Date(2020, 3, 15) 
+  hireDate: new Date('2020-04-15')
 });
 ```
 
@@ -320,7 +320,7 @@ const lastRow = worksheet.lastRow;
 
 ```typescript
 worksheet.addRow(data: any[] | object): Row
-worksheet.addRows(data: (any[] | object)[]): void
+worksheet.addRows(data: (any[] | object)[]): Row[]
 ```
 
 **使用範例：**
@@ -400,13 +400,13 @@ row.getCell(indexOrKey: number | string): Cell              // 從 Row 取得
 const cell = worksheet.getCell('A1');
 
 // 用列號和欄號
-const cell = worksheet.getCell(1, 1); // 第 1 列第 1 欄
+const cellByCoordinates = worksheet.getCell(1, 1); // 第 1 列第 1 欄
 
 // 從 Row 物件取得
 const row = worksheet.getRow(1);
-const cell = row.getCell(1);      // 用數字
-const cell = row.getCell('A');    // 用字母
-const cell = row.getCell('name'); // 用 column key
+const cellByNumber = row.getCell(1);      // 用數字
+const cellByLetter = row.getCell('A');    // 用字母
+const cellByKey = row.getCell('name'); // 用 column key
 ```
 
 ### **設定儲存格的值**
@@ -497,10 +497,10 @@ worksheet.unMergeCells(range: string): void
 worksheet.mergeCells('A1:D1');
 
 // 用起點和終點
-worksheet.mergeCells('A1', 'D1');
+// worksheet.mergeCells('A1', 'D1');
 
 // 用座標（startRow, startCol, endRow, endCol）
-worksheet.mergeCells(1, 1, 1, 4);
+// worksheet.mergeCells(1, 1, 1, 4);
 
 // 設定合併儲存格的值和樣式（設定在左上角的儲存格）
 worksheet.getCell('A1').value = '2024 年度銷售報表';
@@ -613,13 +613,13 @@ worksheet.getCell('A1').alignment = {
 
 | 屬性       | 型別                  | 說明   |
 | :--------- | :-------------------- | :----- |
-| `top`      | `BorderStyle`         | 上邊框 |
-| `left`     | `BorderStyle`         | 左邊框 |
-| `bottom`   | `BorderStyle`         | 下邊框 |
-| `right`    | `BorderStyle`         | 右邊框 |
-| `diagonal` | `DiagonalBorderStyle` | 對角線 |
+| `top`      | `Partial<Border>`         | 上邊框 |
+| `left`     | `Partial<Border>`         | 左邊框 |
+| `bottom`   | `Partial<Border>`         | 下邊框 |
+| `right`    | `Partial<Border>`         | 右邊框 |
+| `diagonal` | `Partial<BorderDiagonal>` | 對角線 |
 
-**BorderStyle：**
+**Border：**
 
 | 屬性    | 型別                                                                | 說明     |
 | :------ | :------------------------------------------------------------------ | :------- |
@@ -859,15 +859,39 @@ await workbook.xlsx.load(buffer);
 | `salary`     | `number` | 薪資     |
 | `hireDate`   | `Date`   | 到職日   |
 
-**TypeScript 介面定義：**
+**TypeScript 介面與共用的資料列驗證函式：**
 
 ```typescript
+import type { Row } from 'exceljs';
+
 interface Employee {
   id: number;
   name: string;
   department: string;
   salary: number;
   hireDate: Date;
+}
+
+
+function readEmployee(row: Row): Employee {
+  const id = row.getCell(1).value;
+  const name = row.getCell(2).value;
+  const department = row.getCell(3).value;
+  const salary = row.getCell(4).value;
+  const hireDate = row.getCell(5).value;
+
+  if (
+    typeof id !== 'number' ||
+    typeof name !== 'string' ||
+    typeof department !== 'string' ||
+    typeof salary !== 'number' ||
+    !(hireDate instanceof Date) ||
+    Number.isNaN(hireDate.getTime())
+  ) {
+    throw new Error(`第 ${row.number} 列的員工資料格式不正確`);
+  }
+
+  return { id, name, department, salary, hireDate };
 }
 ```
 
@@ -949,9 +973,9 @@ const exportEmployeeReport = async (employees: Employee[]) => {
 // 前端下載
 const handleDownload = async () => {
   const employees: Employee[] = [
-    { id: 1, name: '王小明', department: '研發部', salary: 65000, hireDate: new Date(2020, 3, 15) },
-    { id: 2, name: '李小華', department: '行銷部', salary: 55000, hireDate: new Date(2021, 7, 1) },
-    { id: 3, name: '張小美', department: '人資部', salary: 50000, hireDate: new Date(2022, 1, 10) }
+    { id: 1, name: '王小明', department: '研發部', salary: 65000, hireDate: new Date('2020-04-15') },
+    { id: 2, name: '李小華', department: '行銷部', salary: 55000, hireDate: new Date('2021-08-01') },
+    { id: 3, name: '張小美', department: '人資部', salary: 50000, hireDate: new Date('2022-02-10') }
   ];
 
   const buffer = await exportEmployeeReport(employees);
@@ -965,9 +989,11 @@ const handleDownload = async () => {
   const link = document.createElement('a');
   link.href = url;
   link.download = '員工資料表.xlsx';
+  document.body.append(link);
   link.click();
-  
-  URL.revokeObjectURL(url);
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 ```
 
@@ -975,9 +1001,10 @@ const handleDownload = async () => {
 
 ### **範例二：匯入員工資料表（前端讀取並顯示）**
 
-這個範例示範如何在前端讀取使用者上傳的 Excel 檔案，並將資料顯示在畫面上。重點在於使用 `FileReader` 讀取檔案成 ArrayBuffer，然後用 `load()` 載入。
+這個範例示範如何在前端讀取使用者上傳的 Excel 檔案，並將資料顯示在畫面上。用 `file.arrayBuffer()` 讀取檔案，再交給 `workbook.xlsx.load()`。下面也用前一節的 `readEmployee()` 檢查各欄位。
 
-```typescript
+```tsx
+import { useState } from 'react';
 import ExcelJS from 'exceljs';
 
 interface Employee {
@@ -1007,15 +1034,7 @@ const parseEmployeeExcel = async (file: File): Promise<Employee[]> => {
   worksheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return; // 跳過標題列
 
-    const employee: Employee = {
-      id: row.getCell(1).value as number,
-      name: row.getCell(2).value as string,
-      department: row.getCell(3).value as string,
-      salary: row.getCell(4).value as number,
-      hireDate: row.getCell(5).value as Date
-    };
-
-    employees.push(employee);
+    employees.push(readEmployee(row));
   });
 
   return employees;
@@ -1062,7 +1081,7 @@ const EmployeeImport: React.FC = () => {
                 <td>{emp.name}</td>
                 <td>{emp.department}</td>
                 <td>{emp.salary.toLocaleString()}</td>
-                <td>{emp.hireDate.toLocaleDateString()}</td>
+                <td>{emp.hireDate.toLocaleDateString(undefined, { timeZone: 'UTC' })}</td>
               </tr>
             ))}
           </tbody>
@@ -1102,28 +1121,24 @@ const exportLargeEmployeeData = async (getEmployeeBatch: (offset: number, limit:
     { header: '姓名', key: 'name', width: 15 },
     { header: '部門', key: 'department', width: 15 },
     { header: '薪資', key: 'salary', width: 15 },
-    { header: '到職日', key: 'hireDate', width: 15 }
+    { header: '到職日', key: 'hireDate', width: 15, style: { numFmt: 'yyyy/mm/dd' } }
   ];
 
   // 分批取得資料並寫入
   const batchSize = 1000;
   let offset = 0;
-  let hasMore = true;
 
-  while (hasMore) {
+  while (true) {
     const batch = await getEmployeeBatch(offset, batchSize);
     
-    if (batch.length === 0) {
-      hasMore = false;
-      break;
-    }
+    if (batch.length === 0) break;
 
     // 逐列寫入，寫完就 commit 釋放記憶體
     for (const emp of batch) {
       worksheet.addRow(emp).commit();
     }
 
-    offset += batchSize;
+    offset += batch.length;
     console.log(`已處理 ${offset} 筆資料`);
   }
 
@@ -1136,6 +1151,8 @@ const exportLargeEmployeeData = async (getEmployeeBatch: (offset: number, limit:
 
 **串流讀取：**
 
+讀取時使用 `styles: 'cache'`，才能依儲存格的日期格式把到職日解析成 `Date`。這裡沿用前面的 `readEmployee()`，並跳過每張工作表的標題列。
+
 ```typescript
 import ExcelJS from 'exceljs';
 
@@ -1143,28 +1160,17 @@ const importLargeEmployeeData = async (
   filename: string,
   onEmployee: (employee: Employee) => Promise<void>
 ) => {
-  const workbookReader = new ExcelJS.stream.xlsx.WorkbookReader(filename);
+  const workbookReader = new ExcelJS.stream.xlsx.WorkbookReader(filename, { styles: 'cache' });
 
   let rowCount = 0;
 
   for await (const worksheetReader of workbookReader) {
-    console.log(`處理工作表: ${worksheetReader.name}`);
-
     for await (const row of worksheetReader) {
-      rowCount++;
-      
       // 跳過標題列
-      if (rowCount === 1) continue;
+      if (row.number === 1) continue;
 
-      const employee: Employee = {
-        id: row.getCell(1).value as number,
-        name: row.getCell(2).value as string,
-        department: row.getCell(3).value as string,
-        salary: row.getCell(4).value as number,
-        hireDate: row.getCell(5).value as Date
-      };
-
-      await onEmployee(employee);
+      await onEmployee(readEmployee(row));
+      rowCount++;
 
       if (rowCount % 1000 === 0) {
         console.log(`已處理 ${rowCount} 筆資料`);
@@ -1172,7 +1178,7 @@ const importLargeEmployeeData = async (
     }
   }
 
-  console.log(`總共處理 ${rowCount - 1} 筆資料`);
+  console.log(`總共處理 ${rowCount} 筆資料`);
 };
 
 // 使用範例

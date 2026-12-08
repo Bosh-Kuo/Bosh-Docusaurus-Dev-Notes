@@ -1,4 +1,12 @@
 <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+    <!-- Shared artwork: default Chinese labels; #en selects English labels. -->
+    <view id="en" viewBox="0 0 800 450"/>
+    <style>
+        .notes-label-en { display: none; }
+        #en:target ~ .notes-diagram .notes-label-zh { display: none; }
+        #en:target ~ .notes-diagram .notes-label-en { display: inline; }
+    </style>
+    <g class="notes-diagram">
     <defs>
         <style>
             .bg { fill: #ffffff; rx: 12; }
@@ -19,40 +27,54 @@
 
     <rect width="800" height="450" class="bg" />
 
-    <text x="400" y="40" class="text-title" font-size="20">憑證的信任傳遞鏈 (Certificate Trust Chain)</text>
+    <text x="400" y="40" class="notes-label-zh text-title" font-size="20">憑證的信任傳遞鏈 (Certificate Trust Chain)</text>
+    <text x="400" y="40" class="notes-label-en text-title" font-size="20">The certificate trust chain</text>
 
     <!-- OS Built-in Area -->
     <rect x="50" y="80" width="260" height="340" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4" rx="8" />
-    <text x="180" y="110" class="text-title" fill="#475569">作業系統/瀏覽器內建</text>
-    <text x="180" y="130" class="text-desc" font-size="12">(預設絕對信任)</text>
+    <text x="180" y="110" class="notes-label-zh text-title" fill="#475569">瀏覽器或作業系統的信任存放區</text>
+    <text x="180" y="110" class="notes-label-en text-title" fill="#475569" style="font-size:13px">Browser or OS trust store</text>
+    <text x="180" y="130" class="notes-label-zh text-desc" font-size="12">（設定的信任錨點）</text>
+    <text x="180" y="130" class="notes-label-en text-desc" font-size="12">(Configured trust anchor)</text>
 
     <!-- Root CA -->
     <rect x="80" y="150" width="200" height="80" class="box-root" />
-    <text x="180" y="180" class="text-title" fill="#854d0e">根憑證 (Root CA)</text>
-    <text x="180" y="200" class="text-desc" fill="#a16207">自己簽給自己的憑證</text>
-    <text x="180" y="215" class="text-desc" font-size="12" fill="#ca8a04">包含：Root 公鑰</text>
+    <text x="180" y="180" class="notes-label-zh text-title" fill="#854d0e">根憑證 (Root CA)</text>
+    <text x="180" y="180" class="notes-label-en text-title" fill="#854d0e">Root certificate</text>
+    <text x="180" y="200" class="notes-label-zh text-desc" fill="#a16207">通常為自簽憑證</text>
+    <text x="180" y="200" class="notes-label-en text-desc" fill="#a16207">Typically self-signed</text>
+    <text x="180" y="215" class="notes-label-zh text-desc" font-size="12" fill="#ca8a04">包含：Root 公鑰</text>
+    <text x="180" y="215" class="notes-label-en text-desc" font-size="12" fill="#ca8a04">Root public key</text>
 
     <!-- Issued by Root CA -> Intermediate CA -->
     <path d="M 280 190 L 520 190" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
-    <text x="400" y="180" class="text-sign">用 Root 私鑰簽署 ✍️</text>
+    <text x="400" y="180" class="notes-label-zh text-sign">用 Root 私鑰簽署 ✍️</text>
+    <text x="400" y="180" class="notes-label-en text-sign">Signed by root CA ✍️</text>
 
     <!-- Intermediate CA -->
     <rect x="530" y="150" width="200" height="80" class="box-inter" />
-    <text x="630" y="180" class="text-title" fill="#0369a1">中繼憑證 (Intermediate)</text>
+    <text x="630" y="180" class="notes-label-zh text-title" fill="#0369a1">中繼憑證 (Intermediate)</text>
+    <text x="630" y="180" class="notes-label-en text-title" fill="#0369a1">Intermediate certificate</text>
     <text x="630" y="200" class="text-desc" fill="#0284c7">DigiCert, Let's Encrypt</text>
-    <text x="630" y="215" class="text-desc" font-size="12" fill="#0ea5e9">包含：中繼公鑰</text>
+    <text x="630" y="215" class="notes-label-zh text-desc" font-size="12" fill="#0ea5e9">包含：中繼公鑰</text>
+    <text x="630" y="215" class="notes-label-en text-desc" font-size="12" fill="#0ea5e9">Intermediate public key</text>
 
     <!-- Issued by Intermediate -> Server -->
     <path d="M 630 230 L 630 330" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
-    <text x="710" y="285" class="text-sign">用中繼私鑰<br/>簽署 ✍️</text>
+    <text x="704" y="285" class="notes-label-zh text-sign">用中繼私鑰<br/>簽署 ✍️</text>
+    <text x="709" y="285" class="notes-label-en text-sign" style="font-size:11px">Signed by intermediate</text>
 
     <!-- Server Cert -->
     <rect x="530" y="340" width="200" height="80" class="box-server" />
-    <text x="630" y="370" class="text-title" fill="#14532d">伺服器憑證 (Server Leaf)</text>
+    <text x="630" y="370" class="notes-label-zh text-title" fill="#14532d">伺服器憑證 (Server Leaf)</text>
+    <text x="630" y="370" class="notes-label-en text-title" fill="#14532d">Server (leaf) certificate</text>
     <text x="630" y="390" class="text-desc" fill="#15803d">google.com</text>
-    <text x="630" y="405" class="text-desc" font-size="12" fill="#22c55e">包含：目標伺服器公鑰</text>
+    <text x="630" y="405" class="notes-label-zh text-desc" font-size="12" fill="#22c55e">包含：目標伺服器公鑰</text>
+    <text x="630" y="405" class="notes-label-en text-desc" font-size="12" fill="#22c55e">Server public key</text>
 
     <!-- Verification Upward path -->
     <path d="M 520 380 L 180 380 L 180 240" stroke="#16a34a" stroke-width="3" stroke-dasharray="6" fill="none" marker-end="url(#arrow-verify)" />
-    <text x="350" y="370" class="text-desc" fill="#15803d" font-weight="bold">瀏覽器收到憑證包，沿著鏈條往上驗證 (直到碰觸根憑證)</text>
+    <text x="350" y="370" class="notes-label-zh text-desc" fill="#15803d" font-weight="bold">瀏覽器沿憑證鏈驗證，直到受信任的根憑證。</text>
+    <text x="350" y="370" class="notes-label-en text-desc" fill="#15803d" font-weight="bold">Verify the chain up to a trusted root</text>
+    </g>
 </svg>

@@ -83,21 +83,13 @@ add new feature for parsing
 1. 安裝 `commitlint` 及其配置套件：
     
     ```bash
-    yarn add --dev @commitlint/{cli,config-conventional}
-    
-    # Configure commitlint to use conventional config
-    echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
+    yarn add --dev @commitlint/cli @commitlint/config-conventional
     ```
     
 2. 安裝 `husky`：
     
     ```bash
-    yarn add --dev husky
-    
-    yarn husky init
-    
-    # Add commit message linting to commit-msg hook
-    echo "yarn commitlint --edit \$1" > .husky/commit-msg
+    yarn add --dev husky@9
     ```
     
 
@@ -105,9 +97,9 @@ add new feature for parsing
 
 安裝完套件後，我們需要進行一些基礎配置，使 `commitlint` 和 `husky` 能夠正常運作。
 
-1. 配置 `commitlint.config.js`：
+1. 配置 `commitlint.config.cjs`：
     
-    在專案根目錄下新增一個 `commitlint.config.js` 檔案，並加入以下內容：
+    在專案根目錄下新增一個 `commitlint.config.cjs` 檔案，並加入以下內容：
     
     ```jsx
     module.exports = {
@@ -132,7 +124,7 @@ add new feature for parsing
     
     ```bash
     # Add commit message linting to commit-msg hook
-    echo "yarn commitlint --edit \$1" > .husky/commit-msg
+    printf '%s\n' 'yarn commitlint --edit "$1"' > .husky/commit-msg
     ```
     
     這樣，在每次提交訊息時，**husky** 都會執行 **commitlint**，確保提交訊息符合規範。
@@ -170,7 +162,7 @@ yarn add -D @commitlint/cz-commitlint commitizen inquirer@9
 }
 ```
 
-這個配置告訴 `commitizen` 使用 @commitlint/cz-commitlint 作為提示模板，基於`commitlint.config.js` 來工作。
+這個配置告訴 `commitizen` 使用 @commitlint/cz-commitlint 作為提示模板，基於`commitlint.config.cjs` 來工作。
 
 ### **使用範例**
 
@@ -262,15 +254,15 @@ module.exports = {
 ```
 
 - `2`: 錯誤等級，2 表示錯誤（不符合規則則提交失敗）。
-- `'always'`: 檢查規則，表示總是檢查。
-- `'never'`: 檢查規則，表示不允許使用某些值。
+- `'always'`: 使用規則本身的條件。
+- `'never'`: 反轉規則條件。例如 `subject-case` 的條件會改成禁止使用指定的大小寫格式。
 
 ---
 
 - **type-enum**: 限制提交類型必須是指定的類型之一。這裡指定了 **feat**、**fix**、**docs** 等。
 - **subject-case**: 限制主題部分的大小寫格式。
 - **subject-max-length**: 限制主題部分的最大長度。
-- **eader-max-length**: 限制提交訊息頭部（標題）的最大長度。
+- **header-max-length**: 限制提交訊息頭部（標題）的最大長度。
 
 ### **Plugins**
 
@@ -278,10 +270,10 @@ module.exports = {
 
 假設我們要自定義一個插件，來檢查提交訊息中是否包含特定的關鍵字(JIRA)：
 
-1. 我們可以將其定義在專案內部。假設我們的插件檔案名為 `keyword-plugin.js`，內容如下：
+1. 我們可以將其定義在專案內部。假設我們的插件檔案名為 `keyword-plugin.cjs`，內容如下：
     
     ```jsx
-    // keyword-plugin.js
+    // keyword-plugin.cjs
     module.exports = {
       rules: {
         'keyword-check': ({ header }) => {
@@ -296,11 +288,11 @@ module.exports = {
     };
     ```
     
-2. 在 `commitlint.config.js` 中引入並配置這個自定義插件：
+2. 在 `commitlint.config.cjs` 中引入並配置這個自定義插件：
     
     ```jsx
-    // commitlint.config.js
-    const keywordPlugin = require('./keyword-plugin');
+    // commitlint.config.cjs
+    const keywordPlugin = require('./keyword-plugin.cjs');
     
     module.exports = {
       extends: ['@commitlint/config-conventional'],

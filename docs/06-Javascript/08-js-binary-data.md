@@ -45,7 +45,7 @@ Buffer （Node.js 環境）
 
 | 成員            | 用途與特點                                                                         | 常見使用場景                                         |
 | --------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **ArrayBuffer** | 固定大小的二進制緩衝區，是其他類型的基礎。                                         | 圖片處理、音訊處理、網路數據傳輸                     |
+| **ArrayBuffer** | 儲存原始位元組的緩衝區，可作為其他類型的基礎，預設長度固定。                                         | 圖片處理、音訊處理、網路數據傳輸                     |
 | **TypedArray**  | 基於 `ArrayBuffer` 的結構化數組，支持操作不同類型的數據（如整數或浮點數）。        | 編碼或解碼多媒體數據，例如影像像素或音訊波形         |
 | **DataView**    | 提供更靈活的方式操作 `ArrayBuffer`，可以按需定義數據結構。                         | 解析複雜的二進制數據格式，如自定義檔案格式或網路協議 |
 | **Blob**        | 儲存二進制數據的文件對象，可以方便地用於文件下載或傳輸。                           | 文件上傳、圖像處理、後端資料接收                     |
@@ -188,7 +188,7 @@ export default DisplayImage;
 分段上傳是一種有效解決大文件上傳的方法。我們可以利用 `Blob.slice` 將文件切成多個片段，然後通過 API 一個個上傳。
 
 **Express 後端示範**：  
-假設我們接收前端分段上傳的文件片段，並最終合併成完整文件。
+假設我們接收前端分段上傳的文件片段，並最終合併成完整文件。這個範例只示範儲存和合併片段的流程。正式服務應由伺服器產生儲存用的檔名，並驗證片段索引、數量和大小。
 
 ```tsx
 import express, { Request, Response } from "express";
@@ -361,7 +361,7 @@ app.listen(3000, () => console.log("Server running on http://localhost:3000"));
     | **abort**              | 中斷讀取操作，當呼叫後，`readyState` 會變成 `DONE`，並觸發 `onabort` 事件。                    |
 - **事件**
     
-    `FileReader` 繼承自 [`EventTarget`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget)，所以可以透過 `addEventListenter` 方法來註冊 Listener。
+    `FileReader` 繼承自 [`EventTarget`](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget)，所以可以透過 `addEventListener` 方法來註冊 Listener。
     
     | **事件名稱**    | **描述**                                                         |
     | --------------- | ---------------------------------------------------------------- |
@@ -478,7 +478,7 @@ export default FileReaderExample;
 
 ### **什麼是 ArrayBuffer？**
 
-簡單來說，`ArrayBuffer` 是一段用來存放二進制資料的記憶體。你可以把它想像成一個固定大小的容器，裡面全是位元組（`byte`）。不同於 `Blob`，它不是用來處理檔案整體的，而是直接讓你操作檔案內部的細節，如果把 `Blob` 比作一個「完整的檔案」，那麼 `ArrayBuffer` 更像是檔案裡最細微的「零件」。它能讓我們處理那些用於圖片、音訊、甚至是網路協議中的原始資料，像是文字的 ASCII 碼，或是圖片的 RGB 像素值之類的。
+簡單來說，`ArrayBuffer` 是一段用來存放二進制資料的記憶體。你可以把它想像成一個裝滿位元組（`byte`）的容器。如果把 `Blob` 比作一個「完整的檔案」，那麼 `ArrayBuffer` 讓我們透過檢視操作檔案裡最細微的「零件」。它能存放圖片、音訊或網路協議中的原始資料，例如文字的 ASCII 碼，或是圖片解碼後的 RGB 像素值。
 
 那麼，`ArrayBuffer` 能做什麼呢？其實它的應用範圍很廣，包括：
 
@@ -491,8 +491,9 @@ export default FileReaderExample;
 
 我們說了那麼多，`ArrayBuffer` 到底長什麼樣？它有什麼特點？這裡我們一步步來認識它。
 
-**1. 固定大小**  
-`ArrayBuffer` 是在創建時就指定大小的容器，大小一旦確定，就無法改變。這意味著它就像一個固定大小的盒子，無論裡面裝的是什麼，都不能超過它的容量。
+**1. 預設大小固定**
+
+建立 `ArrayBuffer` 時會指定初始長度。下面的例子沒有設定 `maxByteLength`，所以長度固定。如果建立時有指定 `maxByteLength`，就能用 `resize()` 調整長度，最多到指定的上限。
 
 ```tsx
 const buffer = new ArrayBuffer(16); // 建立一個 16 bytes 的 ArrayBuffer
@@ -590,7 +591,7 @@ const adjustVolume = (buffer: ArrayBuffer, factor: number) => {
 
 ### **Buffer 的定義與用途**
 
-在 Node.js 中，**`Buffer`** 是一個用於操作二進制數據的類型，它可以看成是 Node.js 版本的 `ArrayBuffer`，但功能更強大。那麼，**Buffer** 是什麼呢？
+在 Node.js 中，**`Buffer`** 是用來操作二進制數據的 `Uint8Array` 子類別，額外提供字串編碼等方法。那麼，**Buffer** 是什麼呢？
 
 簡單來說，`Buffer` 就是 Node.js 提供的一塊記憶體，用於暫存和操作二進制數據。它的名字（緩衝區）也說明了它的用途——緩衝。舉個例子：
 
@@ -607,9 +608,9 @@ const adjustVolume = (buffer: ArrayBuffer, factor: number) => {
 
 :::tip **Buffer 與前端工具的比較**
 
-| **特性**       | **Buffer (Node.js)** | **ArrayBuffer (前端)**                |
+| **特性**       | **Buffer (Node.js)** | **ArrayBuffer**                |
 | -------------- | -------------------- | ------------------------------------- |
-| 動態大小       | 支援                 | 不支援                                |
+| 調整長度       | `Buffer.alloc()` 建立的長度固定 | 建立時指定 `maxByteLength` 就能調整 |
 | 可直接操作數據 | 支援                 | 需要檢視 (`TypedArray` 或 `DataView`) |
 | 編碼支持       | 內建支持多種字符編碼 | 無直接支持                            |
 :::
@@ -718,6 +719,9 @@ console.log(decodeBase64("SGVsbG8sIOS4lueVjw==")); // Hello, 世界
 
 
 ## **Reference**
+
+- [ECMAScript：固定長度與可調整長度的 ArrayBuffer](https://tc39.es/ecma262/multipage/structured-data.html#sec-fixed-length-and-resizable-arraybuffer-objects)
+- [Node.js：Buffer](https://nodejs.org/api/buffer.html)
 
 - [**二进制数据Blob,file,ArrayBuffer,fileReader...**](https://juejin.cn/post/7416924104039694377)
 - [**使用 Blob 和 File 相關 Web API 即時呈現上傳圖片檔案**](https://jiepeng.me/2018/04/17/use-blob-and-file-web-api-create-upload-image-preview-immediately)

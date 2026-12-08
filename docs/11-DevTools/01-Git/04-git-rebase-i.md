@@ -37,7 +37,7 @@ git rebase -i <base commit>
 
 :::tip
 眼尖的你馬上就會發現，那專案中的第一個 git commit 紀錄不就永遠都修不到了嗎？
-答案是：對！Git Rebase 互動模式不允許修改**最早的 Commit**，因為這樣做可能會破壞 Git 歷史的完整性。
+用 `git rebase -i <base commit>` 的確選不到第一筆 commit，因為指定的基準本身不會被納入。若要把根 commit 也納入互動編輯，可用 `git rebase -i --root`。
 
 :::
 

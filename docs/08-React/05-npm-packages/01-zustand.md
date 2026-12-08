@@ -36,7 +36,7 @@ tags: [React]
 
 - **Zustand vs useContext**
   - **使用簡便性**：Zustand 和 useContext 都相對簡單，但 Zustand 提供更多的功能和靈活性。
-  - **性能優化**：Zustand 在管理大型和複雜狀態時表現更佳，且只會在 state 變更時才重新渲染 component
+  - **性能優化**：Zustand 在管理大型和複雜狀態時表現更佳，而 selector 可以讓元件只因它訂閱的值改變而重新渲染
   
 - **Zustand vs Redux**
   - **簡潔性**：Zustand 提供了更簡潔的 API，避免了 Redux 的繁瑣模板代碼。
@@ -71,7 +71,7 @@ tags: [React]
 import { create } from 'zustand'
 
 // 建立 store hook
-const useBearStore = create((set) => ({
+export const useBearStore = create((set) => ({
 	// states and actions
   bears: 0,
   increasePopulation: () => set((state) => ({ bears: state.bears + 1 })),
@@ -81,6 +81,8 @@ const useBearStore = create((set) => ({
 
 ```jsx
 // src/component/Counter.js
+import { useBearStore } from '../store'
+
 function BearCounter() {
 	// use selector to get state value
   const bears = useBearStore((state) => state.bears)
@@ -123,7 +125,7 @@ function Controls() {
     import { create } from 'zustand'
     import { immer } from 'zustand/middleware/immer'
     
-    function createStoreHook(initProps) {
+    export function createStoreHook(initProps) {
     	// 這邊把 initProps 解構是為了更方便閱讀，也可以不解構直接塞到 create 裡
       const { state1, state2 } = initProps
       const defaultProps = {
@@ -152,25 +154,28 @@ function Controls() {
     
     ```jsx
     // src/StoreProvider.jsx
-    import { createContext } from 'react'
-    import { useRef } from 'react'
+    import { createContext, useState } from 'react'
+    import { createStoreHook } from './store'
     
     export const StoreContext = createContext(null)
     
     export function StoreProvider({ children, ...props }) {
-      const storeRef = useRef()
-      storeRef.current = createStoreHook(props)
-    
-      return <StoreContext.Provider value={storeRef.current}>{children}</StoreContext.Provider>
+      const [useStore] = useState(() => createStoreHook(props))
+
+      return <StoreContext.Provider value={useStore}>{children}</StoreContext.Provider>
+    }
     ```
     
-    每次 `StoreProvider` 接收的 props 改變時，會觸發 `StoreProvider` 重新渲染，`storeRef.current` 都被 `myStore(props)` 透過新的 props 重置成新的 store hook。也就是說，當傳入的 props 更新時，全局狀態會被重置。這麼設計的目的是讓 store hook 保持與 props 的資料狀態一致。
+    `StoreProvider` 會在掛載時用傳入的 props 建立 store，後續重新渲染會沿用同一個 store。下面的範例把 `state2` 當作 provider 的 `key`。按鈕改變它時，React 會重新掛載 provider，用新的 props 重建 store。
     
     - 應用範例：假設頁面中有一顆按鈕，點擊後可以開啟一個複雜的編輯視窗，由於該視窗的功能複雜，需要一個全局狀態管理工具來管理視窗內的編輯內容來解決 props drilling 等問題。我們希望該全局狀態一開始被初始化成資料庫內保存的資料內容，且在編輯過程中全透過全局狀態管理編輯欄位的資料。此外若沒有點擊儲存更新資料庫的資料內容便關閉編輯視窗，那麼再次打開該視窗時，編輯欄位不會保留之前編輯的狀態。
 3. 在 **StoreProvider** 內的所有 children components 都可以用 **useContext** 取得初始 state 為特定資料的 store hook。
     
     ```jsx
     // src/App.js
+    import { useContext, useState } from 'react'
+    import { useShallow } from 'zustand/react/shallow'
+    import { StoreContext, StoreProvider } from './StoreProvider'
     
     function Counter1() {
       const useStore = useContext(StoreContext)
@@ -215,7 +220,7 @@ function Controls() {
           <div className="main">
             <div className="code">
               <div className="code-container">
-                <StoreProvider state1={state1} state2={state2}>
+                <StoreProvider key={state2} state1={state1} state2={state2}>
                   <Counter1 />
                   <Counter2 />
                 </StoreProvider>
@@ -275,7 +280,7 @@ Zustand 的 hook 使用方法十分具有彈性，可以直接透過解構式取
         }
         ```
         
-    2. **一次取多個 state**：由於 zustand 中的集中管理所有 state 的 store 是 **Immutable object** ，因此每次取多個 state 組成的 object 都會是新的，當其他 state 更新時`會觸發 re-render`
+    2. **一次取多個 state**：如果 selector 每次都用物件常值回傳多個值，即使這些值都沒變，回傳的物件仍然是新的，可能造成額外的 re-render。Zustand v5 中，這也可能造成無限更新迴圈。
         
         ```jsx
         const { nuts, honey } = useBearStore(
@@ -293,7 +298,7 @@ Zustand 的 hook 使用方法十分具有彈性，可以直接透過解構式取
     ```
     
 
-從上述例子可以得知，當我們想要一次取得多個 state 時，不論以哪種寫法都會造成 re-render。這個問題可以透過 zustand 內建的 [**useShallow**](https://github.com/pmndrs/zustand/blob/main/docs/guides/prevent-rerenders-with-use-shallow.md) 來解決:
+若想用一個 selector 取得多個值，又希望值沒變時重用上一次的結果，可以用 shallow 比較。這個問題可以透過 zustand 內建的 [**useShallow**](https://github.com/pmndrs/zustand/blob/main/docs/guides/prevent-rerenders-with-use-shallow.md) 來解決:
 
 ```jsx
 const { nuts, honey } = useStore(

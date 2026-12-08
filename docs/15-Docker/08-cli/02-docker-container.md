@@ -12,7 +12,7 @@ tags: [Docker]
 
 ### **`commit`: 創建容器當前狀態的映像**
 
-| 說明     | 從運行中或停止的容器創建新的映像，保存容器的當前狀態             |
+| 說明     | 從運行中或停止的容器建立映像，保存檔案系統變更與設定，不包含掛載卷中的資料             |
 | -------- | ---------------------------------------------------------------- |
 | 使用方式 | `docker container commit [OPTIONS] CONTAINER [REPOSITORY[:TAG]]` |
 | 別名     | `docker commit`                                                  |
@@ -72,24 +72,24 @@ docker container exec -it my-container /bin/bash
 | 說明     | 查看容器的詳細配置信息，以 JSON 格式返回                      |
 | -------- | ------------------------------------------------------------- |
 | 使用方式 | `docker container inspect [OPTIONS] CONTAINER [CONTAINER...]` |
-| 別名     | `docker inspect`                                              |
+| 相關指令 | `docker inspect` 也能檢查其他 Docker 物件                     |
 
 ```bash
 docker inspect my-container
 ```
 
-- `-f, --format`：使用 Go 模板語法格式化輸出，只顯示特定信息，例如容器 IP 地址：
+- `-f, --format`：使用 Go 模板語法格式化輸出，只顯示特定信息，例如列出容器在每個已連接網路上的 IPv4 位址：
 
 ```bash
-docker inspect --format '{{ .NetworkSettings.IPAddress }}' my-container
+docker inspect --format '{{range $name, $net := .NetworkSettings.Networks}}{{printf "%s: %s\n" $name $net.IPAddress}}{{end}}' my-container
 ```
 
 > 詳細 Options 說明可參閱 [**@docker container inspect**](https://docs.docker.com/reference/cli/docker/container/inspect/)
 > 
 
-### **`kill`: 強制停止容器**
+### **`kill`: 向容器發送訊號** {#kill-強制停止容器}
 
-| 說明     | 強制停止正在運行的容器，向容器的主進程發送 `SIGKILL` 信號，強制結束它 |
+| 說明     | 向運行中容器的主程序發送訊號，預設以 `SIGKILL` 強制結束程序 |
 | -------- | --------------------------------------------------------------------- |
 | 使用方式 | `docker container kill [OPTIONS] CONTAINER [CONTAINER...]`            |
 | 別名     | `docker kill`                                                         |
@@ -98,7 +98,7 @@ docker inspect --format '{{ .NetworkSettings.IPAddress }}' my-container
 docker kill my-container
 ```
 
-- `s, --signal`：指定發送給容器的信號（默認為 `SIGKILL`）。例如，發送 `SIGTERM` 信號：
+- `-s, --signal`：指定發送給容器的信號（默認為 `SIGKILL`）。例如，發送 `SIGTERM` 信號：
 
 ```bash
 docker kill -s SIGTERM my-container
@@ -119,8 +119,8 @@ docker logs my-container
 ```
 
 - `-f, --follow`：實時查看容器的日誌輸出。
-- `--since`：顯示自特定時間以來的日誌，例如 `-since "2023-01-01T00:00:00"`。
-- `-n, --tail`：顯示最近的 `N` 行日誌，例如 `n 100` 只顯示最近的 100 行。
+- `--since`：顯示自特定時間以來的日誌，例如 `--since "2023-01-01T00:00:00"`。
+- `-n, --tail`：顯示最近的 `N` 行日誌，例如 `--tail 100` 只顯示最近的 100 行。
 
 > 詳細 Options 說明可參閱 [**@docker container logs**](https://docs.docker.com/reference/cli/docker/container/logs/)
 > 
@@ -138,7 +138,7 @@ docker ps
 
 - `-a, --all`：列出所有容器，包括停止的容器。
 - `-q, --quiet`：只顯示容器 ID，適合於腳本中使用。
-- `-f, --filter`：根據條件過濾容器，例如 `-filter status=exited` 只顯示已停止的容器。
+- `-f, --filter`：根據條件過濾容器，例如 `--filter status=exited` 只顯示已停止的容器。
 
 > 詳細 Options 說明可參閱 [**@docker container ls**](https://docs.docker.com/reference/cli/docker/container/ls/)
 > 
@@ -173,20 +173,20 @@ docker rename old-name new-name
 docker restart my-container
 ```
 
-- `-t, --time`：在強制停止容器之前等待的時間（秒），默認為 10 秒。可以通過 `t 5` 來縮短等待時間。
+- `-t, --timeout`：在強制停止容器前等待的秒數。若容器未設定 timeout，Docker daemon 的預設值為 Linux 容器 10 秒、Windows 容器 30 秒。
 
 ```bash
 docker restart -t 5 my-container
 ```
 
-這樣做可以在重新啟動之前只等待 5 秒的時間。
+這個範例最多等待 5 秒。若容器仍未停止，Docker 會強制結束它再重新啟動。
 
 > 詳細 Options 說明可參閱 [**@docker container restart**](https://docs.docker.com/reference/cli/docker/container/restart/)
 > 
 
 ### **`rm`: 刪除容器**
 
-| 說明     | 刪除一個或多個容器（容器必須先停止）                     |
+| 說明     | 刪除一個或多個容器。若容器還在執行，請先停止或加上 `--force`。                     |
 | -------- | -------------------------------------------------------- |
 | 使用方式 | `docker container rm [OPTIONS] CONTAINER [CONTAINER...]` |
 | 別名     | `docker rm`                                              |
@@ -195,8 +195,8 @@ docker restart -t 5 my-container
 docker rm my-container
 ```
 
-- `-f, --force`：強制刪除正在運行的容器，先停止再刪除。
-- `-v, --volumes`：刪除與容器相關的卷，確保數據不會遺留在本地。
+- `-f, --force`：向運行中的容器發送 `SIGKILL`，再移除容器。
+- `-v, --volumes`：一併移除容器使用的匿名卷。具名卷與 bind mount 的主機檔案會保留。
 
 > 詳細 Options 說明可參閱 [**@docker container rm**](https://docs.docker.com/reference/cli/docker/container/rm/)
 > 
@@ -220,12 +220,12 @@ docker run -d --name my-container -p 8080:80 nginx
 
 以下列出一些常用的 Options：
 
-- `--cpus`：限制容器可使用的 CPU 量，例如 `-cpus="1.5"`，表示容器可以使用 1.5 個 CPU。
+- `--cpus`：限制容器可使用的 CPU 量，例如 `--cpus=1.5`，表示容器最多可使用相當於 1.5 顆 CPU 的運算時間。
 - `-e, --env`：設置環境變數，例如 `-e ENV=production`，在容器內可通過 `ENV` 使用。
-- `--env-file`：從指定的文件中載入環境變數，該文件中的每一行應為 `KEY=VALUE` 格式，方便集中管理大量的環境變數，例如 `--env-file .env`
+- `--env-file`：從指定的檔案載入環境變數，例如 `--env-file .env`。可以用 `KEY=VALUE` 指定值，也可以只寫 `KEY`，讓 Docker CLI 從本機環境讀取該變數。
 - `-it`：使容器進入交互模式，分配一個偽終端。常與 `/bin/bash` 一起用於調試。
-- `-m ,--memory`：設置容器可用的最大記憶體量，例如 `--memory="512m"` 限制為 512MB。
-- `-mount`：用於掛載檔案系統。與 `-v` 類似，但提供了更多的功能，例如掛載類型和掛載選項的詳細控制。使用範例如下：
+- `-m, --memory`：設置容器可用的最大記憶體量，例如 `--memory="512m"` 限制為 512 MiB。
+- `--mount`：用於掛載檔案系統。與 `-v` 類似，但提供了更多的功能，例如掛載類型和掛載選項的詳細控制。使用範例如下：
     
     ```bash
     --mount type=bind,source=/host/path,target=/container/path
@@ -235,18 +235,18 @@ docker run -d --name my-container -p 8080:80 nginx
         - **`type`**：掛載的類型，可以是 `bind`、`volume` 或 `tmpfs`。
             - `bind`：將主機上的一個具體檔案或目錄掛載到容器。
             - `volume`：使用 Docker 的卷管理系統來掛載。
-            - `tmpfs`：在容器的記憶體中創建一個臨時檔案系統，不會持久化到磁碟。
+            - `tmpfs`：在 Linux 建立由記憶體支援的暫時掛載，容器停止時會消失，但內容可能被寫入 swap。
         - **`source`**：主機上的路徑，對於 `bind` 類型，是需要掛載的主機目錄或文件。對於 `volume`，是卷的名稱。
-        - **`target`**：容器內掛載的目標路徑，類似於 `v` 的容器路徑部分。
+        - **`target`**：容器內掛載的目標路徑，類似於 `-v` 的容器路徑部分。
         - **`readonly`**（可選）：將掛載設置為只讀模式，防止容器修改內容。
         
         與 `-v` 相比，`--mount` 更加清晰和嚴格，適合需要精確控制掛載行為的場景。
         
-- `-network`：指定容器的網絡模式，例如 `-network bridge`。可用的模式包括：
-    - **`bridge`**（預設）：使用 Docker 的虛擬網橋網絡。
-    - **`host`**：容器與主機共用網絡。
-    - **`none`**：容器無法進行任何網絡通信。
-- `--rm`：在容器停止後自動刪除容器，適用於測試用途的臨時容器。
+- `--network`：指定容器的網路模式，例如 `--network bridge`。可用的模式包括：
+    - **`bridge`**：使用 Linux 上 Docker 的預設橋接網路。
+    - **`host`**：在支援此模式的環境中，容器與主機共用網路堆疊。
+    - **`none`**：容器無法和外部網路通訊。
+- `--rm`：容器結束後自動移除容器及其匿名卷，適合短期測試。
 - `-v, --volume`：掛載到容器內，例如 `-v /host/path:/container/path`，用於共享數據。
 - `-w, --workdir`：設置容器內的工作目錄，這有助於在指定的目錄中執行命令。
 
@@ -297,7 +297,7 @@ docker stats my-container
 docker stop my-container
 ```
 
-- `-t, --time`：指定在強制停止前等待容器的時間（秒），例如 `t 10`，默認為 10 秒。
+- `-t, --timeout`：設定強制停止前等待的秒數，例如 `-t 10`。若容器未設定 timeout，Docker daemon 的預設值為 Linux 容器 10 秒、Windows 容器 30 秒。
 
 > 詳細 Options 說明可參閱 [**@docker container stop**](https://docs.docker.com/reference/cli/docker/container/stop/)
 >

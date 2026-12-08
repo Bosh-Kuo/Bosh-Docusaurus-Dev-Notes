@@ -13,25 +13,25 @@ tags: [Docker]
 ### **基本語法與範例**
 
 :::tip
-目前最新的 `docker build` 預設使用基於 `Buildx` 的建構方式，改進了 legacy build backend 的缺點，因此實際上完整的指令其實是 `docker buildx build`。除非你在 Windows 容器模式下執行 Docker 引擎，或者顯式地設置環境變數 `DOCKER_BUILDKIT=0`，否則建構過程都會使用 `BuildKit`。
+Docker 預設透過 Buildx 和 BuildKit 建構 Linux 容器映像。`docker build` 是 `docker buildx build` 的別名，不過未明確指定 builder 時會選用預設的 builder。Windows 容器模式仍會使用舊版 builder，在支援切換的版本也可設定 `DOCKER_BUILDKIT=0` 來使用舊版 builder。
 
-關於 legacy builder 的缺陷可參閱 [**@docker - Build context with the legacy builder**](https://docs.docker.com/reference/cli/docker/build-legacy/#build-context-with-the-legacy-builde)
+關於 legacy builder 的缺陷可參閱 [**@docker - Build context with the legacy builder**](https://docs.docker.com/reference/cli/docker/build-legacy/#build-context-with-the-legacy-builder)
 :::
 
 Docker 提供了 `docker build` 命令來從 Dockerfile 建構映像。最基本的語法如下：
 
 | 說明     | 建立映像檔（Image）                                      |
 | -------- | -------------------------------------------------------- |
-| 使用方式 | `docker build [OPTIONS] PATH                             | URL | -` |
-| 別名     | `docker build, docker image build, docker builder build` |
+| 使用方式 | `docker build [OPTIONS] PATH \| URL \| -` |
+| 別名     | `docker buildx build`、`docker image build`、`docker builder build` |
 
 ```bash
 docker build -f Dockerfile.custom -t my-app:latest --build-arg NODE_ENV=production --no-cache .
 ```
 
 - **PATH**：指定 Docker 引擎從哪個本地路徑中取得建構上下文(Context)，也就是要用來建構映像的所有檔案和目錄。例如，`.` 表示當前目錄，也可以是其他路徑，如 `./myapp`。
-- **URL**：可以提供一個網路上的 URL，指向包含 Dockerfile 的位置，Docker 會從這個 URL 下載 Dockerfile，然後根據它來建構映像。
-- **-**：這個選項表示 Dockerfile 內容會從標準輸入中讀取，而不是來自文件或 URL。例如，可以通過管道將 Dockerfile 的內容傳給 `docker build`，這樣不需要明確地存在一個文件。
+- **URL**：可指向遠端 Git 儲存庫、tar 封存檔或純文字 Dockerfile。純文字 Dockerfile 提供建構指令，但沒有檔案系統上下文。
+- **-**：從標準輸入讀取資料。輸入是純文字時會當成 Dockerfile，沒有檔案系統上下文；輸入是 tar 封存檔時會用作上下文。若要從標準輸入讀 Dockerfile、同時以目前目錄作為上下文，可用 `docker build -f - .`。
 ### **`--tag, -t`: 給建構的映像打標籤(Tag)**
 
 為建構出的映像打上標籤，以便於管理。標籤的格式通常為 `<名稱>:<標籤>`，例如：
@@ -52,7 +52,7 @@ docker build -f ./custom-dir/MyDockerfile -t custom-image .
 
 ### **`--build-arg`: 傳遞建構時參數**
 
-傳遞建構時參數，以影響 Dockerfile 中參數的行為。例如，為環境變數 `NODE_ENV` 設定值：
+傳遞建構時參數，以影響 Dockerfile 中參數的行為。例如，為建構參數 `NODE_ENV` 設定值：
 
 ```bash
 docker build --build-arg NODE_ENV=production -t my-app .
@@ -67,7 +67,7 @@ RUN echo "Building for environment: $NODE_ENV"
 
 ### **`--no-cache`: 禁用快取**
 
-告知 Docker 在建構過程中不使用任何快取，確保所有步驟都重新執行：
+建構時略過步驟快取。若也要檢查基礎映像是否有更新，可另外加上 `--pull`：
 
 ```bash
 docker build --no-cache -t my-app:latest .
@@ -75,7 +75,7 @@ docker build --no-cache -t my-app:latest .
 
 ### **`--target`: 多階段建構中的目標階段**
 
-當 Dockerfile 使用多階段建構時，可以通過 `--target` 選項來指定要建構的特定中間階段作為最終結果映像，而不必從頭到尾執行所有階段。這樣可以跳過 target 之後的所有命令，減少建構時間與資源浪費。
+當 Dockerfile 使用多階段建構時，可用 `--target` 指定要輸出的階段。BuildKit 只建構指定階段與它依賴的階段，其餘會跳過。
 
 例如，有以下 Dockerfile，分成兩個建構階段：
 
@@ -92,7 +92,7 @@ RUN echo "Setting up production environment..."
 使用 --target 來只建構 build-env 階段：
 
 ```bash
-docker build --target builder -t my-app-builder .
+docker build --target build-env -t my-app-builder .
 ```
 
 在這裡，`--target build-env` 指定 Docker 只建構到名為 build-env 的階段，並跳過後續的 production-env 階段。
@@ -105,27 +105,26 @@ docker build --target builder -t my-app-builder .
 docker build --build-context frontend=./frontend --build-context backend=./backend -t my-app .
 ```
 
-在 Dockerfile 中，可以使用這些上下文名稱來複製檔案：
+在 Dockerfile 中，可在 `COPY --from` 使用上下文名稱。來源路徑 `/` 指該上下文的根目錄，不用再加上原本的目錄名稱。複製完成後，再依各專案的需求安裝依賴、執行建構。
 
 ```Dockerfile
-FROM node:16 AS builder
+FROM node:lts AS builder
 WORKDIR /app
-COPY --from=frontend /frontend /app/frontend
-COPY --from=backend /backend /app/backend
-RUN npm install && npm run build
+COPY --from=frontend / ./frontend/
+COPY --from=backend / ./backend/
 ```
 
 ### **`--network`: 設定建構時的網路模式**
 
-控制建構時的網路模式：
+控制 Dockerfile 中 `RUN` 指令的網路模式：
 
 ```bash
 docker build --network host -t my-app .
 ```
 
-- **default**：使用預設的隔離虛擬網路（安全）。
+- **default**：使用 builder 的預設網路。
 - **none**：無網路訪問，適合完全不需要網路的建構。
-- **host**：共用主機網路，加快建構需要外部資源的步驟。
+- **host**：使用執行 builder 的主機網路，視 BuildKit 設定可能需要 `network.host` 權限。
 
 ### **`--progress`: 控制建構進度顯示方式**
 
@@ -142,5 +141,6 @@ docker build --progress=plain -t my-app .
 
 
 ## **Reference**
+- [**Docker：Build context**](https://docs.docker.com/build/concepts/context/)
 - [**@docker build (legacy builder)**](https://docs.docker.com/reference/cli/docker/build-legacy/)
 - [**@docker buildx build**](https://docs.docker.com/reference/cli/docker/buildx/build/#file)

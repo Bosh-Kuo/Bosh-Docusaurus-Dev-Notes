@@ -72,9 +72,9 @@ const person = {
   },
 };
 person.sayHi(); // Hi, my name is Alice.
-person.sayHiArrow(); // Hi, my name is undefined.\
+person.sayHiArrow(); // 讀取 window.name，通常是空字串
 ```
-在這個例子中，sayHiArrow 的 `this` 指向的是定義時的作用域，也就是全域物件 (global object)。因此，在箭頭函式內部的 this.name 會回傳 **undefined**。
+以一般瀏覽器 script 為例，`sayHiArrow` 從定義的位置取得 `this`。這裡的 `this` 是全域物件，所以會讀到 `window.name`。
 
 ## **注意事項**
 
@@ -83,7 +83,7 @@ person.sayHiArrow(); // Hi, my name is undefined.\
 1. 箭頭函數不能用作 **constructor**（建構函數），不能使用 `new` 關鍵字呼叫，否則會拋出錯誤。
 2. 箭頭函數不能被運用在 `call、apply、bind` 中，因為箭頭函數沒有自己的 this，這些方法改變 this 的方式在箭頭函數中是無效的。
 3. 在箭頭函數中，不可以使用 `arguments`，`arguments` 關鍵字被繫結到父級函數的 `arguments` object中，而不是繫結到箭頭函數本身的 arguments 中，如果要用，可以用 `rest` 參數代替。。
-4. 在箭頭函數中，不能使用 `yield` 關鍵字，因為箭頭函數是沒有自己的 `this` 和 `arguments` 的，所以不能作為 `generator` 函數使用。
+4. 箭頭函式沒有 generator 的語法，所以函式本體不能使用 `yield` 表達式。
 
 ## **箭頭函數常見的誤用**
 
@@ -97,7 +97,7 @@ const obj = {
   greet: () => console.log(`Hello, ${this.name}!`)
 }
 
-obj.greet(); // Hello, undefined!
+obj.greet(); // 讀取 window.name，不是 obj.name
 ```
 
 正確的方式是使用傳統的函數宣告方式，讓 `this` 指向物件本身：
@@ -126,7 +126,7 @@ const arrowfn = () => {
 // 執行 function 時 this 指全域物件 Window，所以 this.textContent 為 undefined
 button.addEventListener('click', arrowfn);
 ```
-由於箭頭函數的 `this` 綁定是靜態的，不會隨著函數呼叫時的語境而改變，因此在這個例子中，箭頭函數定義在全域作用域中，所以 `this` 會綁定到**全域物件 Window**，當事件觸發執行的這個函數時 this 仍然是指向**全域物件 Window**。
+由於箭頭函數的 `this` 綁定是靜態的，不會隨著函數呼叫時的語境而改變。這個範例假設是一般瀏覽器 script，箭頭函式會保留外層的 `this`，觸發事件時仍指向 `window`。
 
 
 
@@ -140,7 +140,7 @@ const fn = function(){
 button.addEventListener('click', fn);
 ```
 
-**addEventListener** 會在整個 execution context 執行結束後在觸發事件時才執行。因此不論在傳統的函式寫法 fn 或箭頭函式 arrowFn 的寫法，一開始建立 function 的時候 this 所指稱的都是**全域物件 Window**。如果是使用傳統的寫法，在觸發這個事件時所指稱的對象會從原本的 Window 物件變成 HTMLButtonElement。
+`addEventListener()` 會先註冊 callback，等事件觸發時才呼叫它。一般函式執行時的 `this` 是按鈕本身。箭頭函式則會保留建立位置的 `this`。
 
 
 
@@ -160,7 +160,7 @@ const obj2 = {
   name: "Mary"
 }
 
-obj1.greet.call(obj2); // Hello, undefined!
+obj1.greet.call(obj2); // 在一般瀏覽器 script 中，仍會讀取 window.name
 ```
 
 正確的方式是使用傳統的函數宣告方式，然後使用 `call`、`apply` 或 `bind` 來動態繫結 `this`：

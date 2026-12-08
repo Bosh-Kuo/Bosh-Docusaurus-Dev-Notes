@@ -30,7 +30,7 @@ tags:
 
 ### **JavaScript 中的原型(prototype)是什麼？**
 
-在 JavaScript 中，每個物件都有一個隱藏屬性 `[[Prototype]]`，這個屬性指向另一個物件，這個被指向的物件稱為該物件的「**原型**」。原型的作用是讓物件可以繼承其他物件的屬性和方法，這是一種實現繼承的方式。
+在 JavaScript 中，每個物件都有一個內部的 `[[Prototype]]`，它指向另一個物件或為 `null`。當它指向一個物件時，我們就把那個物件稱為它的「**原型**」，也就能從原型繼承屬性和方法。
 
 ```mermaid
 classDiagram
@@ -38,7 +38,7 @@ classDiagram
 
 ```
 
-由於 `[[Prototype]]` 為內部屬性並無法直接被訪問到，JavaScript 提供了一個方便的屬性： `__proto__` ，來存取和修改物件的原型。`__proto__` 是一個非標準但被大多數現代瀏覽器支持的屬性，用於讀取和設置物件的原型。
+`[[Prototype]]` 是內部機制，無法以一般屬性的語法直接存取。從 `Object.prototype` 繼承而來的舊式存取器 `__proto__` 可以讀取或設定物件的原型。
 
 例如：
 
@@ -72,14 +72,14 @@ classDiagram
 ```
 
 :::danger
-雖然 `__proto__` 在大多數瀏覽器中都被支持，但它並不是標準的一部分。為了更好的跨平台兼容性和程式碼的可讀性，建議使用標準的 `Object.getPrototypeOf` 和 `Object.setPrototypeOf` 方法來訪問和設置原型。
+`Object.prototype.__proto__` 是 ECMAScript 規格保留的舊式相容功能。建議使用 `Object.getPrototypeOf` 和 `Object.setPrototypeOf` 讀取和設定原型。後面物件字面值裡的 `__proto__: animal` 是另一種語法，會在建立物件時指定原型。
 :::
 
 ### **原型(prototype) 的特性**
 
 1. **所有物件都有原型**
     
-    在 JavaScript 中，幾乎所有的物件在創建時都會自動被賦予一個原型，只有 `Object.prototype` 的原型是 `null`(這意味著 `Object.prototype` 是所有物件原型鏈的終點)。
+    用 `{}` 建立的普通物件以 `Object.prototype` 為原型。`Object.prototype` 本身的原型是 `null`，也可以用 `Object.create(null)` 建立一個原型值為 `null` 的物件。
     
     ```jsx
     let obj = {};
@@ -89,7 +89,7 @@ classDiagram
 
 2. **原型污染**
 
-    由於所有繼承同一原型的物件都共享該原型的屬性和方法，因此修改原型可能會導致所有繼承該原型的物件發生變化。這在某些情況下可能會導致意料之外的行為，這種現象稱為「**原型污染**」。
+    繼承同一原型的物件會共用原型上的屬性和方法，所以對共享原型的修改可能影響所有繼承它的物件。程式若意外寫入原型，這種情況稱為「**原型污染**」。下面的例子示範原型上的變更怎麼反映在繼承它的物件上。
 
     ```jsx
     let animal = {
@@ -242,7 +242,7 @@ classDiagram
 	class parent{
 		canDrive: bool
 	}
-	note for child "在 child 沒找到 hasOwnHouse，前往 parent 的原型(prototype)查找"
+	note for child "在 child 沒找到 hasOwnHouse，前往 child 的原型 parent 查找"
 	class child{
 		name: string
 	}
@@ -253,8 +253,7 @@ classDiagram
 ```
 
 :::tip
-由於 JavaScript 的所有物件最終都會繼承自 **Object.prototype**，這就是為什麼所有物件都能使用如 **toString**、**hasOwnProperty** 等方法，因為這些方法定義在 **Object.prototype** 上。
-所以任何原型鏈的終點都是 **Object.prototype**，它的 `[[Prototype]]` 為 **null**，這表示已經到達了原型鏈的頂端。
+常見的物件會沿著原型鏈繼承 **Object.prototype** 上的方法，例如 **toString** 和 **hasOwnProperty**。像 `Object.create(null)` 建立的物件沒有這條繼承路徑。沿著原型鏈走到 `null` 時，查找就結束了。
 
 ```jsx
 console.log(Object.prototype.__proto__); // null
@@ -267,6 +266,15 @@ console.log(Object.prototype.__proto__); // null
 知道了原型鏈的查找機制後，我們可以自己實作一個模擬原型鏈查找機制的函數，來理解這個過程。
 
 ```jsx
+function getProperty(object, key) {
+  for (let current = object; current !== null; current = Object.getPrototypeOf(current)) {
+    if (Object.hasOwn(current, key)) {
+      return Reflect.get(current, key, object);
+    }
+  }
+  return undefined;
+}
+
 let grandparent = {
   hairColor: 'black'
 };
@@ -363,14 +371,18 @@ parent.greet(); // "Hello from parent"
 舉例來說：
 
 ```jsx
-let animal = {
-  walk() {
-    console.log(`${this.name} is walking`);
-  },
-  jump: () => {
-    console.log(`${this.name} is jumping`);
-  }
-};
+function createAnimal() {
+  return {
+    walk() {
+      console.log(`${this.name} is walking`);
+    },
+    jump: () => {
+      console.log(`${this.name} is jumping`);
+    }
+  };
+}
+
+const animal = createAnimal.call({ name: 'Outer context' });
 
 let rabbit = {
   name: "Rabbit",
@@ -378,11 +390,10 @@ let rabbit = {
 };
 
 rabbit.walk(); // "Rabbit is walking"
-rabbit.jump(); // "undefined is jumping"
+rabbit.jump(); // "Outer context is jumping"
 ```
 
-在這個例子中，**walk** 方法是使用**普通函式**定義的，因此 `this` 指向呼叫它的物件 **rabbit**。然而，**jump** 方法是使用**箭頭函數**定義的，`this` 指向箭頭函數定義時所在的範疇（即 **animal** 物件的範疇）。
-由於 **animal** 物件沒有 name 屬性，因此 **this.name** 是 **undefined**。
+`rabbit.walk()` 呼叫的是普通方法，所以 `this` 指向 `rabbit`。箭頭函式 `jump` 則沿用外層 `createAnimal` 的 `this`，也就是透過 `.call()` 傳入的物件，因此印出 `Outer context`。
 
 :::
 
@@ -392,6 +403,7 @@ rabbit.jump(); // "undefined is jumping"
 
 ## **Reference**
 
+- [ECMAScript：`Object.prototype.__proto__`](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-object.prototype.__proto__)
 - [**@Javascript.info - Prototypes, inheritance**](https://javascript.info/prototypes)
 - [**@Javascript.info - Prototypes, inheritance**](https://javascript.info/prototypes)
 - [**[教學] JavaScript Prototype (原型) 的用法**](https://www.shubo.io/javascript-prototype/)

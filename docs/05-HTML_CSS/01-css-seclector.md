@@ -42,7 +42,7 @@ tags:
 | 包含字串 | [attribute*=value] | [title*=flower] | 選取所有帶有 title 屬性，且其值中包含 "flower" 字串的元素 |
 | 開頭字串 | [attribute^=value] | a[href^="https"] | 選取所有帶有 href 屬性，且其值以 "https" 開頭的元素 |
 | 結尾字串 | [attribute$=value] | a[href$=".pdf"] | 選取所有帶有 href 屬性，且其值以 ".pdf" 結尾的元素 |
-| 無此屬性 | [attribute=undefined] | a[target=undefined] | 選取所有帶有 target 屬性，但其值為 undefined 的元素 |
+| 字面值 | [attribute=undefined] | a[target=undefined] | 選取 target 屬性值恰好為字串 "undefined" 的 `<a>` 元素 |
 | 多個屬性 | [attribute1][attribute2] | [target][rel] | 選取所有帶有 target 和 rel 屬性的元素 |
 
 ## **偽類與偽元素**
