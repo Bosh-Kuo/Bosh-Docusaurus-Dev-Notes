@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import { cn } from "cn";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -36,8 +37,15 @@ const ResizeObserverBoxOptions: React.FC = () => {
   return (
     <div className="[background:linear-gradient(135deg,#fdf4ff_0%,#fae8ff_100%)] rounded-[12px] p-6 m-[1.5rem_0] [border:1px_solid_#e9d5ff]">
       <div className="mb-4">
-        <h3 className="m-[0_0_0.5rem_0] text-[1.25rem] text-[#581c87]">Box 選項比較</h3>
-        <p className="m-0 text-[#7e22ce] text-[0.9rem]">切換不同的 box 選項，觀察回報尺寸的差異</p>
+        <h3 className="m-[0_0_0.5rem_0] text-[1.25rem] text-[#581c87]">
+          {translate({ id: "examples.resizeObserver.box.title", message: "Box 選項比較" })}
+        </h3>
+        <p className="m-0 text-[#7e22ce] text-[0.9rem]">
+          {translate({
+            id: "examples.resizeObserver.box.instructions",
+            message: "切換不同的 box 選項，觀察回報尺寸的差異",
+          })}
+        </p>
       </div>
 
       <div className="[background:#ffffff] rounded-xl p-4 mb-6 flex flex-col gap-4">
@@ -143,12 +151,19 @@ const ResizeObserverBoxOptions: React.FC = () => {
           <div className="[background:#ffffff] rounded-xl p-4 [border:1px_solid_#e9d5ff] [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:text-[#475569] [&_p]:leading-[1.6] [&_strong]:text-[#7e22ce]">
             {selectedBox === "content-box" ? (
               <p>
-                <strong>content-box</strong>（預設值）：只計算內容區域的尺寸， 不包含 padding 和 border。
+                <strong>content-box</strong>
+                {translate({
+                  id: "examples.resizeObserver.box.contentDescription",
+                  message: "（預設值）：只計算內容區域的尺寸， 不包含 padding 和 border。",
+                })}
               </p>
             ) : (
               <p>
-                <strong>border-box</strong>：計算包含 padding 和 border 在內的完整尺寸。 尺寸 = content + padding × 2 +
-                border × 2
+                <strong>border-box</strong>
+                {translate({
+                  id: "examples.resizeObserver.box.borderDescription",
+                  message: "：計算包含 padding 和 border 在內的完整尺寸。 尺寸 = content + padding × 2 + border × 2",
+                })}
               </p>
             )}
           </div>

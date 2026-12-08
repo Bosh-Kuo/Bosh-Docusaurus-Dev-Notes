@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -38,13 +39,23 @@ const ResponsiveFontDemo: React.FC = () => {
   return (
     <div className="[background:linear-gradient(135deg,#ecfdf5_0%,#d1fae5_100%)] rounded-[12px] p-6 m-[1.5rem_0] [border:1px_solid_#a7f3d0]">
       <div className="mb-6">
-        <h3 className="m-[0_0_0.5rem_0] text-[1.25rem] text-[#064e3b]">實際應用：響應式字體</h3>
-        <p className="m-0 text-[#047857] text-[0.9rem]">使用 ResizeObserver 根據容器寬度動態調整字體大小</p>
+        <h3 className="m-[0_0_0.5rem_0] text-[1.25rem] text-[#064e3b]">
+          {translate({ id: "examples.resizeObserver.font.title", message: "實際應用：響應式字體" })}
+        </h3>
+        <p className="m-0 text-[#047857] text-[0.9rem]">
+          {translate({
+            id: "examples.resizeObserver.font.instructions",
+            message: "使用 ResizeObserver 根據容器寬度動態調整字體大小",
+          })}
+        </p>
       </div>
 
       <div className="[background:#ffffff] rounded-xl p-4 mb-6">
         <label className="flex flex-col gap-2 text-[#064e3b] text-[0.9rem] font-medium text-center">
-          容器寬度: {sliderWidth}px
+          {translate(
+            { id: "examples.resizeObserver.font.slider", message: "容器寬度: {width}px" },
+            { width: sliderWidth },
+          )}
           <input
             type="range"
             min="200"
@@ -66,21 +77,28 @@ const ResponsiveFontDemo: React.FC = () => {
             className="m-0 text-[white] font-semibold leading-[1.4] text-center [transition:font-size_0.1s_ease-out]"
             style={{ fontSize: `${fontSize}px` }}
           >
-            這段文字的大小會隨著容器寬度自動調整！
+            {translate({
+              id: "examples.resizeObserver.font.sample",
+              message: "這段文字的大小會隨著容器寬度自動調整！",
+            })}
           </p>
         </div>
       </div>
 
       <div className="flex justify-center items-center gap-6 mt-6 p-4 [background:#ffffff] rounded-xl">
         <div className="flex flex-col items-center gap-1">
-          <span className="text-[0.8rem] text-[#047857]">容器寬度</span>
+          <span className="text-[0.8rem] text-[#047857]">
+            {translate({ id: "examples.resizeObserver.font.containerWidth", message: "容器寬度" })}
+          </span>
           <span className="text-[1.5rem] font-bold text-[#064e3b] font-[ui-monospace,monospace]">
             {containerWidth}px
           </span>
         </div>
         <div className="text-[1.5rem] text-[#10b981]">→</div>
         <div className="flex flex-col items-center gap-1">
-          <span className="text-[0.8rem] text-[#047857]">字體大小</span>
+          <span className="text-[0.8rem] text-[#047857]">
+            {translate({ id: "examples.resizeObserver.font.fontSize", message: "字體大小" })}
+          </span>
           <span className="text-[1.5rem] font-bold text-[#064e3b] font-[ui-monospace,monospace]">{fontSize}px</span>
         </div>
       </div>

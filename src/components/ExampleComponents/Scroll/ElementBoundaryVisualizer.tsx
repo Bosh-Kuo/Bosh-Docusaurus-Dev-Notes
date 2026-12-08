@@ -1,25 +1,35 @@
+import { translate } from "@docusaurus/Translate";
 import { cn } from "cn";
 import React from "react";
 
 const scenarios = [
   {
     id: "balanced",
-    label: "固定高度",
-    description: "client 與 scroll 尺寸接近，滾動距離有限。",
+    label: translate({ id: "examples.boundary.fixedHeight", message: "固定高度" }),
+    description: translate({
+      id: "examples.boundary.balancedDescription",
+      message: "client 與 scroll 尺寸接近，滾動距離有限。",
+    }),
     className:
       "[--boundary-border:rgba(15,23,42,0.12)] border-[rgba(59,130,246,0.35)] overflow-hidden [&_.ui-components-examplecomponents-scroll-elementboundaryvisualizer-contentLayer]:min-h-50",
   },
   {
     id: "overflow",
-    label: "內容溢出",
-    description: "scrollHeight 大於 clientHeight，scrollTop 明顯變化。",
+    label: translate({ id: "examples.boundary.overflow", message: "內容溢出" }),
+    description: translate({
+      id: "examples.boundary.overflowDescription",
+      message: "scrollHeight 大於 clientHeight，scrollTop 明顯變化。",
+    }),
     className:
       "[--boundary-border:rgba(15,23,42,0.12)] border-[rgba(248,113,113,0.4)] max-h-65 [&_.ui-components-examplecomponents-scroll-elementboundaryvisualizer-contentLayer]:min-h-110 [&_.ui-components-examplecomponents-scroll-elementboundaryvisualizer-contentLayer]:[background:linear-gradient(180deg,#fff_0%,#fde68a_100%)]",
   },
   {
     id: "nested",
-    label: "多層邊框",
-    description: "厚 padding/border 讓 offset 大於 client。",
+    label: translate({ id: "examples.boundary.nested", message: "多層邊框" }),
+    description: translate({
+      id: "examples.boundary.nestedDescription",
+      message: "厚 padding/border 讓 offset 大於 client。",
+    }),
     className:
       "[--boundary-border:rgba(15,23,42,0.12)] border-[rgba(16,185,129,0.4)] [box-shadow:inset_0_0_0_2px_rgba(16,185,129,0.3)] [border-width:4px] p-[1rem_1.5rem] [&_.ui-components-examplecomponents-scroll-elementboundaryvisualizer-borderLayer]:[border-width:12px] [&_.ui-components-examplecomponents-scroll-elementboundaryvisualizer-borderLayer]:border-[rgba(16,185,129,0.35)]",
   },
@@ -53,16 +63,25 @@ const scenarioCopy: Record<
   }
 > = {
   balanced: {
-    title: "視口剛好包住內容",
-    highlight: "client 與 scroll 尺寸接近，觀察邊界起點。",
+    title: translate({ id: "examples.boundary.balancedTitle", message: "視口剛好包住內容" }),
+    highlight: translate({
+      id: "examples.boundary.balancedHighlight",
+      message: "client 與 scroll 尺寸接近，觀察邊界起點。",
+    }),
   },
   overflow: {
-    title: "內容超出需要滾動",
-    highlight: "scrollHeight 遠大於 clientHeight，scrollTop 會快速增加。",
+    title: translate({ id: "examples.boundary.overflowTitle", message: "內容超出需要滾動" }),
+    highlight: translate({
+      id: "examples.boundary.overflowHighlight",
+      message: "scrollHeight 遠大於 clientHeight，scrollTop 會快速增加。",
+    }),
   },
   nested: {
-    title: "多層邊界堆疊",
-    highlight: "厚 padding/border 讓 offset 尺寸高於 client。",
+    title: translate({ id: "examples.boundary.nestedTitle", message: "多層邊界堆疊" }),
+    highlight: translate({
+      id: "examples.boundary.nestedHighlight",
+      message: "厚 padding/border 讓 offset 尺寸高於 client。",
+    }),
   },
 };
 const ElementBoundaryVisualizer: React.FC = () => {
@@ -101,7 +120,9 @@ const ElementBoundaryVisualizer: React.FC = () => {
   const activeCopy = scenarioCopy[activeScenario];
   return (
     <div className="[--boundary-border:rgba(15,23,42,0.12)] [border:1px_solid_var(--boundary-border)] rounded-[1.25rem] p-7 [background:linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] [box-shadow:0_20px_60px_-40px_rgba(15,23,42,0.8)] flex flex-col gap-6">
-      <h3 className="[--boundary-border:rgba(15,23,42,0.12)] mb-1">元素與邊界關係觀察器</h3>
+      <h3 className="[--boundary-border:rgba(15,23,42,0.12)] mb-1">
+        {translate({ id: "examples.boundary.title", message: "元素與邊界關係觀察器" })}
+      </h3>
 
       <div className="[--boundary-border:rgba(15,23,42,0.12)] grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3 [&_button]:rounded-2xl [&_button]:[border:1px_solid_var(--boundary-border)] [&_button]:[background:rgba(15,23,42,0.02)] [&_button]:p-[0.75rem_1rem] [&_button]:flex [&_button]:flex-col [&_button]:gap-[0.35rem] [&_button]:text-left [&_button]:cursor-pointer [&_button]:[transition:border-color_0.2s_ease,background_0.2s_ease,box-shadow_0.2s_ease] [&_button_strong]:text-[0.95rem] [&_button_span]:text-[0.85rem] [&_button_span]:text-(--ifm-color-emphasis-700)">
         {scenarios.map((scenario) => (
@@ -129,7 +150,7 @@ const ElementBoundaryVisualizer: React.FC = () => {
               "[--boundary-border:rgba(15,23,42,0.12)] rounded-[1.25rem] [border:2px_dashed_rgba(79,70,229,0.25)] p-0 min-h-65 max-h-90 overflow-auto [background:#fff] relative scroll-smooth",
               activeConfig.className,
             )}
-            aria-label="可捲動的元素尺寸示範"
+            aria-label={translate({ id: "examples.boundary.aria", message: "可捲動的元素尺寸示範" })}
             // biome-ignore lint/a11y/noNoninteractiveTabindex: 鍵盤使用者需要能聚焦這個可捲動的範例。
             tabIndex={0}
           >
@@ -170,30 +191,39 @@ const ElementBoundaryVisualizer: React.FC = () => {
         <div className="[--boundary-border:rgba(15,23,42,0.12)] rounded-2xl [border:1px_solid_var(--boundary-border)] [background:#fff] p-5 flex flex-col gap-4 [&_>_div]:[border-bottom:1px_solid_rgba(15,23,42,0.08)] [&_>_div]:pb-4 [&_>_div:last-child]:[border-bottom:none] [&_>_div:last-child]:pb-0 [&_span]:text-[0.85rem] [&_span]:text-(--ifm-color-emphasis-600)">
           <div>
             <p className="[--boundary-border:rgba(15,23,42,0.12)] m-0 uppercase tracking-[0.12em] text-[0.75rem] text-[rgba(15,23,42,0.6)]">
-              client 尺寸
+              {translate({ id: "examples.boundary.client", message: "client 尺寸" })}
             </p>
             <p className="[--boundary-border:rgba(15,23,42,0.12)] m-[0.25rem_0_0.35rem] text-[1.25rem] font-semibold">
               {metrics.clientWidth}px × {metrics.clientHeight}px
             </p>
-            <span>可視內容區域，不包含 border 以及捲動條寬度。</span>
+            <span>
+              {translate({
+                id: "examples.boundary.clientExplanation",
+                message: "可視內容區域，不包含 border 以及捲動條寬度。",
+              })}
+            </span>
           </div>
           <div>
             <p className="[--boundary-border:rgba(15,23,42,0.12)] m-0 uppercase tracking-[0.12em] text-[0.75rem] text-[rgba(15,23,42,0.6)]">
-              scroll 尺寸
+              {translate({ id: "examples.boundary.scroll", message: "scroll 尺寸" })}
             </p>
             <p className="[--boundary-border:rgba(15,23,42,0.12)] m-[0.25rem_0_0.35rem] text-[1.25rem] font-semibold">
               {metrics.scrollWidth}px × {metrics.scrollHeight}px
             </p>
-            <span>實際內容長度，超出視窗仍會被計算。</span>
+            <span>
+              {translate({ id: "examples.boundary.scrollExplanation", message: "實際內容長度，超出視窗仍會被計算。" })}
+            </span>
           </div>
           <div>
             <p className="[--boundary-border:rgba(15,23,42,0.12)] m-0 uppercase tracking-[0.12em] text-[0.75rem] text-[rgba(15,23,42,0.6)]">
-              offset 尺寸
+              {translate({ id: "examples.boundary.offset", message: "offset 尺寸" })}
             </p>
             <p className="[--boundary-border:rgba(15,23,42,0.12)] m-[0.25rem_0_0.35rem] text-[1.25rem] font-semibold">
               {metrics.offsetWidth}px × {metrics.offsetHeight}px
             </p>
-            <span>包含 border / scrollbar。</span>
+            <span>
+              {translate({ id: "examples.boundary.offsetExplanation", message: "包含 border / scrollbar。" })}
+            </span>
           </div>
         </div>
       </div>

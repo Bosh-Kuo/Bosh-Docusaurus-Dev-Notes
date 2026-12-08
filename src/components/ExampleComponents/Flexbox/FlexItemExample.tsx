@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import type React from "react";
 import { useState } from "react";
 
@@ -103,7 +104,7 @@ flex-basis: ${flexBasis}`}
  * @param showControls - 控制顯示哪個屬性的調整選項
  */
 function FlexItemExample({
-  title = "Flex Item 屬性範例",
+  title = translate({ id: "examples.flex.itemTitle", message: "Flex Item 屬性範例" }),
   description,
   showControls = false,
   initialFlexGrow1 = 0,

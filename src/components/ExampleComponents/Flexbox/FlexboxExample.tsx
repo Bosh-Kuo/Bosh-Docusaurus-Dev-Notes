@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import type React from "react";
 import { useState } from "react";
 
@@ -100,7 +101,7 @@ const SelectControl: React.FC<SelectControlProps> = ({ label, value, options, on
  *   - false: 不顯示控制項
  */
 function FlexboxExample({
-  title = "Flexbox 範例",
+  title = translate({ id: "examples.flex.title", message: "Flexbox 範例" }),
   description,
   flexDirection: initialFlexDirection = "row",
   justifyContent: initialJustifyContent = "flex-start",
@@ -201,7 +202,9 @@ function FlexboxExample({
           {/* 項目數量控制 (僅在完整模式顯示) */}
           {showControls === "all" && (
             <div className="flex flex-col gap-1 min-w-37.5 [&_label]:text-[0.85rem] [&_label]:font-semibold [&_label]:text-(--ifm-color-emphasis-800) [&_select]:p-[0.4rem] [&_select]:[border:1px_solid_var(--ifm-color-emphasis-300)] [&_select]:rounded-lg [&_select]:bg-(--ifm-background-color) [&_select]:text-(--ifm-font-color-base) [&_select]:text-[0.9rem] [&_input]:p-[0.4rem] [&_input]:[border:1px_solid_var(--ifm-color-emphasis-300)] [&_input]:rounded-lg [&_input]:bg-(--ifm-background-color) [&_input]:text-(--ifm-font-color-base) [&_input]:text-[0.9rem] [&_select:focus]:[outline:none] [&_select:focus]:border-(--ifm-color-primary) [&_input:focus]:[outline:none] [&_input:focus]:border-(--ifm-color-primary)">
-              <span className="block mb-2 text-sm font-medium">項目數量:</span>
+              <span className="block mb-2 text-sm font-medium">
+                {translate({ id: "examples.itemCount", message: "項目數量:" })}
+              </span>
               <div className="flex items-center gap-3 [&_button]:w-8 [&_button]:h-8 [&_button]:[border:1px_solid_var(--ifm-color-emphasis-300)] [&_button]:rounded-lg [&_button]:bg-(--ifm-background-color) [&_button]:text-(--ifm-font-color-base) [&_button]:text-[1.2rem] [&_button]:[font-weight:bold] [&_button]:cursor-pointer [&_button]:[transition:all_0.2s] [&_button:hover:not(:disabled)]:bg-(--ifm-color-primary) [&_button:hover:not(:disabled)]:text-[white] [&_button:hover:not(:disabled)]:border-(--ifm-color-primary) [&_button:disabled]:opacity-[0.4] [&_button:disabled]:cursor-not-allowed [&_span]:min-w-7.5 [&_span]:text-center [&_span]:font-semibold [&_span]:text-[1rem]">
                 <button
                   onClick={() => setCurrentItemCount(Math.max(1, currentItemCount - 1))}

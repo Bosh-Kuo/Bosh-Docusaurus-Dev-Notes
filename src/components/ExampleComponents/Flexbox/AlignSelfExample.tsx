@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import type React from "react";
 import { useState } from "react";
 
@@ -64,7 +65,10 @@ const FlexItem: React.FC<FlexItemProps> = ({ itemNumber, alignSelf }) => (
  * align-self 屬性範例元件
  * 用於展示 align-self 如何覆蓋容器的 align-items 設定
  */
-function AlignSelfExample({ title = "align-self 範例", description }: AlignSelfExampleProps) {
+function AlignSelfExample({
+  title = translate({ id: "examples.flex.alignSelfTitle", message: "align-self 範例" }),
+  description,
+}: AlignSelfExampleProps) {
   // 狀態管理
   const [alignSelf1, setAlignSelf1] = useState<string>("auto");
   const [alignSelf2, setAlignSelf2] = useState<string>("auto");
@@ -86,7 +90,7 @@ function AlignSelfExample({ title = "align-self 範例", description }: AlignSel
         <code>
           {`/* Container */
 display: flex;
-align-items: stretch; /* 預設對齊方式 */`}
+align-items: stretch; /* ${translate({ id: "examples.flex.defaultAlignment", message: "預設對齊方式" })} */`}
         </code>
       </div>
 

@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import type React from "react";
 import { useState } from "react";
 
@@ -7,8 +8,8 @@ interface BoxSizingComparisonProps {
   showControls?: boolean;
 }
 const BoxSizingComparison: React.FC<BoxSizingComparisonProps> = ({
-  title = "box-sizing 屬性比較",
-  description = "比較 content-box 與 border-box 的差異",
+  title = translate({ id: "examples.box.sizingTitle", message: "box-sizing 屬性比較" }),
+  description = translate({ id: "examples.box.sizingDescription", message: "比較 content-box 與 border-box 的差異" }),
   showControls = true,
 }) => {
   const [width, setWidth] = useState(300);
@@ -61,7 +62,7 @@ const BoxSizingComparison: React.FC<BoxSizingComparisonProps> = ({
       <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-8 mb-6">
         <div className="flex flex-col gap-4">
           <h4 className="m-0 p-[0.75rem_1rem] [background:white] rounded-[6px] [border:2px_solid_#e5e7eb] text-[1rem] text-[#1f2937] text-center">
-            content-box (預設)
+            {translate({ id: "examples.box.contentBoxDefault", message: "content-box (預設)" })}
           </h4>
           <div className="p-4 [background:#1f2937] rounded-[6px] font-['Courier_New',monospace] text-[0.85rem] [&_code]:text-[#e5e7eb] [&_code]:leading-[1.6]">
             <code>
@@ -90,11 +91,15 @@ const BoxSizingComparison: React.FC<BoxSizingComparisonProps> = ({
           </div>
           <div className="p-4 [background:white] rounded-[6px] [border:1px_solid_#e5e7eb]">
             <div className="flex justify-between items-center p-[0.5rem_0] [border-bottom:1px_solid_#f3f4f6] last-of-type:[border-bottom:none]">
-              <span className="text-[0.9rem] text-[#6b7280] font-medium">Content 寬度:</span>
+              <span className="text-[0.9rem] text-[#6b7280] font-medium">
+                {translate({ id: "examples.box.contentWidth", message: "Content 寬度:" })}
+              </span>
               <span className="text-[0.95rem] text-[#1f2937] font-semibold">{contentBoxContentWidth}px</span>
             </div>
             <div className="flex justify-between items-center p-[0.5rem_0] [border-bottom:1px_solid_#f3f4f6] last-of-type:[border-bottom:none]">
-              <span className="text-[0.9rem] text-[#6b7280] font-medium">實際總寬度:</span>
+              <span className="text-[0.9rem] text-[#6b7280] font-medium">
+                {translate({ id: "examples.box.actualWidth", message: "實際總寬度:" })}
+              </span>
               <span className="text-[0.95rem] text-[#1f2937] font-semibold">{contentBoxTotal}px</span>
             </div>
             <div className="mt-3 p-3 [background:#f9fafb] rounded-lg text-[0.85rem] text-[#4b5563] text-center font-['Courier_New',monospace]">
@@ -135,11 +140,15 @@ const BoxSizingComparison: React.FC<BoxSizingComparisonProps> = ({
           </div>
           <div className="p-4 [background:white] rounded-[6px] [border:1px_solid_#e5e7eb]">
             <div className="flex justify-between items-center p-[0.5rem_0] [border-bottom:1px_solid_#f3f4f6] last-of-type:[border-bottom:none]">
-              <span className="text-[0.9rem] text-[#6b7280] font-medium">Content 寬度:</span>
+              <span className="text-[0.9rem] text-[#6b7280] font-medium">
+                {translate({ id: "examples.box.contentWidth", message: "Content 寬度:" })}
+              </span>
               <span className="text-[0.95rem] text-[#1f2937] font-semibold">{borderBoxContentWidth}px</span>
             </div>
             <div className="flex justify-between items-center p-[0.5rem_0] [border-bottom:1px_solid_#f3f4f6] last-of-type:[border-bottom:none]">
-              <span className="text-[0.9rem] text-[#6b7280] font-medium">實際總寬度:</span>
+              <span className="text-[0.9rem] text-[#6b7280] font-medium">
+                {translate({ id: "examples.box.actualWidth", message: "實際總寬度:" })}
+              </span>
               <span className="text-[0.95rem] text-[#1f2937] font-semibold">{borderBoxTotal}px</span>
             </div>
             <div className="mt-3 p-3 [background:#f9fafb] rounded-lg text-[0.85rem] text-[#4b5563] text-center font-['Courier_New',monospace]">

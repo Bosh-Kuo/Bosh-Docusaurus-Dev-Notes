@@ -1,3 +1,4 @@
+import Translate, { translate } from "@docusaurus/Translate";
 import type React from "react";
 import { useRef } from "react";
 
@@ -36,27 +37,42 @@ const ScrollPaddingDemo: React.FC = () => {
     {
       id: "section1",
       title: "Introduction",
-      content: "這是第一節的內容。注意觀察左側容器滾動時，內容會被固定標題列遮擋。",
+      content: translate({
+        id: "examples.padding.section1",
+        message: "這是第一節的內容。注意觀察左側容器滾動時，內容會被固定標題列遮擋。",
+      }),
     },
     {
       id: "section2",
       title: "Features",
-      content: "這是第二節的內容。右側容器使用 scroll-padding-top 保留 60px 緩衝空間，內容不會被遮擋。",
+      content: translate({
+        id: "examples.padding.section2",
+        message: "這是第二節的內容。右側容器使用 scroll-padding-top 保留 60px 緩衝空間，內容不會被遮擋。",
+      }),
     },
     {
       id: "section3",
       title: "Documentation",
-      content: "這是第三節的內容。scroll-padding-top 特別適合有固定標題列的情境。",
+      content: translate({
+        id: "examples.padding.section3",
+        message: "這是第三節的內容。scroll-padding-top 特別適合有固定標題列的情境。",
+      }),
     },
     {
       id: "section4",
       title: "Examples",
-      content: "這是第四節的內容。點擊導航按鈕可以清楚看到兩者的差異。",
+      content: translate({
+        id: "examples.padding.section4",
+        message: "這是第四節的內容。點擊導航按鈕可以清楚看到兩者的差異。",
+      }),
     },
     {
       id: "section5",
       title: "API Reference",
-      content: "這是第五節的內容。左側內容會被標題遮住，右側則保持可見。",
+      content: translate({
+        id: "examples.padding.section5",
+        message: "這是第五節的內容。左側內容會被標題遮住，右側則保持可見。",
+      }),
     },
   ];
   return (
@@ -64,15 +80,18 @@ const ScrollPaddingDemo: React.FC = () => {
       <div className="mb-6 [&_h3]:mb-2 [&_p]:text-(--ifm-color-emphasis-700) [&_p]:m-0 [&_p]:leading-[1.6] [&_code]:[background:var(--ifm-code-background)] [&_code]:p-[0.2rem_0.4rem] [&_code]:rounded-lg [&_code]:text-[0.9em]">
         <h3>Scroll Padding Demo</h3>
         <p>
-          點擊導航按鈕，比較有無 <code>scroll-padding-top</code> 的滾動效果差異。 前者內容會被固定標題遮擋，後者則會保留
-          60px 緩衝空間。
+          <Translate id="examples.padding.intro" values={{ scrollPadding: <code>scroll-padding-top</code> }}>
+            {
+              "點擊導航按鈕，比較有無 {scrollPadding} 的滾動效果差異。 前者內容會被固定標題遮擋，後者則會保留 60px 緩衝空間。"
+            }
+          </Translate>
         </p>
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] gap-4">
         <div className="flex flex-col">
           <div className="mb-3 [&_h4]:m-[0_0_0.5rem_0] [&_h4]:text-[1rem] [&_h4]:text-(--ifm-color-emphasis-900) [&_code]:inline-block [&_code]:[background:var(--ifm-code-background)] [&_code]:p-[0.3rem_0.6rem] [&_code]:rounded-lg [&_code]:text-[0.85em] [&_code]:text-(--ifm-color-primary)">
-            <h4>無 scroll-padding</h4>
+            <h4>{translate({ id: "examples.padding.without", message: "無 scroll-padding" })}</h4>
             <code>scroll-padding-top: 0</code>
           </div>
           <div
@@ -119,7 +138,7 @@ const ScrollPaddingDemo: React.FC = () => {
 
         <div className="flex flex-col">
           <div className="mb-3 [&_h4]:m-[0_0_0.5rem_0] [&_h4]:text-[1rem] [&_h4]:text-(--ifm-color-emphasis-900) [&_code]:inline-block [&_code]:[background:var(--ifm-code-background)] [&_code]:p-[0.3rem_0.6rem] [&_code]:rounded-lg [&_code]:text-[0.85em] [&_code]:text-(--ifm-color-primary)">
-            <h4>有 scroll-padding</h4>
+            <h4>{translate({ id: "examples.padding.with", message: "有 scroll-padding" })}</h4>
             <code>scroll-padding-top: 60px</code>
           </div>
           <div

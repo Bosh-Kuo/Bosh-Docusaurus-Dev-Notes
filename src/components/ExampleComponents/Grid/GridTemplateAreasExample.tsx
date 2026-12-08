@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import { cn } from "cn";
 import { useState } from "react";
 
@@ -14,7 +15,10 @@ interface GridTemplateAreasExampleProps {
   title?: string;
   description?: string;
 }
-function GridTemplateAreasExample({ title = "Grid Template Areas 範例", description }: GridTemplateAreasExampleProps) {
+function GridTemplateAreasExample({
+  title = translate({ id: "examples.grid.areasTitle", message: "Grid Template Areas 範例" }),
+  description,
+}: GridTemplateAreasExampleProps) {
   const [templateAreas, setTemplateAreas] = useState(`"header header header"
 "sidebar main main"
 "footer footer footer"`);
@@ -46,7 +50,7 @@ function GridTemplateAreasExample({ title = "Grid Template Areas 範例", descri
           }
           type="button"
         >
-          經典佈局
+          {translate({ id: "examples.grid.classicLayout", message: "經典佈局" })}
         </button>
         <button
           onClick={() =>
@@ -56,7 +60,7 @@ function GridTemplateAreasExample({ title = "Grid Template Areas 範例", descri
           }
           type="button"
         >
-          三欄佈局
+          {translate({ id: "examples.grid.threeColumnLayout", message: "三欄佈局" })}
         </button>
         <button
           onClick={() =>
@@ -66,7 +70,7 @@ function GridTemplateAreasExample({ title = "Grid Template Areas 範例", descri
           }
           type="button"
         >
-          側邊欄佈局
+          {translate({ id: "examples.grid.sidebarLayout", message: "側邊欄佈局" })}
         </button>
         <button
           onClick={() =>
@@ -77,7 +81,7 @@ function GridTemplateAreasExample({ title = "Grid Template Areas 範例", descri
           }
           type="button"
         >
-          內容為主佈局
+          {translate({ id: "examples.grid.contentLayout", message: "內容為主佈局" })}
         </button>
       </div>
 

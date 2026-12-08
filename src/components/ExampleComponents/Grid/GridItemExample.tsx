@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import { useState } from "react";
 
 interface GridItemExampleProps {
@@ -36,7 +37,11 @@ const gridRowOptions = [
   { value: "1 / span 2", label: "1 / span 2" },
   { value: "2 / span 2", label: "2 / span 2" },
 ];
-function GridItemExample({ title = "Grid Item 範例", description, showControls = "all" }: GridItemExampleProps) {
+function GridItemExample({
+  title = translate({ id: "examples.grid.itemTitle", message: "Grid Item 範例" }),
+  description,
+  showControls = "all",
+}: GridItemExampleProps) {
   // Item 1 狀態
   const [gridColumn1, setGridColumn1] = useState("1 / 3");
   const [gridRow1, setGridRow1] = useState("1 / 2");

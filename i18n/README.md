@@ -1,6 +1,6 @@
 # 多語系維護
 
-本站提供繁體中文（`/`）與英文（`/en/`）介面。目前 22 篇部落格文章均有英文譯本；技術筆記尚未翻譯，英文介面會回退至中文筆記來源。
+本站提供繁體中文（`/`）與英文（`/en/`）介面。目前 22 篇部落格文章，以及 Intro、Docusaurus、Linux、C++、HTML & CSS、JavaScript、TypeScript、React、Node.js、DevTools、Vite、Software Engineering、Design Patterns、Docker、MongoDB、Linear Algebra、Web API、NestJS、Networks、Nginx 共 153 篇筆記已有英文譯本（包含 1 篇保留草稿狀態的筆記）；其他筆記在英文介面下仍回退至中文來源。
 
 ## 本機開發
 
@@ -39,7 +39,6 @@ yarn write-translations --locale zh-Hant
 
 - 文件：`en/docusaurus-plugin-content-docs/current/<原始相對路徑>`
 - 部落格：`en/docusaurus-plugin-content-blog/<原始相對路徑>`
-
 
 英文部落格保留原始 `slug`、日期與作者，以 `/en/blog/<slug>` 提供內容。英文標題使用明確的原始 heading ID，讓既有章節錨點在兩個語系中皆能使用。本站文章的交叉連結指向英文路由；外部連結維持原網址。技術範例中的註解、顯示文字及圖表標籤也隨文章翻譯，保留程式邏輯與指令的含義。
 

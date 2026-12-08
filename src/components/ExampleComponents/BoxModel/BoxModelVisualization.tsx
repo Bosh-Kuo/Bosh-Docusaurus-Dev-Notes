@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import type React from "react";
 import { useState } from "react";
 
@@ -11,8 +12,8 @@ interface BoxModelVisualizationProps {
   initialMargin?: number;
 }
 const BoxModelVisualization: React.FC<BoxModelVisualizationProps> = ({
-  title = "Box Model 視覺化",
-  description = "調整各個屬性來觀察 Box Model 的變化",
+  title = translate({ id: "examples.box.title", message: "Box Model 視覺化" }),
+  description = translate({ id: "examples.box.description", message: "調整各個屬性來觀察 Box Model 的變化" }),
   showControls = true,
   initialContent = 200,
   initialPadding = 30,
@@ -75,14 +76,18 @@ const BoxModelVisualization: React.FC<BoxModelVisualizationProps> = ({
       <div className="flex flex-col items-center gap-4 p-8 [background:white] rounded-[6px] overflow-x-auto">
         <div className="flex flex-col gap-2 w-full max-w-125">
           <div className="p-[0.75rem_1rem] [background:#eff6ff] [border-left:3px_solid_#3b82f6] rounded-lg flex flex-col gap-2">
-            <div className="text-[1rem] font-medium text-[#1e40af]">總寬度 (含 margin): {totalWithMargin}px</div>
+            <div className="text-[1rem] font-medium text-[#1e40af]">
+              {translate({ id: "examples.box.totalWithMargin", message: "總寬度 (含 margin):" })} {totalWithMargin}px
+            </div>
             <div className="text-[0.85rem] text-[#3b82f6] font-['Courier_New',monospace]">
               = Content ({contentSize}px) + Padding ({padding * 2}px) + Border ({border * 2}px) + Margin ({margin * 2}
               px)
             </div>
           </div>
           <div className="p-[0.75rem_1rem] [background:#eff6ff] [border-left:3px_solid_#3b82f6] rounded-lg flex flex-col gap-2">
-            <div className="text-[1rem] font-medium text-[#1e40af]">盒子寬度: {totalWidth}px</div>
+            <div className="text-[1rem] font-medium text-[#1e40af]">
+              {translate({ id: "examples.box.width", message: "盒子寬度:" })} {totalWidth}px
+            </div>
             <div className="text-[0.85rem] text-[#3b82f6] font-['Courier_New',monospace]">
               = Content ({contentSize}px) + Padding ({padding * 2}px) + Border ({border * 2}px)
             </div>

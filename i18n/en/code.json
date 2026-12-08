@@ -1027,5 +1027,395 @@
   "site.navbar.switchLanguage": {
     "message": "Change language, current: {language}",
     "description": "語言字標按鈕的提示與無障礙名稱，包含目前語言。"
+  },
+  "examples.flex.alignSelfTitle": {
+    "message": "align-self Example"
+  },
+  "examples.flex.itemTitle": {
+    "message": "Flex Item Properties"
+  },
+  "examples.flex.title": {
+    "message": "Flexbox Example"
+  },
+  "examples.flex.orderTitle": {
+    "message": "order Example"
+  },
+  "examples.grid.title": {
+    "message": "Grid Example"
+  },
+  "examples.grid.itemTitle": {
+    "message": "Grid Item Example"
+  },
+  "examples.grid.areasTitle": {
+    "message": "Grid Template Areas Example"
+  },
+  "examples.box.title": {
+    "message": "Box Model Visualization"
+  },
+  "examples.box.description": {
+    "message": "Adjust the properties to see how the box model changes."
+  },
+  "examples.box.sizingTitle": {
+    "message": "Comparing box-sizing Values"
+  },
+  "examples.box.sizingDescription": {
+    "message": "Compare content-box and border-box."
+  },
+  "examples.box.collapseTitle": {
+    "message": "Margin Collapse Demo"
+  },
+  "examples.box.collapseDescription": {
+    "message": "See how the vertical margins of adjacent elements collapse."
+  },
+  "examples.box.floatExplanation": {
+    "message": "Using float creates a BFC and prevents margin collapse."
+  },
+  "examples.box.flexExplanation": {
+    "message": "Margins between children of a Flexbox container do not collapse."
+  },
+  "examples.itemCount": {
+    "message": "Number of items:"
+  },
+  "examples.grid.individualGaps": {
+    "message": "Set row-gap and column-gap separately"
+  },
+  "examples.grid.classicLayout": {
+    "message": "Classic layout"
+  },
+  "examples.grid.threeColumnLayout": {
+    "message": "Three-column layout"
+  },
+  "examples.grid.sidebarLayout": {
+    "message": "Sidebar layout"
+  },
+  "examples.grid.contentLayout": {
+    "message": "Content-focused layout"
+  },
+  "examples.box.totalWithMargin": {
+    "message": "Total width (including margin):"
+  },
+  "examples.box.width": {
+    "message": "Box width:"
+  },
+  "examples.box.contentBoxDefault": {
+    "message": "content-box (default)"
+  },
+  "examples.box.contentWidth": {
+    "message": "Content width:"
+  },
+  "examples.box.actualWidth": {
+    "message": "Actual total width:"
+  },
+  "examples.box.topMargin": {
+    "message": "Top element margin-bottom:"
+  },
+  "examples.box.bottomMargin": {
+    "message": "Bottom element margin-top:"
+  },
+  "examples.box.useFloat": {
+    "message": "Use float (prevent collapse)"
+  },
+  "examples.box.useFlex": {
+    "message": "Use Flexbox (prevent collapse)"
+  },
+  "examples.box.visualization": {
+    "message": "Visualization"
+  },
+  "examples.box.topElement": {
+    "message": "Top element"
+  },
+  "examples.box.bottomElement": {
+    "message": "Bottom element"
+  },
+  "examples.box.actualSpacing": {
+    "message": "Actual spacing:"
+  },
+  "examples.box.noCollapse": {
+    "message": "Margins do not collapse"
+  },
+  "examples.box.collapse": {
+    "message": "Margins collapse"
+  },
+  "examples.box.spacing": {
+    "message": "Spacing ="
+  },
+  "examples.box.collapseExplanation": {
+    "message": "The two margins collapse, so the larger one determines the spacing."
+  },
+  "examples.flex.htmlOrder1": {
+    "message": "Item 1 (HTML order: 1)"
+  },
+  "examples.flex.htmlOrder2": {
+    "message": "Item 2 (HTML order: 2)"
+  },
+  "examples.flex.htmlOrder3": {
+    "message": "Item 3 (HTML order: 3)"
+  },
+  "examples.flex.defaultAlignment": {
+    "message": "Default alignment"
+  },
+  "examples.boundary.fixedHeight": {
+    "message": "Fixed height"
+  },
+  "examples.boundary.balancedDescription": {
+    "message": "The client and scroll dimensions are similar, leaving little room to scroll."
+  },
+  "examples.boundary.overflow": {
+    "message": "Overflowing content"
+  },
+  "examples.boundary.overflowDescription": {
+    "message": "scrollHeight exceeds clientHeight, so scrollTop changes noticeably."
+  },
+  "examples.boundary.nested": {
+    "message": "Layered borders"
+  },
+  "examples.boundary.nestedDescription": {
+    "message": "Thick padding and borders make the offset dimensions larger than the client dimensions."
+  },
+  "examples.boundary.balancedTitle": {
+    "message": "The content fits inside the viewport"
+  },
+  "examples.boundary.balancedHighlight": {
+    "message": "The client and scroll dimensions are similar. Watch where the boundaries begin."
+  },
+  "examples.boundary.overflowTitle": {
+    "message": "The content overflows and needs scrolling"
+  },
+  "examples.boundary.overflowHighlight": {
+    "message": "scrollHeight is much larger than clientHeight, so scrollTop increases quickly."
+  },
+  "examples.boundary.nestedTitle": {
+    "message": "Multiple layers of boundaries"
+  },
+  "examples.boundary.nestedHighlight": {
+    "message": "Thick padding and borders make the offset dimensions larger than the client dimensions."
+  },
+  "examples.boundary.aria": {
+    "message": "Scrollable element dimensions demo"
+  },
+  "examples.boundary.title": {
+    "message": "Element Boundary Visualizer"
+  },
+  "examples.boundary.client": {
+    "message": "client dimensions"
+  },
+  "examples.boundary.scroll": {
+    "message": "scroll dimensions"
+  },
+  "examples.boundary.offset": {
+    "message": "offset dimensions"
+  },
+  "examples.boundary.clientExplanation": {
+    "message": "The visible content area, excluding borders and scrollbar width."
+  },
+  "examples.boundary.scrollExplanation": {
+    "message": "The full content size, including content outside the viewport."
+  },
+  "examples.boundary.offsetExplanation": {
+    "message": "Includes borders and scrollbars."
+  },
+  "examples.lazy.observerSentence": {
+    "message": "Intersection Observer watches a scroll threshold and automatically loads the next batch."
+  },
+  "examples.lazy.appendSentence": {
+    "message": "Appending nodes only when you reach the bottom avoids rendering too many items at once."
+  },
+  "examples.lazy.skeletonSentence": {
+    "message": "Skeleton placeholders make the wait feel shorter."
+  },
+  "examples.lazy.lazySentence": {
+    "message": "Lazy-loading images or fetching API data on demand is a common performance optimization."
+  },
+  "examples.lazy.paddingSentence": {
+    "message": "You can also use scroll-padding to leave some space before reaching the sentinel."
+  },
+  "examples.lazy.limit": {
+    "message": "Limit reached"
+  },
+  "examples.lazy.title": {
+    "message": "Intersection Observer and Scroll Boundaries"
+  },
+  "examples.lazy.description": {
+    "message": "Scroll to the bottom or click the button to see the observer trigger another batch."
+  },
+  "examples.lazy.reset": {
+    "message": "Reset data"
+  },
+  "examples.lazy.loaded": {
+    "message": "Cards loaded"
+  },
+  "examples.lazy.batches": {
+    "message": "Batches triggered"
+  },
+  "examples.lazy.hasMore": {
+    "message": "More to load"
+  },
+  "examples.lazy.loading": {
+    "message": "Loading..."
+  },
+  "examples.lazy.sentinel": {
+    "message": "Scroll here to let the observer trigger the next batch."
+  },
+  "examples.lazy.load": {
+    "message": "Load manually"
+  },
+  "examples.lazy.end": {
+    "message": "No more data. Intersection Observer has stopped observing."
+  },
+  "examples.overscroll.chainingSentence": {
+    "message": "When the inner scroll container reaches its boundary, the browser passes the remaining scroll momentum to the outer container by default. This is scroll chaining."
+  },
+  "examples.overscroll.rubberBandSentence": {
+    "message": "On mobile devices, this can trigger the browser's rubber-band effect, making users think they have reached the top of the page."
+  },
+  "examples.overscroll.behaviorSentence": {
+    "message": "overscroll-behavior controls how this momentum is passed on, helping prevent modals or sidebars from closing unexpectedly."
+  },
+  "examples.overscroll.containSentence": {
+    "message": "With contain set on the right-hand container, scrolling past the bottom of the inner container no longer affects the outer one."
+  },
+  "examples.overscroll.default": {
+    "message": "Default behavior"
+  },
+  "examples.overscroll.defaultDescription": {
+    "message": "Continuing to scroll passes scrolling to the outer container, causing the parent to move too."
+  },
+  "examples.overscroll.containDescription": {
+    "message": "Contains the scroll momentum so it stops at the bottom of the inner container."
+  },
+  "examples.overscroll.description": {
+    "message": "Scroll inside the cards on the right to compare scroll chaining with overscroll-behavior."
+  },
+  "examples.overscroll.bottom": {
+    "message": "Bottom of inner content"
+  },
+  "examples.overscroll.parent": {
+    "message": "The parent has a limited height, like a modal or panel."
+  },
+  "examples.snap.card1": {
+    "message": "Card 1"
+  },
+  "examples.snap.description1": {
+    "message": "This is the first card."
+  },
+  "examples.snap.card2": {
+    "message": "Card 2"
+  },
+  "examples.snap.description2": {
+    "message": "This is the second card."
+  },
+  "examples.snap.card3": {
+    "message": "Card 3"
+  },
+  "examples.snap.description3": {
+    "message": "This is the third card."
+  },
+  "examples.snap.card4": {
+    "message": "Card 4"
+  },
+  "examples.snap.description4": {
+    "message": "This is the fourth card."
+  },
+  "examples.snap.card5": {
+    "message": "Card 5"
+  },
+  "examples.snap.description5": {
+    "message": "This is the fifth card."
+  },
+  "examples.snap.card6": {
+    "message": "Card 6"
+  },
+  "examples.snap.description6": {
+    "message": "This is the sixth card."
+  },
+  "examples.snap.none": {
+    "message": "none (no snapping)"
+  },
+  "examples.snap.mandatory": {
+    "message": "mandatory (always snap)"
+  },
+  "examples.snap.proximity": {
+    "message": "proximity (snap when nearby)"
+  },
+  "examples.snap.start": {
+    "message": "start (align to the start)"
+  },
+  "examples.snap.center": {
+    "message": "center (align to the center)"
+  },
+  "examples.snap.end": {
+    "message": "end (align to the end)"
+  },
+  "examples.padding.section1": {
+    "message": "This is the first section. Notice how the fixed header hides the content when the left container scrolls."
+  },
+  "examples.padding.section2": {
+    "message": "This is the second section. The right container uses scroll-padding-top to leave a 60px buffer so the content stays visible."
+  },
+  "examples.padding.section3": {
+    "message": "This is the third section. scroll-padding-top is particularly useful with fixed headers."
+  },
+  "examples.padding.section4": {
+    "message": "This is the fourth section. Click the navigation buttons to see the difference clearly."
+  },
+  "examples.padding.section5": {
+    "message": "This is the fifth section. The header hides the content on the left, while the content on the right stays visible."
+  },
+  "examples.padding.without": {
+    "message": "Without scroll-padding"
+  },
+  "examples.padding.with": {
+    "message": "With scroll-padding"
+  },
+  "examples.snap.intro": {
+    "message": "Adjust the options below to try different combinations of {snapType} and {snapAlign}."
+  },
+  "examples.padding.intro": {
+    "message": "Click the navigation buttons to compare scrolling with and without {scrollPadding}. Without it, the fixed header hides the content; with it, a 60px buffer keeps the content visible."
+  },
+  "examples.resizeObserver.font.title": {
+    "message": "Responsive font sizing"
+  },
+  "examples.resizeObserver.font.instructions": {
+    "message": "Use ResizeObserver to scale the text with the width of its container."
+  },
+  "examples.resizeObserver.font.slider": {
+    "message": "Container width: {width}px"
+  },
+  "examples.resizeObserver.font.sample": {
+    "message": "This text gets bigger or smaller as the container changes width."
+  },
+  "examples.resizeObserver.font.containerWidth": {
+    "message": "Container width"
+  },
+  "examples.resizeObserver.font.fontSize": {
+    "message": "Font size"
+  },
+  "examples.resizeObserver.basic.title": {
+    "message": "ResizeObserver basics"
+  },
+  "examples.resizeObserver.basic.instructions": {
+    "message": "Drag the bottom-right corner of the box and watch the dimensions change."
+  },
+  "examples.resizeObserver.basic.observing": {
+    "message": "🔍 Observing"
+  },
+  "examples.resizeObserver.basic.paused": {
+    "message": "⏸️ Paused"
+  },
+  "examples.resizeObserver.basic.resizeCount": {
+    "message": "Resize count"
+  },
+  "examples.resizeObserver.box.title": {
+    "message": "Compare box options"
+  },
+  "examples.resizeObserver.box.instructions": {
+    "message": "Switch between box options to see which dimensions the observer reports."
+  },
+  "examples.resizeObserver.box.contentDescription": {
+    "message": " (default) measures the content area, excluding padding and border."
+  },
+  "examples.resizeObserver.box.borderDescription": {
+    "message": " measures the full box, including padding and border. Size = content + padding × 2 + border × 2"
   }
 }

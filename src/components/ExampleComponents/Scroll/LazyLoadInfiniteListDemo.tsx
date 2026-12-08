@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import React from "react";
 
 type ShowcaseItem = {
@@ -15,11 +16,14 @@ const palettes = [
   "linear-gradient(135deg, #6d28d9, #c084fc)",
 ];
 const demoSentences = [
-  "Intersection Observer 監聽滾動臨界點，自動載入下一批內容。",
-  "滾動至底部時才 append 新節點，可避免一次渲染太多項目。",
-  "視覺上以 skeleton 過渡，降低等待感。",
-  "延遲載入圖片或資料 API，是常見的效能優化策略。",
-  "也能搭配 scroll-padding，預留觸達 sentinel 的緩衝。",
+  translate({
+    id: "examples.lazy.observerSentence",
+    message: "Intersection Observer 監聽滾動臨界點，自動載入下一批內容。",
+  }),
+  translate({ id: "examples.lazy.appendSentence", message: "滾動至底部時才 append 新節點，可避免一次渲染太多項目。" }),
+  translate({ id: "examples.lazy.skeletonSentence", message: "視覺上以 skeleton 過渡，降低等待感。" }),
+  translate({ id: "examples.lazy.lazySentence", message: "延遲載入圖片或資料 API，是常見的效能優化策略。" }),
+  translate({ id: "examples.lazy.paddingSentence", message: "也能搭配 scroll-padding，預留觸達 sentinel 的緩衝。" }),
 ];
 const BATCH_SIZE = 6;
 const MAX_BATCH = 4;
@@ -83,30 +87,35 @@ const LazyLoadInfiniteListDemo: React.FC = () => {
           <p className="m-0 uppercase tracking-[0.2em] text-[0.75rem] text-[rgba(226,232,240,0.85)]">
             Lazy Loading / Infinite Scroll
           </p>
-          <h3>Intersection Observer 與 scroll 邊界協作</h3>
-          <p>滑至列表底部或點按按鈕，觀察觀測點觸發追加批次的過程。</p>
+          <h3>{translate({ id: "examples.lazy.title", message: "Intersection Observer 與 scroll 邊界協作" })}</h3>
+          <p>
+            {translate({
+              id: "examples.lazy.description",
+              message: "滑至列表底部或點按按鈕，觀察觀測點觸發追加批次的過程。",
+            })}
+          </p>
         </div>
         <button
           className="rounded-[999px] [border:1px_solid_rgba(248,250,252,0.3)] [background:rgba(15,23,42,0.4)] text-white p-[0.6rem_1.4rem] font-semibold cursor-pointer [transition:background_0.2s_ease,border-color_0.2s_ease] [&:hover]:[background:rgba(30,64,175,0.7)] [&:hover]:border-[rgba(191,219,254,0.7)]"
           type="button"
           onClick={resetList}
         >
-          重新整理資料
+          {translate({ id: "examples.lazy.reset", message: "重新整理資料" })}
         </button>
       </div>
 
       <div className="flex gap-6 flex-wrap [&_span]:block [&_span]:uppercase [&_span]:tracking-[0.08em] [&_span]:text-[0.7rem] [&_span]:text-[rgba(248,250,252,0.75)] [&_strong]:text-[1.1rem]">
         <div className="rounded-[0.85rem] [background:rgba(15,23,42,0.5)] [border:1px_solid_rgba(148,163,184,0.3)] p-[0.8rem_1.1rem] min-w-30">
-          <span>已載入卡片</span>
+          <span>{translate({ id: "examples.lazy.loaded", message: "已載入卡片" })}</span>
           <strong>{items.length}</strong>
         </div>
         <div className="rounded-[0.85rem] [background:rgba(15,23,42,0.5)] [border:1px_solid_rgba(148,163,184,0.3)] p-[0.8rem_1.1rem] min-w-30">
-          <span>觸發批次</span>
+          <span>{translate({ id: "examples.lazy.batches", message: "觸發批次" })}</span>
           <strong>{batchIndex}</strong>
         </div>
         <div className="rounded-[0.85rem] [background:rgba(15,23,42,0.5)] [border:1px_solid_rgba(148,163,184,0.3)] p-[0.8rem_1.1rem] min-w-30">
-          <span>是否仍可載入</span>
-          <strong>{hasMore ? "Yes" : "已達上限"}</strong>
+          <span>{translate({ id: "examples.lazy.hasMore", message: "是否仍可載入" })}</span>
+          <strong>{hasMore ? "Yes" : translate({ id: "examples.lazy.limit", message: "已達上限" })}</strong>
         </div>
       </div>
 
@@ -141,17 +150,19 @@ const LazyLoadInfiniteListDemo: React.FC = () => {
                 className="w-4 h-4 rounded-[999px] [border:2px_solid_rgba(191,219,254,0.25)] border-t-[#93c5fd] animate-[ui-components-examplecomponents-scroll-lazyloadinfinitelistdemo-spin_0.8s_linear_infinite]"
                 aria-hidden
               />
-              <span>載入中...</span>
+              <span>{translate({ id: "examples.lazy.loading", message: "載入中..." })}</span>
             </div>
           ) : hasMore ? (
             <>
-              <p>滑到這裡觀察者就會觸發下一批資料。</p>
+              <p>{translate({ id: "examples.lazy.sentinel", message: "滑到這裡觀察者就會觸發下一批資料。" })}</p>
               <button type="button" onClick={loadMore}>
-                手動載入
+                {translate({ id: "examples.lazy.load", message: "手動載入" })}
               </button>
             </>
           ) : (
-            <p>已經沒有更多資料，Intersection Observer 停止監聽。</p>
+            <p>
+              {translate({ id: "examples.lazy.end", message: "已經沒有更多資料，Intersection Observer 停止監聽。" })}
+            </p>
           )}
         </div>
       </div>

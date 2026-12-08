@@ -1,3 +1,4 @@
+import { translate } from "@docusaurus/Translate";
 import { cn } from "cn";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -49,8 +50,15 @@ const ResizeObserverBasicDemo: React.FC = () => {
   return (
     <div className="[background:linear-gradient(135deg,#f8fafc_0%,#f1f5f9_100%)] rounded-[12px] p-6 m-[1.5rem_0] [border:1px_solid_#e2e8f0]">
       <div className="mb-6">
-        <h3 className="m-[0_0_0.5rem_0] text-[1.25rem] text-[#1e293b]">ResizeObserver 基本用法</h3>
-        <p className="m-0 text-[#64748b] text-[0.9rem]">拖曳右下角調整盒子大小，觀察尺寸即時變化</p>
+        <h3 className="m-[0_0_0.5rem_0] text-[1.25rem] text-[#1e293b]">
+          {translate({ id: "examples.resizeObserver.basic.title", message: "ResizeObserver 基本用法" })}
+        </h3>
+        <p className="m-0 text-[#64748b] text-[0.9rem]">
+          {translate({
+            id: "examples.resizeObserver.basic.instructions",
+            message: "拖曳右下角調整盒子大小，觀察尺寸即時變化",
+          })}
+        </p>
       </div>
 
       <div className="flex gap-8 items-start [@media(max-width:_768px)]:flex-col">
@@ -75,13 +83,17 @@ const ResizeObserverBasicDemo: React.FC = () => {
               onClick={toggleObserving}
               type="button"
             >
-              {isObserving ? "🔍 觀察中" : "⏸️ 已暫停"}
+              {isObserving
+                ? translate({ id: "examples.resizeObserver.basic.observing", message: "🔍 觀察中" })
+                : translate({ id: "examples.resizeObserver.basic.paused", message: "⏸️ 已暫停" })}
             </button>
           </div>
 
           <div className="flex justify-center mb-4 pb-4 [border-bottom:1px_solid_#e2e8f0]">
             <div className="flex flex-col items-center gap-1">
-              <span className="text-[0.8rem] text-[#64748b]">Resize 次數</span>
+              <span className="text-[0.8rem] text-[#64748b]">
+                {translate({ id: "examples.resizeObserver.basic.resizeCount", message: "Resize 次數" })}
+              </span>
               <span className="text-[1.5rem] font-bold text-[#3b82f6] font-[ui-monospace,monospace]">
                 {resizeCount}
               </span>
