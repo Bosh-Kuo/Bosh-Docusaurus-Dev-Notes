@@ -1,5 +1,5 @@
 ---
-title: "Micro-frontends in Practice: Embedding a New-Stack Feature in a Legacy App with Mount/Unmount"
+title: "Micro-frontends in Practice: Bringing Code from a New Codebase into a Legacy App with Mount/Unmount"
 slug: micro-frontend-mount-unmount
 authors: bosh
 description: How I researched micro-frontends to bring a feature built on a new stack into a legacy app, covering the definition, how it differs from a modular monolith, common integration approaches, how Mount/Unmount + ESM works, CSS isolation with Shadow DOM, and the difficulties and lessons from the implementation.
@@ -18,15 +18,17 @@ import {
   ShadowIsolationDemo,
 } from '@site/src/components/ExampleComponents/MicroFrontend';
 
-Recently I ran into a requirement at work: a legacy platform our clients have used for years needed a brand-new flow editor. I didn't want to build it on the old platform's dated stack. I wanted to write it once on our new platform's stack and then bring it back into the old platform for clients to use. To make that work, I spent some time researching micro-frontends and built a POC to validate a **Mount/Unmount + ESM** integration. The process corrected a few of my misconceptions about micro-frontends, and it was the first time I really understood what Shadow DOM can and can't do for CSS isolation. This post follows the path from the original problem to choosing an approach, understanding how it works, and the pitfalls and lessons along the way.
+Recently I ran into a requirement at work: a legacy platform our clients have used for years needed a brand-new flow editor. I wanted to build it once in our new codebase with its newer stack, then bring it back into the legacy platform for clients to use. To make that work, I spent some time researching micro-frontends and built a POC to validate a **Mount/Unmount + ESM** integration. The process corrected a few of my misconceptions about micro-frontends, and it was the first time I really understood what Shadow DOM can and can't do for CSS isolation. This post follows the path from the original problem to choosing an approach, understanding how it works, and the pitfalls and lessons along the way.
 
 <!-- truncate -->
 
 ## **The Trigger: A New Requirement for a Legacy App** {#契機當舊專案遇到新需求}
 
-The old platform is a system clients have used for many years. Its stack is stuck on React 16, MUI v4, and React Flow v11, its dependencies are outdated, and it has accumulated design flaws that are hard to change. The new platform is the clean project we're preparing as our next-generation product, built on React 19, Tailwind CSS v4, shadcn/ui, zustand, and @xyflow/react.
+The old platform is a system clients have used for many years. Its stack is stuck on React 16, MUI v4, and React Flow v11, its dependencies are outdated, and it has accumulated design flaws that are hard to change. We're now building the next generation of the product to replace this aging codebase, which has become nearly impossible to change. The new platform uses React 19, Tailwind CSS v4, shadcn/ui, zustand, and @xyflow/react.
 
-The new feature was a full-screen flow editor with its own set of node types and plenty of popups such as Tooltip, Select, and Dialog. It had to live in the old platform, because that's what clients use. But I really didn't want to build such a complex editor from scratch with React 16 and MUI v4.
+Years of hard-to-untangle technical debt have made adding features to the old platform increasingly difficult. This time, the request was for a full-screen flow editor with its own set of node types and plenty of popups such as Tooltip, Select, and Dialog.
+
+When clients asked for major features in the past, we often suggested delivering them as separate custom projects to avoid piling more work onto the legacy codebase. This time, the client needed the editor inside the old platform, and I really didn't want to build such a complex editor from scratch with React 16 and MUI v4.
 
 ![The stacks of the old and new platforms, with the new feature caught in between](@site/blog/assets/micro-frontend/problem.svg#en)
 
@@ -36,11 +38,11 @@ I could think of three ways to do it:
 
 ![Comparing three approaches: build with the old stack, upgrade the old platform first, or build on the new platform and embed it](@site/blog/assets/micro-frontend/three-paths.svg#en)
 
-- **Build it with the old stack in the old platform**: The quickest start, but the new feature would sit on top of outdated packages. When it moved to the new platform later, it would have to be rewritten.
-- **Upgrade the whole old platform first**: React, MUI, and React Flow would all have to be upgraded together. That affects the entire system clients rely on, with risk and cost far beyond a single editor.
-- **Build it on the new platform and embed it in the old one**: The feature is written once with the new stack, and the new platform can reuse it later. The price is that I have to solve how to put two projects on the same page.
+- **A. Build it with the old stack in the old platform**: The quickest start, but the new feature would sit on top of outdated packages. When it moved to the new platform later, it would have to be rewritten.
+- **B. Upgrade the whole old platform first**: React, MUI, and React Flow would all have to be upgraded together. That affects the entire system clients rely on, with risk and cost far beyond a single editor.
+- **C. Build it on the new platform and embed it in the old one**: The feature is written once with the new stack, and the new platform can reuse it later. The price is that I have to solve how to put two projects on the same page.
 
-I chose the third path, and putting two independently developed frontends on one page is exactly what micro-frontends are about.
+I wanted to use this opportunity to try the third approach. Putting two independently developed frontends on one page is exactly what micro-frontends are about.
 
 <br/>
 
@@ -67,22 +69,22 @@ When the parts are composed, there are two roles:
 
 :::caution Overloaded term
 
-Shadow DOM also has a "host": the element a shadow root is attached to. To avoid confusion, this post calls the whole old platform the **host app** and the element with the shadow root the **container** (or shadow host).
+I'll get to Shadow DOM later, but it also has a "host," the element a shadow root is attached to. To avoid confusion, this post calls the whole old platform the **host app** and the element with the shadow root the **container** (or shadow host).
 
 :::
 
 Whatever the implementation, putting a micro app into a host means answering these four questions. The rest of the post maps back to this table:
 
-| Question          | What needs answering                                 | My approach                                     |
-| :---------------- | :--------------------------------------------------- | :---------------------------------------------- |
-| **Loading**       | How does the micro app's code get into the host?     | ESM dynamic `import()`, downloaded on demand    |
-| **Mounting**      | Where does it render? When does it appear and go?    | `mount()` / `unmount()`                         |
-| **Communication** | How does data go in? How do events come back out?    | A props object and callback functions           |
-| **Isolation**     | How do the two sides' JS and CSS stay out of each other's way? | JS: separate React roots; CSS: Shadow DOM |
+| Question          | What needs answering                                          |
+| :---------------- | :------------------------------------------------------------ |
+| **Loading**       | How does the micro app's code get into the host?              |
+| **Mounting**      | Where does it render? When does it appear and go?             |
+| **Communication** | How does data go in? How do events come back out?              |
+| **Isolation**     | How do the two sides' JS and CSS stay out of each other's way? |
 
 ### **Micro-frontends vs. a Modular Monolith** {#micro-frontend-與-modular-monolith-的差別}
 
-While researching, I realized that what teams often need is a **modular monolith**, not micro-frontends. Both draw boundaries between features. The difference is **where the boundary lives**:
+While researching, I realized that a **modular monolith** meets most teams' development needs. Both architectures draw boundaries between features. The difference is **where the boundary lives**:
 
 ![A modular monolith is one repo, one build, one deployment; micro-frontends are many repos built and deployed separately and composed in the browser](@site/blog/assets/micro-frontend/monolith-vs-mfe.svg#en)
 
@@ -119,9 +121,15 @@ Tools like single-spa, qiankun, and Module Federation mostly fall under run-time
 - **Web Components**: Wrap the micro app as a custom HTML element.
 - **Mount/Unmount + ESM**: The host provides a DOM container, and the micro app renders into it with its own React.
 
+I went with **Mount/Unmount + ESM**. The host loads the micro app on demand with a dynamic `import()`, calls `mount()` to render it into a container, and calls `unmount()` when it closes. The host passes data through props, and the micro app sends events back through callbacks. Each app has its own React root, and Shadow DOM isolates the micro app's stylesheets.
+
 Sorting through these options also corrected an old misconception of mine. Before this research, I thought micro-frontend specifically meant Module Federation, because almost every article I read was about `remoteEntry.js`, `exposes`, and `shared`, and over time I came to treat the two as the same thing. Only after comparing several approaches did I understand that **micro-frontends are an architectural style, not a specific framework, technology, or design pattern.** So using Module Federation, iframes, or Web Components doesn't necessarily mean you're doing micro-frontends, and you can do micro-frontends without any of them.
 
+:::note What makes it a micro-frontend?
+
 Whether a system is a micro-frontend depends on how its delivery units are split, not on which technology it uses. Splitting chunks with Module Federation inside a single repo to share components is still a monolith. Conversely, as long as a micro app can be developed and delivered independently and the host mounts it at runtime, the plainest `import()` plus a `mount()` function is a micro-frontend too.
+
+:::
 
 :::tip Which kind is my POC?
 
@@ -161,7 +169,7 @@ The core of frameworks like single-spa and qiankun is the same `bootstrap / moun
 
 ### **The Host Hands Over a Container, and the Micro App Brings Its Own React** {#宿主只交出一個容器子應用自己帶-react-來}
 
-I like to think of it as a socket and an appliance: the host provides the socket (a DOM container), and the micro app brings the appliance and its own power (the React runtime). The interface between the two is a single function:
+I like to think of it as a socket and an appliance. The host provides the socket (a DOM container), and the micro app brings the appliance with its own motor (the React runtime). The interface between the two is a single function:
 
 ```ts title="The micro app's public interface"
 export function mount(
@@ -224,7 +232,7 @@ sequenceDiagram
 
 ### **Why Hand Over a DOM Node Instead of a Component** {#為什麼一定要交接-dom-節點而不是元件}
 
-The most intuitive approach is to write the micro app's component directly in the host's JSX, but that doesn't work. If `<FlowEditor />` appears in the host's JSX, the host's React 16 creates the element and runs its `useState`. The component uses React 19 hooks internally, React 16 can't find the matching dispatcher, and it throws an Invalid hook call error. The two versions' element formats aren't compatible either.
+The most intuitive approach is to write the micro app's component directly in the host's JSX, but that doesn't work. If you put the new feature's component in the host's JSX, the host's React 16 creates the element and runs its `useState`. The component uses React 19 hooks internally, React 16 can't find the matching dispatcher, and it throws an Invalid hook call error. The two versions' element formats aren't compatible either.
 
 **One component tree can only be run by one React.** So the host renders just an empty `<div>` and hands over that DOM node, and the micro app builds a separate tree inside it with its own React. This works because React already allows multiple React roots on one page: each call to `createRoot(element)` creates one, which starts with `root.render()` and ends with `root.unmount()`. Mount/Unmount simply lets the two roots belong to different React versions, connected through a single DOM node.
 
@@ -255,9 +263,9 @@ I compared the common isolation techniques too:
 | iframe                           | Blocks them, but was already ruled out for popups and communication cost |
 | **Shadow DOM**                   | A native browser style boundary that blocks both directions       |
 
-### **Shadow DOM Blocks Selectors, but Not Inheritance** {#shadow-dom-擋住選擇器但擋不住繼承}
+### **Isolating CSS with Shadow DOM and `all: initial`** {#shadow-dom-擋住選擇器但擋不住繼承}
 
-Calling `attachShadow()` on the container creates a separate subtree beneath it (a shadow root). The browser treats the document and each shadow root as separate scopes (tree scopes): **a stylesheet only applies within its own scope, and selectors don't cross the boundary**.
+To keep the two projects' CSS from interfering with each other, we can use Shadow DOM to scope their stylesheets. Calling `attachShadow()` on the container creates a separate subtree beneath it (a shadow root). The browser treats the document and each shadow root as separate scopes (tree scopes): **a stylesheet only applies within its own scope, and selectors don't cross the boundary**.
 
 ![Outside selectors can't reach into the shadow root, and inside styles can't get out; but outside rules can match the container itself, and inherited properties flow in from it](@site/blog/assets/micro-frontend/shadow-boundary.svg#en)
 
@@ -641,15 +649,15 @@ Shadow DOM solves "styles shouldn't contaminate each other," but it makes "the p
 
 ### **Cross-Service State Management** {#跨服務的狀態管理}
 
-The host and micro app are different projects and different services, and anything involving state across them is never simple. For example, if the host switches the current bot while the micro app is in the middle of an edit, how does the micro app find out? Both sides have their own caches, so after data changes, who makes the other side refetch? In a single project, one store or one query key solves these problems. Split into two apps, each one has to become an explicit interface, and both sides' versions have to match.
+The host and micro app are different projects and different services, and anything involving state across them is never simple. For example, if the active user or organization changes in the host while the micro app is in the middle of an edit, how does the micro app find out? Both sides have their own caches, so after data changes, who makes the other side refetch? In a single project, one store or one query key solves these problems. Split into two apps, each one has to become an explicit interface, and both sides' versions have to match.
 
 ### **Micro-frontends Feel Like a Last Resort** {#micro-frontend-比較像是不得已時的選擇}
 
 After this POC, my view of micro-frontends has become more cautious. It did solve my original problem: React 16 and React 19 coexist, the new feature uses the new stack, and the CSS is cleanly isolated. But to put the two projects together, I wrote a whole extra layer of hand-off code: the Shadow DOM mount utility, moving `@property`, the portal container, scroll lock handling, callback relaying, and an interface that always has to stay aligned with the host. None of that is needed in a single project.
 
-So I now see micro-frontends as **something to reach for only when there's no other option**, not something to adopt at the start of a project. Developing in a single project, with type checking end to end, one store for state, and one design system for styling, is still a lot more convenient.
+Maybe I feel this way because my experience with micro-frontends is still limited and I haven't run into another situation where I truly needed them. For now, I see them as **a last resort** and would hold off on introducing them early in a project. Developing in a single project, with type checking end to end, one store for state, and one design system for styling, is still a lot more convenient.
 
-There's also something I feel conflicted about. The reason for building the micro app on the new stack was to make the code cleaner and easier to maintain, or to write it once and use it on both the old and new platforms. But after adopting micro-frontends, I ended up writing quite a bit of code in the new project just to accommodate or compromise with the old app: shadcn components need an extra portal container, token selectors need an extra `:host`, and the host's scroll locking and event bubbling have to be handled. That makes the new project's code feel less elegant. I don't have much experience with micro-frontends yet, and I'll probably only have a fuller answer on these trade-offs after it's been in production and maintained for a while.
+There's also something I feel conflicted about. The reason for building the micro app on the new stack was to make the code cleaner and easier to maintain, or to write it once and use it on both the old and new platforms. But after adopting micro-frontends, I ended up writing quite a bit of code in the new project just to accommodate or compromise with the old app: shadcn components need an extra portal container, token selectors need an extra `:host`, and the host's scroll locking and event bubbling have to be handled. That makes the new project's code feel less elegant. I'll probably have a better sense of whether those trade-offs were worth it once the integration has been in production and I've had to maintain it for a while.
 
 <br/>
 
