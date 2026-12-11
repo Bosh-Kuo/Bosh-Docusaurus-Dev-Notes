@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 436" role="img">
+  <view id="en" viewBox="0 0 1000 436"/>
+  <style>
+    text{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;fill:#1e293b}
+    .h{font-size:20px;font-weight:700}.b{font-size:15px;font-weight:600}.s{font-size:14px;fill:#64748b}.t{font-size:14px}.c{font-size:13px;font-family:ui-monospace,Menlo,monospace}
+    .hc{fill:#2e6f8e}.ac{fill:#c2410c}.bc{fill:#c92a2a}.oc{fill:#1d7a46}
+    .bg{fill:#f8fafc;stroke:#e2e8f0;stroke-width:1.5}
+    .host{fill:#e3eef3;stroke:#2e6f8e;stroke-width:2}.app{fill:#fbe9df;stroke:#c2410c;stroke-width:2}
+    .neu{fill:#eef2f6;stroke:#cbd5e1;stroke-width:1.5}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1.2}
+    .new{fill:#fff;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:8 6}
+    .sh{fill:#fff7f2;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:10 5}
+    .lh{stroke:#2e6f8e;stroke-width:2.5;fill:none}.la{stroke:#c2410c;stroke-width:2.5;fill:none}
+    .lb{stroke:#c92a2a;stroke-width:2.5;fill:none}.li{stroke:#1e293b;stroke-width:2;fill:none}.lm{stroke:#94a3b8;stroke-width:1.5;fill:none}
+    .dash{stroke-dasharray:4 5}
+    .flow{stroke-dasharray:9 7;animation:flow 1.1s linear infinite}
+    @keyframes flow{to{stroke-dashoffset:-16}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+    .halo{paint-order:stroke;stroke:#f8fafc;stroke-width:5px;stroke-linejoin:round}
+    .label-en{display:none}#en:target~.diagram .label-zh{display:none}#en:target~.diagram .label-en{display:inline}
+  </style>
+  <defs>
+    <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c92a2a"/></marker>
+    <marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e293b"/></marker>
+    <marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+  </defs>
+  <g class="diagram">
+  <rect x="1" y="1" width="998" height="434" rx="14" class="bg"/>
+  <text x="40" y="52" class="h">Modular Monolith</text><text x="40" y="76" class="s"><tspan class="label-zh">一個 repo、一次建置、一次部署，邊界在程式碼裡</tspan><tspan class="label-en">One repo, one build, one deploy; boundaries live in code</tspan></text>
+  <rect x="40" y="96" width="410" height="150" rx="12" class="neu"/>
+  <text x="58" y="122" class="b"><tspan class="label-zh">同一個 repo</tspan><tspan class="label-en">One repo</tspan></text>
+  <rect x="58" y="138" width="116" height="90" rx="8" class="card" stroke-dasharray="5 4"/><text x="116" y="188" text-anchor="middle" class="t"><tspan class="label-zh">模組 A</tspan><tspan class="label-en">Module A</tspan></text>
+  <rect x="187" y="138" width="116" height="90" rx="8" class="card" stroke-dasharray="5 4"/><text x="245" y="188" text-anchor="middle" class="t"><tspan class="label-zh">模組 B</tspan><tspan class="label-en">Module B</tspan></text>
+  <rect x="316" y="138" width="116" height="90" rx="8" class="card" stroke-dasharray="5 4"/><text x="374" y="188" text-anchor="middle" class="t"><tspan class="label-zh">模組 C</tspan><tspan class="label-en">Module C</tspan></text>
+  <path d="M245 248V280" class="lm" marker-end="url(#mm)"/><text x="258" y="270" class="s"><tspan class="label-zh">一次建置</tspan><tspan class="label-en">One build</tspan></text>
+  <rect x="155" y="284" width="180" height="44" rx="8" class="neu"/><text x="245" y="312" text-anchor="middle" class="t"><tspan class="label-zh">一份 bundle</tspan><tspan class="label-en">One bundle</tspan></text>
+  <path d="M245 330V362" class="lm" marker-end="url(#mm)"/><text x="258" y="352" class="s"><tspan class="label-zh">一次部署</tspan><tspan class="label-en">One deploy</tspan></text>
+  <rect x="155" y="366" width="180" height="44" rx="8" class="host"/><text x="245" y="394" text-anchor="middle" class="t"><tspan class="label-zh">一個應用</tspan><tspan class="label-en">One app</tspan></text>
+  <path d="M500 60V410" class="lm dash"/>
+  <text x="550" y="52" class="h">Micro-frontend</text><text x="550" y="76" class="s"><tspan class="label-zh">多個 repo，各自建置與部署，在執行期組合</tspan><tspan class="label-en">Many repos, built and deployed separately, composed at runtime</tspan></text>
+  <g>
+    <rect x="550" y="96" width="126" height="64" rx="8" class="host"/><text x="613" y="134" text-anchor="middle" class="t"><tspan class="label-zh">宿主 repo</tspan><tspan class="label-en">Host repo</tspan></text>
+    <rect x="690" y="96" width="126" height="64" rx="8" class="app"/><text x="753" y="134" text-anchor="middle" class="t"><tspan class="label-zh">子應用 A repo</tspan><tspan class="label-en">App A repo</tspan></text>
+    <rect x="830" y="96" width="126" height="64" rx="8" class="app"/><text x="893" y="134" text-anchor="middle" class="t"><tspan class="label-zh">子應用 B repo</tspan><tspan class="label-en">App B repo</tspan></text>
+    <path d="M613 162V196" class="lm" marker-end="url(#mm)"/><path d="M753 162V196" class="lm" marker-end="url(#mm)"/><path d="M893 162V196" class="lm" marker-end="url(#mm)"/>
+    <rect x="550" y="200" width="126" height="40" rx="8" class="neu"/><text x="613" y="225" text-anchor="middle" class="s"><tspan class="label-zh">建置、部署</tspan><tspan class="label-en">Build &amp; deploy</tspan></text>
+    <rect x="690" y="200" width="126" height="40" rx="8" class="neu"/><text x="753" y="225" text-anchor="middle" class="s"><tspan class="label-zh">建置、部署</tspan><tspan class="label-en">Build &amp; deploy</tspan></text>
+    <rect x="830" y="200" width="126" height="40" rx="8" class="neu"/><text x="893" y="225" text-anchor="middle" class="s"><tspan class="label-zh">建置、部署</tspan><tspan class="label-en">Build &amp; deploy</tspan></text>
+    <path d="M613 242C613 300 700 320 740 356" class="lh flow" marker-end="url(#mh)"/>
+    <path d="M753 242V354" class="la flow" marker-end="url(#ma)"/>
+    <path d="M893 242C893 300 806 320 766 356" class="la flow" marker-end="url(#ma)"/>
+    <rect x="640" y="360" width="226" height="50" rx="8" class="new"/><text x="753" y="391" text-anchor="middle" class="b"><tspan class="label-zh">在瀏覽器裡組合成一頁</tspan><tspan class="label-en">Composed into one page</tspan></text>
+  </g>
+  </g>
+</svg>

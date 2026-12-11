@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" role="img">
+  <view id="en" viewBox="0 0 1000 340"/>
+  <style>
+    text{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;fill:#1e293b}
+    .h{font-size:20px;font-weight:700}.b{font-size:15px;font-weight:600}.s{font-size:14px;fill:#64748b}.t{font-size:14px}.c{font-size:13px;font-family:ui-monospace,Menlo,monospace}
+    .hc{fill:#2e6f8e}.ac{fill:#c2410c}.bc{fill:#c92a2a}.oc{fill:#1d7a46}
+    .bg{fill:#f8fafc;stroke:#e2e8f0;stroke-width:1.5}
+    .host{fill:#e3eef3;stroke:#2e6f8e;stroke-width:2}.app{fill:#fbe9df;stroke:#c2410c;stroke-width:2}
+    .neu{fill:#eef2f6;stroke:#cbd5e1;stroke-width:1.5}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1.2}
+    .new{fill:#fff;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:8 6}
+    .sh{fill:#fff7f2;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:10 5}
+    .lh{stroke:#2e6f8e;stroke-width:2.5;fill:none}.la{stroke:#c2410c;stroke-width:2.5;fill:none}
+    .lb{stroke:#c92a2a;stroke-width:2.5;fill:none}.li{stroke:#1e293b;stroke-width:2;fill:none}.lm{stroke:#94a3b8;stroke-width:1.5;fill:none}
+    .dash{stroke-dasharray:4 5}
+    .flow{stroke-dasharray:9 7;animation:flow 1.1s linear infinite}
+    @keyframes flow{to{stroke-dashoffset:-16}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+    .halo{paint-order:stroke;stroke:#f8fafc;stroke-width:5px;stroke-linejoin:round}
+    .label-en{display:none}#en:target~.diagram .label-zh{display:none}#en:target~.diagram .label-en{display:inline}
+  </style>
+  <defs>
+    <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c92a2a"/></marker>
+    <marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e293b"/></marker>
+    <marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+  </defs>
+  <g class="diagram">
+  <rect x="1" y="1" width="998" height="338" rx="14" class="bg"/>
+  <defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#c92a2a" stroke-width="2" opacity=".22"/></pattern></defs>
+  <g transform="translate(24,24)">
+    <text x="0" y="20" class="b"><tspan class="label-zh">A. 在舊平台用舊技術寫</tspan><tspan class="label-en">A. Old stack in the old platform</tspan></text>
+    <rect x="0" y="40" width="296" height="170" rx="12" class="host"/>
+    <text x="16" y="68" class="b hc"><tspan class="label-zh">舊平台</tspan><tspan class="label-en">Old platform</tspan></text>
+    <rect x="22" y="86" width="252" height="100" rx="10" fill="#fff" stroke="#2e6f8e" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="148" y="128" text-anchor="middle" class="t"><tspan class="label-zh">新功能（React 16 + MUI v4）</tspan><tspan class="label-en">Feature in React 16 + MUI v4</tspan></text>
+    <text x="148" y="156" text-anchor="middle" class="t bc"><tspan class="label-zh">又多一塊舊技術</tspan><tspan class="label-en">More legacy code</tspan></text>
+    <text x="0" y="240" class="s"><tspan class="label-zh">最快開始，但之後要搬到新平台時</tspan><tspan class="label-en">Quickest start, but it must be</tspan></text><text x="0" y="262" class="s"><tspan class="label-zh">得再寫一次。</tspan><tspan class="label-en">rewritten for the new platform.</tspan></text>
+    <text x="0" y="292" class="b bc"><tspan class="label-zh">技術債變多</tspan><tspan class="label-en">More tech debt</tspan></text>
+  </g>
+  <g transform="translate(352,24)">
+    <text x="0" y="20" class="b"><tspan class="label-zh">B. 先把舊平台整個升級</tspan><tspan class="label-en">B. Upgrade the old platform first</tspan></text>
+    <rect x="0" y="40" width="296" height="170" rx="12" class="host"/>
+    <rect x="0" y="40" width="296" height="170" rx="12" fill="url(#hatch)"/>
+    <text x="16" y="68" class="b hc"><tspan class="label-zh">舊平台</tspan><tspan class="label-en">Old platform</tspan></text>
+    <text x="148" y="118" text-anchor="middle" class="t halo">React 16 → 19</text>
+    <text x="148" y="144" text-anchor="middle" class="t halo">MUI v4、React Flow v11…</text>
+    <text x="148" y="172" text-anchor="middle" class="t bc halo"><tspan class="label-zh">整個專案一起動</tspan><tspan class="label-en">The whole app changes</tspan></text>
+    <text x="0" y="240" class="s"><tspan class="label-zh">影響整個客戶在用的系統，風險與</tspan><tspan class="label-en">Touches the whole live system;</tspan></text><text x="0" y="262" class="s"><tspan class="label-zh">成本遠超過一個編輯器。</tspan><tspan class="label-en">far costlier than one editor.</tspan></text>
+    <text x="0" y="292" class="b bc"><tspan class="label-zh">成本太高</tspan><tspan class="label-en">Too costly</tspan></text>
+  </g>
+  <g transform="translate(680,24)">
+    <text x="0" y="20" class="b"><tspan class="label-zh">C. 在新平台寫，嵌進舊平台</tspan><tspan class="label-en">C. Build in new, embed in old</tspan></text>
+    <rect x="0" y="40" width="122" height="170" rx="12" class="app"/>
+    <text x="14" y="68" class="b ac"><tspan class="label-zh">新平台</tspan><tspan class="label-en">New platform</tspan></text>
+    <rect x="20" y="96" width="82" height="64" rx="10" fill="#c2410c"/>
+    <text x="61" y="134" text-anchor="middle" class="b" style="fill:#fff"><tspan class="label-zh">新功能</tspan><tspan class="label-en">Feature</tspan></text>
+    <rect x="174" y="40" width="122" height="170" rx="12" class="host"/>
+    <text x="188" y="68" class="b hc"><tspan class="label-zh">舊平台</tspan><tspan class="label-en">Old platform</tspan></text>
+    <rect x="192" y="96" width="86" height="64" rx="10" fill="#fff" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="235" y="134" text-anchor="middle" class="s"><tspan class="label-zh">容器</tspan><tspan class="label-en">Container</tspan></text>
+    <path d="M106 128H186" class="la flow" marker-end="url(#ma)"/>
+    <text x="0" y="240" class="s"><tspan class="label-zh">新功能一次寫好，未來新平台也能用。</tspan><tspan class="label-en">Written once, reusable later.</tspan></text><text x="0" y="262" class="s"><tspan class="label-zh">代價是要把兩個專案拼在同一頁。</tspan><tspan class="label-en">Cost: join two apps on one page.</tspan></text>
+    <text x="0" y="292" class="b ac"><tspan class="label-zh">我的選擇 → micro-frontend</tspan><tspan class="label-en">My pick → micro-frontend</tspan></text>
+  </g>
+  </g>
+</svg>

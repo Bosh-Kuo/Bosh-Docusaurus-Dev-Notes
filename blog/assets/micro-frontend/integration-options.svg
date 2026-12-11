@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 230" role="img">
+  <view id="en" viewBox="0 0 1000 230"/>
+  <style>
+    text{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;fill:#1e293b}
+    .h{font-size:20px;font-weight:700}.b{font-size:15px;font-weight:600}.s{font-size:14px;fill:#64748b}.t{font-size:14px}.c{font-size:13px;font-family:ui-monospace,Menlo,monospace}
+    .hc{fill:#2e6f8e}.ac{fill:#c2410c}.bc{fill:#c92a2a}.oc{fill:#1d7a46}
+    .bg{fill:#f8fafc;stroke:#e2e8f0;stroke-width:1.5}
+    .host{fill:#e3eef3;stroke:#2e6f8e;stroke-width:2}.app{fill:#fbe9df;stroke:#c2410c;stroke-width:2}
+    .neu{fill:#eef2f6;stroke:#cbd5e1;stroke-width:1.5}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1.2}
+    .new{fill:#fff;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:8 6}
+    .sh{fill:#fff7f2;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:10 5}
+    .lh{stroke:#2e6f8e;stroke-width:2.5;fill:none}.la{stroke:#c2410c;stroke-width:2.5;fill:none}
+    .lb{stroke:#c92a2a;stroke-width:2.5;fill:none}.li{stroke:#1e293b;stroke-width:2;fill:none}.lm{stroke:#94a3b8;stroke-width:1.5;fill:none}
+    .dash{stroke-dasharray:4 5}
+    .flow{stroke-dasharray:9 7;animation:flow 1.1s linear infinite}
+    @keyframes flow{to{stroke-dashoffset:-16}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+    .halo{paint-order:stroke;stroke:#f8fafc;stroke-width:5px;stroke-linejoin:round}
+    .label-en{display:none}#en:target~.diagram .label-zh{display:none}#en:target~.diagram .label-en{display:inline}
+  </style>
+  <defs>
+    <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c92a2a"/></marker>
+    <marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e293b"/></marker>
+    <marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+  </defs>
+  <g class="diagram">
+  <rect x="1" y="1" width="998" height="228" rx="14" class="bg"/>
+  <g transform="translate(20,20)">
+    <text x="0" y="18" class="b"><tspan class="label-zh">直接共用元件</tspan><tspan class="label-en">Shared component</tspan></text>
+    <rect x="0" y="32" width="176" height="130" rx="10" class="host"/><text x="12" y="54" class="s"><tspan class="label-zh">React 16 的元件樹</tspan><tspan class="label-en">React 16 tree</tspan></text>
+    <path d="M60 78L38 122M60 78L84 122M60 78L130 122" class="lm"/>
+    <circle cx="60" cy="78" r="10" fill="#2e6f8e"/><circle cx="38" cy="126" r="10" fill="#2e6f8e"/><circle cx="84" cy="126" r="10" fill="#2e6f8e"/>
+    <circle cx="130" cy="126" r="11" fill="#c2410c"/><path d="M146 108l14 14M160 108l-14 14" class="lb"/>
+    <text x="0" y="190" class="t bc"><tspan class="label-zh">React 版本不同就不行</tspan><tspan class="label-en">Fails across versions</tspan></text>
+  </g>
+  <g transform="translate(216,20)">
+    <text x="0" y="18" class="b">iframe</text>
+    <rect x="0" y="32" width="176" height="130" rx="10" class="host"/><text x="12" y="54" class="s"><tspan class="label-zh">宿主頁面</tspan><tspan class="label-en">Host page</tspan></text>
+    <rect x="30" y="66" width="120" height="80" rx="4" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+    <text x="90" y="104" text-anchor="middle" class="s"><tspan class="label-zh">另一個網頁</tspan><tspan class="label-en">Another page</tspan></text>
+    <rect x="112" y="110" width="58" height="44" rx="4" fill="none" stroke="#c92a2a" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="0" y="190" class="t bc"><tspan class="label-zh">彈出層出不了框</tspan><tspan class="label-en">Popups stay boxed in</tspan></text>
+  </g>
+  <g transform="translate(412,20)">
+    <text x="0" y="18" class="b">Module Federation</text>
+    <rect x="0" y="32" width="80" height="44" rx="8" class="host"/><text x="40" y="59" text-anchor="middle" class="s"><tspan class="label-zh">宿主</tspan><tspan class="label-en">Host</tspan></text>
+    <rect x="96" y="32" width="80" height="44" rx="8" class="app"/><text x="136" y="59" text-anchor="middle" class="s"><tspan class="label-zh">子應用</tspan><tspan class="label-en">Micro app</tspan></text>
+    <path d="M40 78L74 116M136 78L102 116" class="lm"/>
+    <rect x="20" y="118" width="136" height="44" rx="8" class="neu"/><text x="88" y="145" text-anchor="middle" class="s"><tspan class="label-zh">共用一份 React</tspan><tspan class="label-en">One shared React</tspan></text>
+    <text x="0" y="190" class="t bc"><tspan class="label-zh">版本要相容</tspan><tspan class="label-en">Versions must match</tspan></text>
+  </g>
+  <g transform="translate(608,20)">
+    <text x="0" y="18" class="b">Web Components</text>
+    <rect x="0" y="32" width="176" height="130" rx="10" class="host"/><text x="12" y="54" class="s"><tspan class="label-zh">宿主（React 16）</tspan><tspan class="label-en">Host (React 16)</tspan></text>
+    <rect x="14" y="76" width="148" height="52" rx="8" class="app"/>
+    <text x="88" y="107" text-anchor="middle" class="c">&lt;flow-editor&gt;</text>
+    <text x="0" y="190" class="t" style="fill:#64748b"><tspan class="label-zh">可行，但傳物件不方便</tspan><tspan class="label-en">Possible but clunky</tspan></text>
+  </g>
+  <g transform="translate(804,20)">
+    <text x="0" y="18" class="b ac">Mount/Unmount</text>
+    <rect x="0" y="32" width="110" height="130" rx="10" class="host"/><text x="12" y="54" class="s"><tspan class="label-zh">宿主</tspan><tspan class="label-en">Host</tspan></text>
+    <rect x="16" y="76" width="78" height="60" rx="6" fill="#fff" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="55" y="111" text-anchor="middle" class="s"><tspan class="label-zh">容器</tspan><tspan class="label-en">Container</tspan></text>
+    <rect x="124" y="62" width="52" height="88" rx="8" fill="#c2410c"/>
+    <text x="150" y="102" text-anchor="middle" class="s" style="fill:#fff"><tspan class="label-zh">子</tspan><tspan class="label-en">Micro</tspan></text><text x="150" y="122" text-anchor="middle" class="s" style="fill:#fff"><tspan class="label-zh">應用</tspan><tspan class="label-en">app</tspan></text>
+    <path d="M124 106H98" class="la flow" marker-end="url(#ma)"/>
+    <text x="0" y="190" class="t ac"><tspan class="label-zh">我的選擇</tspan><tspan class="label-en">My pick</tspan></text>
+  </g>
+  </g>
+</svg>

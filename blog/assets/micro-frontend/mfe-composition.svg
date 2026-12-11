@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 426" role="img">
+  <view id="en" viewBox="0 0 680 426"/>
+  <style>
+    text{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;fill:#1e293b}
+    .h{font-size:20px;font-weight:700}.b{font-size:15px;font-weight:600}.s{font-size:14px;fill:#64748b}.t{font-size:14px}.c{font-size:13px;font-family:ui-monospace,Menlo,monospace}
+    .hc{fill:#2e6f8e}.ac{fill:#c2410c}.bc{fill:#c92a2a}.oc{fill:#1d7a46}
+    .bg{fill:#f8fafc;stroke:#e2e8f0;stroke-width:1.5}
+    .host{fill:#e3eef3;stroke:#2e6f8e;stroke-width:2}.app{fill:#fbe9df;stroke:#c2410c;stroke-width:2}
+    .neu{fill:#eef2f6;stroke:#cbd5e1;stroke-width:1.5}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1.2}
+    .new{fill:#fff;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:8 6}
+    .sh{fill:#fff7f2;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:10 5}
+    .lh{stroke:#2e6f8e;stroke-width:2.5;fill:none}.la{stroke:#c2410c;stroke-width:2.5;fill:none}
+    .lb{stroke:#c92a2a;stroke-width:2.5;fill:none}.li{stroke:#1e293b;stroke-width:2;fill:none}.lm{stroke:#94a3b8;stroke-width:1.5;fill:none}
+    .dash{stroke-dasharray:4 5}
+    .flow{stroke-dasharray:9 7;animation:flow 1.1s linear infinite}
+    @keyframes flow{to{stroke-dashoffset:-16}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+    .halo{paint-order:stroke;stroke:#f8fafc;stroke-width:5px;stroke-linejoin:round}
+    .label-en{display:none}#en:target~.diagram .label-zh{display:none}#en:target~.diagram .label-en{display:inline}
+  </style>
+  <defs>
+    <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c92a2a"/></marker>
+    <marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e293b"/></marker>
+    <marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+  </defs>
+  <g class="diagram">
+  <rect x="1" y="1" width="678" height="424" rx="14" class="bg"/>
+  <rect x="24" y="24" width="632" height="250" rx="12" class="neu"/>
+  <circle cx="44" cy="44" r="5" fill="#cbd5e1"/><circle cx="60" cy="44" r="5" fill="#cbd5e1"/><circle cx="76" cy="44" r="5" fill="#cbd5e1"/>
+  <rect x="94" y="35" width="300" height="18" rx="9" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="36" y="64" width="608" height="40" rx="6" class="host"/>
+  <text x="50" y="90" class="b hc"><tspan class="label-zh">宿主應用：導覽列、路由、登入</tspan><tspan class="label-en">Host app: nav, routing, login</tspan></text>
+  <rect x="36" y="112" width="122" height="150" rx="6" class="host"/>
+  <text x="50" y="138" class="s"><tspan class="label-zh">側邊選單</tspan><tspan class="label-en">Sidebar</tspan></text>
+  <rect x="168" y="112" width="476" height="150" rx="6" fill="#fff" stroke="#2e6f8e" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="182" y="134" class="s"><tspan class="label-zh">宿主的內容區</tspan><tspan class="label-en">Host content area</tspan></text>
+  <rect x="182" y="146" width="268" height="104" rx="8" class="app"/>
+  <text x="316" y="194" text-anchor="middle" class="b ac"><tspan class="label-zh">子應用 A</tspan><tspan class="label-en">Micro app A</tspan></text><text x="316" y="218" text-anchor="middle" class="s"><tspan class="label-zh">例如流程編輯器</tspan><tspan class="label-en">e.g. flow editor</tspan></text>
+  <rect x="462" y="146" width="168" height="104" rx="8" class="app" style="fill:#fdf3ed"/>
+  <text x="546" y="204" text-anchor="middle" class="b ac"><tspan class="label-zh">子應用 B</tspan><tspan class="label-en">Micro app B</tspan></text>
+  <path d="M97 352V264" class="lm dash"/><path d="M316 352V252" class="lm dash"/><path d="M546 352V252" class="lm dash"/>
+  <rect x="24" y="312" width="146" height="90" rx="10" class="host"/>
+  <text x="97" y="342" text-anchor="middle" class="b"><tspan class="label-zh">宿主的 repo</tspan><tspan class="label-en">Host repo</tspan></text><text x="97" y="366" text-anchor="middle" class="s"><tspan class="label-zh">自己的技術棧</tspan><tspan class="label-en">Own tech stack</tspan></text><text x="97" y="386" text-anchor="middle" class="s"><tspan class="label-zh">自己建置、部署</tspan><tspan class="label-en">Own build &amp; deploy</tspan></text>
+  <rect x="240" y="312" width="152" height="90" rx="10" class="app"/>
+  <text x="316" y="342" text-anchor="middle" class="b"><tspan class="label-zh">子應用 A 的 repo</tspan><tspan class="label-en">Micro app A repo</tspan></text><text x="316" y="366" text-anchor="middle" class="s"><tspan class="label-zh">自己的技術棧</tspan><tspan class="label-en">Own tech stack</tspan></text><text x="316" y="386" text-anchor="middle" class="s"><tspan class="label-zh">自己建置、部署</tspan><tspan class="label-en">Own build &amp; deploy</tspan></text>
+  <rect x="470" y="312" width="152" height="90" rx="10" class="app"/>
+  <text x="546" y="342" text-anchor="middle" class="b"><tspan class="label-zh">子應用 B 的 repo</tspan><tspan class="label-en">Micro app B repo</tspan></text><text x="546" y="366" text-anchor="middle" class="s"><tspan class="label-zh">自己的技術棧</tspan><tspan class="label-en">Own tech stack</tspan></text><text x="546" y="386" text-anchor="middle" class="s"><tspan class="label-zh">自己建置、部署</tspan><tspan class="label-en">Own build &amp; deploy</tspan></text>
+  </g>
+</svg>
