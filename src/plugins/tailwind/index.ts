@@ -26,6 +26,16 @@ export default function tailwindPlugin(): Plugin {
   return {
     name: "docusaurus-tailwindcss",
     configurePostCss(options: PostCssOptions): PostCssOptions {
+      // 開發環境只支援最新版 Chrome、Firefox 和 Safari。Autoprefixer 對這組目標無須加前綴，
+      // 卻會對每份 CSS 發出警告，讓 Webpack 跳過該模組的快取。正式建置仍使用預設設定。
+      if (process.env.NODE_ENV === "development") {
+        for (const plugin of options.plugins) {
+          if (Array.isArray(plugin) && typeof plugin[0] === "string" && plugin[0].includes("postcss-preset-env")) {
+            plugin[1] = { ...plugin[1], autoprefixer: false };
+          }
+        }
+      }
+
       // 保留既有 plugins，再由 Tailwind 展開 @theme、@source 與 utilities。
       options.plugins.push(tailwindcss(), docusaurusCascadeLayer);
       return options;

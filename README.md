@@ -32,6 +32,8 @@
 git clone https://github.com/Bosh-Kuo/Bosh-Docusaurus-Dev-Notes.git
 ```
 ### Install
+專案使用 Node.js 24.x 與 Yarn Classic 1.22。使用 nvm 時，在專案根目錄執行 `nvm install` 即可安裝並切換至 `.nvmrc` 指定的版本。之後開新的終端機可用 `nvm use` 切換。
+
 ```bash
 yarn install
 ```
@@ -47,12 +49,17 @@ yarn start
 yarn build
 ```
 
+`yarn build` 會先建置繁中站，再以新的 Node.js 程序建置英文站，讓兩次建置之間可以釋放記憶體。正式建置使用 SWC 轉譯與壓縮 JavaScript，開發模式沿用 Docusaurus 預設的 Babel 轉譯。
+
+Vercel 維持使用 `yarn build`，發布整個 `build/` 目錄。語系清單與網址前綴由 [config/i18n.ts](./config/i18n.ts) 統一管理。
+
 ## 📊 Project Structure
 
 ```text
 .
 ├── blog/                         # 部落格文章，依年份整理
 ├── config/                       # 拆分後的 Docusaurus 設定
+│   ├── i18n.ts                   # 語系清單、標籤與網址前綴
 │   ├── plugins.ts                # 官方與自訂 Plugin 註冊
 │   ├── presets.ts                # classic preset 與內容功能選項
 │   ├── redirects.ts              # 網址重新導向
@@ -60,6 +67,7 @@ yarn build
 ├── docs/                         # 技術筆記，依主題整理
 │   └── 01-Docusaurus/            # Docusaurus 使用與客製化筆記
 ├── scripts/
+│   ├── build.mjs                 # 逐一建置各語系
 │   └── reindex_files_dirs.sh     # 文件與目錄編號整理工具
 ├── src/
 │   ├── components/

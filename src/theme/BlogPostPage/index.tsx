@@ -6,6 +6,7 @@ import Link from "@docusaurus/Link";
 import { BlogPostProvider, useBlogPost } from "@docusaurus/plugin-content-blog/client";
 import { translate } from "@docusaurus/Translate";
 import { HtmlClassNameProvider, ThemeClassNames } from "@docusaurus/theme-common";
+import useBaseUrl from "@docusaurus/useBaseUrl";
 import { useContentIndex } from "@site/src/hooks/useContentIndex";
 import { useDateFormatter } from "@site/src/hooks/useDateFormatter";
 import BlogPostItem from "@theme/BlogPostItem";
@@ -26,6 +27,9 @@ function ReadingPage({ children }: { children: React.ReactNode }) {
   const { metadata: m, toc } = useBlogPost();
   const { posts } = useContentIndex();
   const post = posts.find((p) => p.permalink === m.permalink);
+  const cover = useBaseUrl(
+    post?.image ?? (typeof m.frontMatter.image === "string" ? m.frontMatter.image : "/img/undraw_blogging.svg"),
+  );
   const hasTOC = !m.frontMatter.hide_table_of_contents && toc.length > 0;
   const tocContent = (
     <TOC
@@ -40,10 +44,7 @@ function ReadingPage({ children }: { children: React.ReactNode }) {
         <header className="ui-theme-blogpostpage-styles-hero relative isolate min-h-105 grid place-items-center p-[3rem_2rem] text-white [background:#0d203a] overflow-hidden [&:after]:[content:''] [&:after]:absolute [&:after]:inset-0 [&:after]:z-[-1] [&:after]:[background:linear-gradient(180deg,#07182cbf,#07182cd9)] [&_h1]:text-[clamp(2rem,3.2vw,3.2rem)] [&_h1]:font-[550] [&_h1]:leading-normal [&_h1]:tracking-tight [&_h1]:text-balance [&_h1]:m-[0_auto_1.75rem] [&_h1]:max-w-250 [@media(max-width:_640px)]:min-h-100 [@media(max-width:_640px)]:p-[2rem_1.25rem] [@media(max-width:_640px)]:[&_h1]:text-[1.9rem]">
           <img
             className="ui-theme-blogpostpage-styles-cover absolute inset-0 z-[-2] w-full h-full object-cover object-center"
-            src={
-              post?.image ??
-              (typeof m.frontMatter.image === "string" ? m.frontMatter.image : "/img/undraw_blogging.svg")
-            }
+            src={cover}
             alt={post?.imageAlt ?? ""}
             fetchPriority="high"
           />

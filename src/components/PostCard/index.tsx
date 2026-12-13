@@ -1,9 +1,11 @@
 import Link from "@docusaurus/Link";
 import { translate } from "@docusaurus/Translate";
+import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import { useDateFormatter } from "@site/src/hooks/useDateFormatter";
 import type { ContentEntry } from "@site/src/plugins/contentIndex/shared";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 export default function PostCard({ post }: { post: ContentEntry }) {
+  const { withBaseUrl } = useBaseUrlUtils();
   const formatDate = useDateFormatter();
   return (
     <article className="min-w-0 overflow-hidden bg-card [border:1px_solid_var(--border)] rounded-[14px] ring-2 ring-transparent ring-offset-4 ring-offset-background transition-[transform,box-shadow] duration-300 motion-reduce:transition-none hover:ring-brand focus-within:ring-brand [&:hover]:transform-[translateY(-5px)] [&:hover_.ui-components-postcard-styles-cover_img]:transform-[scale(1.035)]">
@@ -13,7 +15,7 @@ export default function PostCard({ post }: { post: ContentEntry }) {
         tabIndex={-1}
         aria-hidden="true"
       >
-        <img src={post.image} alt="" loading="lazy" width="640" height="360" />
+        <img src={post.image && withBaseUrl(post.image)} alt="" loading="lazy" width="640" height="360" />
       </Link>
       <div className="p-[1.4rem] [&_h3]:text-[1.15rem] [&_h3]:font-[550] [&_h3]:leading-[1.6] [&_h3]:m-[0.8rem_0_0.7rem] [&_h3_a]:flex [&_h3_a]:items-start [&_h3_a]:gap-[0.6rem] [&_h3_a]:text-foreground [&_h3_svg]:shrink-0 [&_h3_svg]:mt-1 [&_h3_svg]:text-muted-foreground [&_p]:text-[0.875rem] [&_p]:leading-[1.85] [&_p]:text-muted-foreground [&_p]:[display:-webkit-box] [&_p]:[-webkit-line-clamp:3] [&_p]:[-webkit-box-orient:vertical] [&_p]:overflow-hidden [&_p]:m-[0_0_1.2rem]">
         <div className="flex justify-between gap-2 text-[0.75rem] text-muted-foreground [font-variant-numeric:tabular-nums] [&_span]:flex [&_span]:gap-[0.3rem] [&_span]:items-center">

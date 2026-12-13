@@ -17,7 +17,7 @@
     "start": "docusaurus start",
     "start:zh": "docusaurus start --locale zh-Hant",
     "start:en": "docusaurus start --locale en",
-    "build": "docusaurus build",
+    "build": "node scripts/build.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
@@ -94,6 +94,6 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": "24.x"
   }
 }
