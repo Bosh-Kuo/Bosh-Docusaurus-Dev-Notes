@@ -1,4 +1,5 @@
 import type { Config } from "@docusaurus/types";
+import i18n from "./config/i18n";
 import plugins from "./config/plugins";
 import presets from "./config/presets";
 import themeConfig from "./config/themeConfig";
@@ -20,11 +21,14 @@ const config: Config = {
   organizationName: "bosh-kuo", // GitHub 組織或使用者名稱。
   projectName: "docusaurus-dev-notes", // GitHub 儲存庫名稱。
   onBrokenLinks: "throw",
-  // 原本的 CSS 壓縮流程會錯誤改寫 cascade layers，
-  // 改用 Lightning CSS 保留 Tailwind v4 在正式版的 layer 順序。
   future: {
     faster: {
+      // 原本的 CSS 壓縮流程會改寫 cascade layers，改用 Lightning CSS 保留 Tailwind v4 的 layer 順序。
       lightningCssMinimizer: true,
+      // 用 SWC 壓縮正式版 JavaScript，降低冷建置時的記憶體峰值。此選項可與下方的轉譯器分開調整。
+      swcJsMinimizer: true,
+      // yarn start 沿用 Babel，正式建置才用 SWC 轉譯。若互動元件只在正式版異常，可先關閉此項比對。
+      swcJsLoader: process.env.NODE_ENV === "production",
     },
   },
 
@@ -60,14 +64,7 @@ const config: Config = {
   ],
 
   // 未翻譯的 docs/blog 會由官方內容 Plugin 回退至來源檔案，不必複製文章。
-  i18n: {
-    defaultLocale: "zh-Hant",
-    locales: ["zh-Hant", "en"],
-    localeConfigs: {
-      "zh-Hant": { label: "繁體中文", htmlLang: "zh-Hant" },
-      en: { label: "English", htmlLang: "en" },
-    },
-  },
+  i18n,
 };
 
 export default config;
