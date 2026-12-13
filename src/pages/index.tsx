@@ -1,5 +1,6 @@
 import Link from "@docusaurus/Link";
 import { translate } from "@docusaurus/Translate";
+import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import PageSurface from "@site/src/components/PageSurface";
 import PostCard from "@site/src/components/PostCard";
@@ -12,6 +13,8 @@ import { cn } from "cn";
 import { ArrowRight, BookOpen, Code2 } from "lucide-react";
 import { TextMarkerHighlight } from "../components/ui/text-marker-highlight";
 export default function Home() {
+  // 單獨啟動英文站時，static/img 只從 /en/img/ 提供，根路徑 /img/ 會回傳 HTML。
+  const { withBaseUrl } = useBaseUrlUtils();
   const formatDate = useDateFormatter();
   const {
     siteConfig,
@@ -93,8 +96,8 @@ export default function Home() {
                   message: "開發者在電腦前探索程式與知識的插畫",
                 })}
                 sources={{
-                  light: "/img/source-code-light.svg",
-                  dark: "/img/source-code-dark.svg",
+                  light: withBaseUrl("/img/source-code-light.svg"),
+                  dark: withBaseUrl("/img/source-code-dark.svg"),
                 }}
                 width={480}
                 height={480}
@@ -142,7 +145,7 @@ export default function Home() {
             aria-labelledby="recent-notes-title"
           >
             <div className="[&_h2]:text-[1.75rem] [&_h2]:font-[550] [&_h2]:tracking-tight [&_h2]:mb-[0.6rem] [&_>_a]:inline-flex [&_>_a]:items-center [&_>_a]:gap-2 [&_>_a]:text-[0.875rem] [&_>_a]:text-foreground [&_>_a]:shrink-0 [&_img]:block [&_img]:w-47.5 [&_img]:h-42.5 [&_img]:object-contain [&_img]:mb-4 [&_p]:text-muted-foreground [&_p]:text-[0.875rem] [&_p]:leading-[1.9] [&_p]:max-w-88 [@media(max-width:_720px)]:[&_img]:float-right [@media(max-width:_720px)]:[&_img]:w-32.5 [@media(max-width:_720px)]:[&_img]:h-32.5 [@media(max-width:_720px)]:[&_img]:m-[0_0_1rem_1rem]">
-              <img src="/img/storyset_notes.svg" alt="" width="240" height="240" loading="lazy" />
+              <img src={withBaseUrl("/img/storyset_notes.svg")} alt="" width="240" height="240" loading="lazy" />
               <TextMarkerHighlight
                 text={translate({ id: "site.recently.updated.notes", message: "近期更新筆記" })}
                 highlight={translate({ id: "site.recently.updated.notes", message: "近期更新筆記" })}

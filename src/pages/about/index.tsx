@@ -1,5 +1,6 @@
 import Link from "@docusaurus/Link";
 import { translate } from "@docusaurus/Translate";
+import { useBaseUrlUtils } from "@docusaurus/useBaseUrl";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { GitHubIcon, LinkedInIcon } from "@site/src/components/BrandIcons";
 import PageSurface from "@site/src/components/PageSurface";
@@ -9,6 +10,7 @@ import Layout from "@theme/Layout";
 import { cn } from "cn";
 import { ArrowRight, BookOpen } from "lucide-react";
 export default function About() {
+  const { withBaseUrl } = useBaseUrlUtils();
   const {
     i18n: { currentLocale },
   } = useDocusaurusContext();
@@ -83,7 +85,7 @@ export default function About() {
               </div>
             </div>
             <div className="relative justify-self-center transform-[rotate(3deg)] p-[1rem_1rem_0.7rem] bg-muted rounded-2xl [&_img]:w-65 [&_img]:h-70 [&_img]:object-cover [&_img]:rounded-[10px] [&_img]:block [&_span]:block [&_span]:text-center [&_span]:text-[0.8125rem] [&_span]:tracking-wider [&_span]:m-[0.9rem_0_0.25rem] [&_span]:text-muted-foreground [@media(max-width:_720px)]:[justify-self:start] [@media(max-width:_720px)]:[&_img]:w-55 [@media(max-width:_720px)]:[&_img]:h-57.5">
-              <img src="/img/avatar.jpeg" alt="Bosh Kuo" width="300" height="300" />
+              <img src={withBaseUrl("/img/avatar.jpeg")} alt="Bosh Kuo" width="300" height="300" />
               <span>Bosh Kuo</span>
             </div>
           </header>
@@ -121,7 +123,7 @@ export default function About() {
                 <ArrowRight size={16} />
               </Link>
             </div>
-            <img src="/img/undraw_programming.svg" alt="" width="340" height="260" loading="lazy" />
+            <img src={withBaseUrl("/img/undraw_programming.svg")} alt="" width="340" height="260" loading="lazy" />
           </section>
           <section className="[&_h2]:text-[1.6rem] [&_h2]:font-[550] [&_h2]:mb-5 [&_h2]:leading-[1.6] p-[3.5rem_0] [&_>_div]:grid [&_>_div]:grid-cols-[repeat(3,1fr)] [&_>_div]:gap-10 [&_h3]:text-[1.125rem] [&_h3]:font-medium [&_p]:text-[0.875rem] [&_p]:leading-[1.9] [&_p]:text-muted-foreground [&_p]:m-0 [@media(max-width:_720px)]:[&_>_div]:grid-cols-[1fr] [@media(max-width:_720px)]:[&_>_div]:gap-6">
             <TextMarkerHighlight
