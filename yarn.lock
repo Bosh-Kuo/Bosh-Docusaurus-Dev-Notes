@@ -8405,13 +8405,13 @@ fraction.js@^5.3.4:
   resolved "https://registry.yarnpkg.com/fraction.js/-/fraction.js-5.3.4.tgz#8c0fcc6a9908262df4ed197427bdeef563e0699a"
   integrity sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ==
 
-framer-motion@15.0.3:
-  version "15.0.3"
-  resolved "https://registry.yarnpkg.com/framer-motion/-/framer-motion-15.0.3.tgz#998a7d77341d1a4f928712ac05ca26bd83942f0e"
-  integrity sha512-JTZdDOaGU8bSoBSuZfgd6ChDjS69q3ikNblzl0BCzYAT54thl14AO3/l8vzJDZljazP1/Kf7AviquG89TkpJVA==
+framer-motion@15.1.0:
+  version "15.1.0"
+  resolved "https://registry.yarnpkg.com/framer-motion/-/framer-motion-15.1.0.tgz#6815b24fe6d4364af05bea5252fe8b42b8e2ff96"
+  integrity sha512-ciwcfC+ay/A7sgHUSGAlBszX4sR8GeNKT+hM02gLGsIt4CJQtebBUfYMfd9C6kz/L1fzUN90TLF4FTyK/DyMoA==
   dependencies:
-    motion-dom "15.0.3"
-    motion-utils "15.0.0"
+    motion-dom "15.1.0"
+    motion-utils "15.0.4"
 
 fresh@~0.5.2:
   version "0.5.2"
@@ -10851,24 +10851,24 @@ mlly@^1.7.4, mlly@^1.8.0:
     pkg-types "^1.3.1"
     ufo "^1.6.1"
 
-motion-dom@15.0.3:
-  version "15.0.3"
-  resolved "https://registry.yarnpkg.com/motion-dom/-/motion-dom-15.0.3.tgz#f080383e9543e94db0770145de58742807ef27ae"
-  integrity sha512-eqM+FHP/Xs49ZkeDbb6FTUeq/XETWiUgKESk5eMRhPYU2F0rg9plGEjMDw9q6+5GNSHjtl8VeOVJdCfHF5qsRQ==
+motion-dom@15.1.0:
+  version "15.1.0"
+  resolved "https://registry.yarnpkg.com/motion-dom/-/motion-dom-15.1.0.tgz#b993b0cde510a5b56143c6f37996b20cec5f033b"
+  integrity sha512-JQyul+6ZblWW8PtusolfCCuYaF6Aq/HudS/8MqSRML5Kb0rAFJ1EOogz1VXYzuQ1ElJF4C+G1YLHoCvjp1vFcA==
   dependencies:
-    motion-utils "15.0.0"
+    motion-utils "15.0.4"
 
-motion-utils@15.0.0:
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/motion-utils/-/motion-utils-15.0.0.tgz#6268964f69f3764e30f0a3323874c8279b77a2ef"
-  integrity sha512-n1UOgSR8ec3XouH9/QG9JCPYgnzzETEAYtbb1CzMHgm2n2hz+udAY30PzyecDOsSBd8Mh7ZdOq3VwyqQieAnFg==
+motion-utils@15.0.4:
+  version "15.0.4"
+  resolved "https://registry.yarnpkg.com/motion-utils/-/motion-utils-15.0.4.tgz#1d4d16be621657de7ec53b4a675e511a07cfafa9"
+  integrity sha512-7yOerg8Y64CwhdN1Fke7QwLL2FUPDVWrLZuUKzMIqXet/+5fkV7fBi4w7mwpV1F9AwsMgc3cOfjrGncTV9D6vA==
 
 motion@^15.0.0:
-  version "15.0.3"
-  resolved "https://registry.yarnpkg.com/motion/-/motion-15.0.3.tgz#6e9fe04ce4d80c3935491977f11f6afd9f320970"
-  integrity sha512-TNEN/ALprlMM/uhPSZyTnf3volbuE383YZ2U54Vs46KMahPt6nUu6uE5/d/S3IkGgkFiF4Eo/x4bbgjP/8JBgQ==
+  version "15.1.0"
+  resolved "https://registry.yarnpkg.com/motion/-/motion-15.1.0.tgz#838d8eb55a574bc49fc5688f42df440c3616975c"
+  integrity sha512-XKVFDrDOKRy0mHsexOQnTHHH+803QkMudz2fx5n82ZBgDL9JC2ZabeWn4PIP6YJb4CfpIrDnfwQ6/C2Rj2v3Yg==
   dependencies:
-    framer-motion "15.0.3"
+    framer-motion "15.1.0"
 
 mrmime@^2.0.0:
   version "2.0.0"
