@@ -9939,9 +9939,9 @@ lru-cache@^5.1.1:
     yallist "^3.0.2"
 
 lucide-react@^1.51.0:
-  version "1.96.0"
-  resolved "https://registry.yarnpkg.com/lucide-react/-/lucide-react-1.96.0.tgz#8cd01588090c192d6e20dd360fd2e6c5805b16f6"
-  integrity sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==
+  version "1.98.0"
+  resolved "https://registry.yarnpkg.com/lucide-react/-/lucide-react-1.98.0.tgz#4333886d4b6bcda52d88246bd968e7e44d599e1a"
+  integrity sha512-jqgXiyPvRkzU3rubWiLkUdxKnpbqINIL7CEFJVgky/uXlGtWDwKNkWsDgFF06ZrLmOSSDoQoxDkt/VtMtnk1xQ==
 
 magic-string@^0.25.2:
   version "0.25.9"
